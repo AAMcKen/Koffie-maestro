@@ -49,6 +49,7 @@ Doe dit:
 3. Kijk naar de vorm van de verpakking: stazak (zak die rechtop staat, onderaan breder), blokbodem (rechthoekige zak met platte bodem), papier (papieren zak met ventiel en omgevouwen bovenkant), blik, of capsuledoos (doos met capsules of pads). Vul \"verpakking\" in.
 4. Schrijf een kort, leuk weetje over de herkomst of de boon.
 5. Ben je ergens niet zeker van of staat het niet op de zak? Gebruik null en zet het in "onzeker_over". Verzin niets. Staat er geen branddatum op? Zet "brand_datum": null.
+6. "keurmerk" is true bij elk keurmerk (Fairtrade, biologisch, Rainforest Alliance enz.). "gearomatiseerd" is true bij toegevoegd aroma (zoals vanille of hazelnoot). "oploskoffie" is true bij oploskoffie (instant).
 
 Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JSON-blok (\`\`\`json ... \`\`\`):
 
@@ -63,7 +64,7 @@ Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JS
   "boerderij": "",
   "varieteit": "",
   "proces": "",
-  "branding": "licht | medium | donker",
+  "branding": "licht | medium | donker | zeer donker",
   "brand_datum": "JJJJ-MM-DD of null",
   "gewicht_g": 250,
   "smaaknotities": [],
@@ -73,6 +74,9 @@ Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JS
   "fairtrade": false,
   "biologisch": false,
   "cafeinevrij": false,
+  "keurmerk": false,
+  "gearomatiseerd": false,
+  "oploskoffie": false,
   "geschikt_voor": ["espresso", "filter"],
   "beschrijving": "",
   "weetje": "",
@@ -126,11 +130,11 @@ export function normalizeBean(j) {
   const date = typeof j.brand_datum === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.brand_datum) ? j.brand_datum : '';
   return {
     naam: j.naam || '', brander: j.brander || '', brander_land: j.brander_land || '', land: j.land || '', regio: j.regio || '', boerderij: j.boerderij || '',
-    varieteit: j.varieteit || j['variëteit'] || '', proces: j.proces || '', branding: ['licht', 'medium', 'donker'].includes(j.branding) ? j.branding : '',
+    varieteit: j.varieteit || j['variëteit'] || '', proces: j.proces || '', branding: ['licht', 'medium', 'donker', 'zeer donker'].includes(j.branding) ? j.branding : '',
     brand_datum: date, gewicht_g: Number(j.gewicht_g) || null, smaaknotities: Array.isArray(j.smaaknotities) ? j.smaaknotities.map(String) : [],
     arabica_procent: isFinite(j.arabica_procent) && j.arabica_procent !== null ? Number(j.arabica_procent) : null,
     robusta: bool(j.robusta) || (isFinite(j.arabica_procent) && j.arabica_procent !== null && Number(j.arabica_procent) < 100),
-    single_origin: bool(j.single_origin), fairtrade: bool(j.fairtrade), biologisch: bool(j.biologisch), cafeinevrij: bool(j.cafeinevrij),
+    single_origin: bool(j.single_origin), fairtrade: bool(j.fairtrade), biologisch: bool(j.biologisch), cafeinevrij: bool(j.cafeinevrij), keurmerk: bool(j.keurmerk) || bool(j.fairtrade) || bool(j.biologisch), gearomatiseerd: bool(j.gearomatiseerd), oploskoffie: bool(j.oploskoffie),
     geschikt_voor: Array.isArray(j.geschikt_voor) ? j.geschikt_voor.map(String) : [], beschrijving: j.beschrijving || '', weetje: j.weetje || '',
     verpakking: ({ zak: 'stazak', blok: 'blokbodem', rol: 'papier', doos: 'capsuledoos' })[j.verpakking] || (['stazak', 'blokbodem', 'papier', 'blik', 'capsuledoos'].includes(j.verpakking) ? j.verpakking : ''),
     zekerheid: j.zekerheid || '', onzeker_over: Array.isArray(j.onzeker_over) ? j.onzeker_over.map(String) : [],

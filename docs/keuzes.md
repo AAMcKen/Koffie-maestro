@@ -53,3 +53,6 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 - Pushmeldingen (vereisen een server); in plaats daarvan agenda-bestand (.ics) en melding in de app.
 - Lijntekening van precies jouw machine uit de foto (kan niet zonder AI in de app).
 - Tekening die laat zien wáár de knop zit; nu staat dat als tekst bij het advies (uit de scan of bibliotheek).
+- Nieuwe traguardi (voorstel coördinator, door Arno goedgekeurd): niveaus brons/zilver/goud (3/10/25 zakken) voor Commercio Equo (plantje → struik → koffieboom), Biologico (krans → volle krans → gouden krans) en Certificato (plantage → oogst → gouden ochtend). Pro: Giro d'Italia (maglia rosa), Il Sommelier (proeflepel), Mano Ferma (sterke armen), Collezionista (50 zakken, kast vol potten), Il Maestro (gouden lijst, nieuw vak "Cornice"). Grappig: Eresia!, Solubile?!, Archeologo, Carbonaro, Poligamo.
+- Het oude Collezionista (3 apparaten) heet nu Attrezzato, zodat de naam vrij is voor 50 zakken.
+- De bonenscan vraagt nu ook naar keurmerk, gearomatiseerd, oploskoffie en de branding "zeer donker"; je kunt ze ook zelf aanvinken.

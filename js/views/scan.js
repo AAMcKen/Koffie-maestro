@@ -154,7 +154,7 @@ function reviewBean(d) {
     ${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}
     <div class="grid2">${field('land', 'Herkomst (land)')}${field('regio', 'Regio')}</div>
     <div class="grid2">${field('proces', 'Verwerking')}${field('varieteit', 'Variëteit')}</div>
-    <label class="f"><span>Branding</span><select data-pf="branding">${['', 'licht', 'medium', 'donker'].map(v => `<option value="${v}" ${p.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
+    <label class="f"><span>Branding</span><select data-pf="branding">${['', 'licht', 'medium', 'donker', 'zeer donker'].map(v => `<option value="${v}" ${p.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
     <p class="small"><b>Smaak:</b> ${esc(p.smaaknotities.join(', ') || '–')}</p>
     ${[['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij']].map(([k, l]) => `<label class="check"><input type="checkbox" data-pf="${k}" ${p[k] ? 'checked' : ''}> ${l}</label>`).join('')}
     <div class="btnrow"><button class="btn primary block" data-act="use-bean">${icon('cup')} Bewaar en gebruik nu</button><button class="btn ghost block" data-act="save-bean">Bewaar in La Dispensa</button></div>

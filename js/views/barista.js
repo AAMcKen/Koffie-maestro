@@ -9,10 +9,10 @@ import { go, back, commit } from '../core.js';
 const face = () => state.avatar.gezicht || DEFAULT_FACE;
 const dressed = () => state.avatar.aangekleed;
 
-const MEDAL = { apprendista: '#B5573A', romano: '#C8414B', filtro: '#B08A56', eco: '#6F8F45', riciclo: '#4E6E8E', quanto: '#86A85A', certificato: '#5E7A3A', costiera: '#3F7C9C', veneziano: '#2F5F7A', primo: '#D9A54A', commercio: '#7E8450', biologico: '#5E7A3A', purista: '#D9A54A', oneclick: '#2F5F7A', cowboy: '#B5573A', moka: '#8A8275', sacrilegio: '#9E2B25', nonno: '#7A6A55', mammamia: '#C9827C', casanova: '#C8414B', criceto: '#B08A56', infedele: '#2B2622', fedele: '#C9827C', robusta: '#8C3B2E', viaggiatore: '#3F7C9C', collezionista: '#7B5A3A', pulito: '#6FA3B5', perfezionista: '#D9A54A', cialda: '#5E7A3A', lattev: '#86A85A', spegni: '#4E6E8E', fungo: '#6F7A40', eroelocale: '#3F7C9C', eroeverde: '#5E7A3A' };
+const MEDAL = { apprendista: '#B5573A', giro: '#E8879F', sommelier: '#7A3B4E', manoferma: '#8C3B2E', collezionista50: '#7B5A3A', eresia: '#9E2B25', solubile: '#7FB7D6', archeologo: '#B08A56', carbonaro: '#2B2622', poligamo: '#D9A54A', maestro: '#D9A54A', romano: '#C8414B', filtro: '#B08A56', eco: '#6F8F45', riciclo: '#4E6E8E', quanto: '#86A85A', certificato: '#5E7A3A', costiera: '#3F7C9C', veneziano: '#2F5F7A', primo: '#D9A54A', commercio: '#7E8450', biologico: '#5E7A3A', purista: '#D9A54A', oneclick: '#2F5F7A', cowboy: '#B5573A', moka: '#8A8275', sacrilegio: '#9E2B25', nonno: '#7A6A55', mammamia: '#C9827C', casanova: '#C8414B', criceto: '#B08A56', infedele: '#2B2622', fedele: '#C9827C', robusta: '#8C3B2E', viaggiatore: '#3F7C9C', collezionista: '#7B5A3A', pulito: '#6FA3B5', perfezionista: '#D9A54A', cialda: '#5E7A3A', lattev: '#86A85A', spegni: '#4E6E8E', fungo: '#6F7A40', eroelocale: '#3F7C9C', eroeverde: '#5E7A3A' };
 const LEVELS = ['Principiante', 'Apprendista', 'Appassionato', 'Intenditore', 'Esperto', 'Maestro', 'Gran Maestro'];
 export function medal(a, done) {
-  return `<span class="disc" style="background:${MEDAL[a.id] || '#8A8275'}">${drawMedalItem(a.item)}</span>`;
+  return `<span class="disc" style="background:${a.trede ? ['#B0773E', '#9FA6AD', '#D9A54A'][a.trede - 1] : MEDAL[a.id] || '#8A8275'}">${drawMedalItem(a.item)}</span>`;
 }
 function drawMedalItem(key) {
   const it = ITEMS[key];
@@ -65,8 +65,8 @@ export function gezicht() {
   };
 }
 
-const SLOT_INFO = { hoofd: 'Testa', naast: 'In mano', achtergrond: 'Sfondo' };
-const slotOf = (key) => ITEMS[key].slot === 'achtergrond' ? 'achtergrond' : ITEMS[key].slot === 'naast' ? 'naast' : 'hoofd';
+const SLOT_INFO = { hoofd: 'Testa', naast: 'In mano', achtergrond: 'Sfondo', cornice: 'Cornice' };
+const slotOf = (key) => ['achtergrond', 'naast', 'cornice'].includes(ITEMS[key].slot) ? ITEMS[key].slot : 'hoofd';
 const isOn = (key) => { const d = dressed(); const s = slotOf(key); return s === 'hoofd' ? d.hoofd.includes(key) : d[s] === key; };
 function toggle(key) {
   const d = dressed(); const s = slotOf(key);
@@ -83,7 +83,7 @@ function toggle(key) {
 }
 export function vestiti() {
   const un = unlockedItems(state);
-  const groups = { hoofd: [], naast: [], achtergrond: [] };
+  const groups = { hoofd: [], naast: [], achtergrond: [], cornice: [] };
   for (const k of Object.keys(ITEMS)) groups[slotOf(k)].push(k);
   return {
     landscape: 'none',
