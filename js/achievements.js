@@ -1,5 +1,6 @@
 // Achievements: gebaseerd op scans en set-up, niet op elk kopje (afspraak met Arno).
 import { AUTOMATIC_TYPES } from './data/machines.js';
+import { freeItems } from './avatar.js';
 
 const all = s => s.bonen;
 const count = (arr, f) => arr.filter(f).length;
@@ -53,7 +54,7 @@ export function evaluate(s) {
   return fresh;
 }
 export function unlockedItems(s) {
-  const set = new Set(['colline']);
+  const set = new Set(freeItems());
   for (const a of ACHIEVEMENTS) if (s.behaald[a.id]) set.add(a.item);
   return set;
 }

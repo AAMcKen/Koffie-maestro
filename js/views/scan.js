@@ -1,8 +1,8 @@
 import { state, save, shrinkPhoto, dataUrlToFile, uid } from '../store.js';
 import { esc, toast, copy, download, isoDay } from '../ui.js';
-import { icon, drawMachine, drawBag, MACHINE_TYPES } from '../drawings.js';
+import { icon, drawMachine, drawBag, MACHINE_TYPES, BAG_SHAPES } from '../drawings.js';
 import { machinePrompt, beanPrompt, parseClaudeAnswer, normalizeMachine, normalizeBean } from '../prompts.js';
-import { go, back, commit, newDevice, addDevice, getDevice, setActiveBean, label, paramLabel } from '../core.js';
+import { go, back, commit, newDevice, addDevice, getDevice, setActiveBean, label, paramLabel, makeZakje } from '../core.js';
 import { PARAMS, TYPE_DEFAULTS } from '../data/machines.js';
 
 export function scanDraft(kind) {
@@ -89,6 +89,7 @@ export function scan(kind, params) {
             if (kind === 'bonen' && !d.parsed.naam && !d.parsed.brander) throw new Error('Ik vind geen naam of brander in het antwoord. Klopt het dat het over bonen gaat?');
             if (kind === 'apparaat' && j.soort === 'bonen') throw new Error('Dit antwoord gaat over bonen, niet over een apparaat.');
             if (kind === 'bonen' && j.soort === 'apparaat') throw new Error('Dit antwoord gaat over een apparaat, niet over bonen.');
+            if (kind === 'bonen') await makeZakje({ ...d.parsed, fotos: d.fotos.filter(Boolean) }).then(z => { d.parsed.zakje = z; });
             save(); to(4);
           } catch (err) { root.querySelector('[data-err]').innerHTML = `<div class="banner warn"><span>${icon('info')}</span><div class="grow small">${esc(err.message)}</div></div>`; }
         }
@@ -112,6 +113,7 @@ export function scan(kind, params) {
         }
         if (a === 'save-bean' || a === 'use-bean') {
           const bean = { ...d.parsed, id: uid(), fotos: d.fotos.filter(Boolean), status: 'voorraad', toegevoegd: new Date().toISOString() };
+          if (!bean.zakje) await makeZakje(bean);
           state.bonen.push(bean);
           if (a === 'use-bean' || !state.actief.bonen) setActiveBean(bean.id);
           clearScan(); commit({ rerender: false }); go('/bonen/' + bean.id); toast('Opgeslagen in La Dispensa');
@@ -146,7 +148,7 @@ function reviewBean(d) {
   const p = d.parsed;
   if (!p) return '<p>Er is nog geen antwoord ingelezen.</p>';
   const field = (k, l, type = 'text', extra = '') => `<label class="f"><span>${l}</span><input type="${type}" data-pf="${k}" value="${esc(p[k] ?? '')}" ${extra}></label>`;
-  return `<div class="drawing-box">${drawBag(p)}</div>${warn(p)}
+  return `<div class="drawing-box">${drawBag(p)}</div>${p.zakje?.vormBron && p.zakje.vormBron !== 'standaard' ? `<p class="center tiny muted">Kleuren uit je foto · vorm: ${esc(BAG_SHAPES[p.zakje.vorm].toLowerCase())} (${p.zakje.vormBron === 'claude' ? 'herkend door Claude' : 'geschat uit de foto'}). Aan te passen bij de bonen.</p>` : ''}${warn(p)}
     ${!p.brand_datum ? `<div class="banner warn"><span>${icon('cal')}</span><div class="grow small"><b>Geen branddatum gevonden.</b> Staat hij op de zak (soms als stempel)? Vul hem in; dan kan de app zeggen hoe vers je bonen zijn.</div></div>` : ''}
     ${field('naam', 'Naam')}${field('brander', 'Brander')}${field('brander_land', 'Land van de brander')}
     ${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}

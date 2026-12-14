@@ -1,7 +1,7 @@
 import { state, save, exportBlob, parseBackup, replaceState, EMPTY } from '../store.js';
 import { esc, toast, sheet, download, confirmDialog, fmtDate, isoDay } from '../ui.js';
 import { icon } from '../drawings.js';
-import { drawAvatar, drawItem, ITEMS, FACE_OPTIONS, DEFAULT_FACE } from '../avatar.js';
+import { drawAvatar, drawItem, ITEMS, FACE_OPTIONS, DEFAULT_FACE, SCENE_NAMES } from '../avatar.js';
 import { ACHIEVEMENTS, progress, unlockedItems, achievementForItem } from '../achievements.js';
 import { TIPS, tipState } from '../tips.js';
 import { go, back, commit } from '../core.js';
@@ -9,41 +9,58 @@ import { go, back, commit } from '../core.js';
 const face = () => state.avatar.gezicht || DEFAULT_FACE;
 const dressed = () => state.avatar.aangekleed;
 
+const MEDAL = { apprendista: '#B5573A', primo: '#D9A54A', commercio: '#7E8450', biologico: '#5E7A3A', purista: '#D9A54A', oneclick: '#2F5F7A', cowboy: '#B5573A', moka: '#8A8275', sacrilegio: '#9E2B25', nonno: '#7A6A55', mammamia: '#C9827C', casanova: '#C8414B', criceto: '#B08A56', infedele: '#2B2622', fedele: '#C9827C', robusta: '#8C3B2E', viaggiatore: '#3F7C9C', collezionista: '#7B5A3A', pulito: '#6FA3B5', perfezionista: '#D9A54A', cialda: '#5E7A3A', lattev: '#86A85A', spegni: '#4E6E8E', fungo: '#6F7A40', eroelocale: '#3F7C9C', eroeverde: '#5E7A3A' };
+const LEVELS = ['Principiante', 'Apprendista', 'Appassionato', 'Intenditore', 'Esperto', 'Maestro', 'Gran Maestro'];
+export function medal(a, done) {
+  return `<span class="disc" style="background:${MEDAL[a.id] || '#8A8275'}">${drawMedalItem(a.item)}</span>`;
+}
+function drawMedalItem(key) {
+  const it = ITEMS[key];
+  if (!it) return '';
+  if (it.slot === 'achtergrond') return `<svg viewBox="20 40 160 160" aria-hidden="true" style="width:58px;height:58px">${drawItemInner(key)}</svg>`;
+  return drawItem(key);
+}
+const drawItemInner = (key) => drawItem(key).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+export function avatarName() { return state.avatar.naam || SCENE_NAMES[dressed().achtergrond] || 'Il Barista'; }
+
 export function barista() {
   const visible = ACHIEVEMENTS.filter(a => !a.hidden);
-  const done = visible.filter(a => state.behaald[a.id]).length;
-  const recent = visible.filter(a => state.behaald[a.id]).sort((a, b) => state.behaald[b.id].localeCompare(state.behaald[a.id])).slice(0, 3);
+  const done = visible.filter(a => state.behaald[a.id]);
+  const lvl = Math.min(LEVELS.length, 1 + Math.floor(done.length / 3));
+  const show = [...done.sort((a, b) => state.behaald[b.id].localeCompare(state.behaald[a.id])), ...visible.filter(a => !state.behaald[a.id])].slice(0, 6);
   const greenDone = TIPS.filter(t => state.tips[t.id]?.gedaan).length;
   return {
-    landscape: 'costa',
-    html: `<p class="eyebrow">Jij, de barista</p><h1 class="title">Il Barista</h1><p class="subtitle">Je avatar, je traguardi en je groene keuzes.</p>
-      <div class="avatar-stage">${drawAvatar(face(), dressed())}</div>
-      ${!state.avatar.gezicht ? `<p class="center small muted">Maak je avatar: tik op “Gezicht”.</p>` : ''}
-      <div class="grid2" style="margin-top:14px">
-        <a class="tile" href="#/gezicht" style="text-decoration:none;color:inherit">${icon('face')}<div class="name">Il Viso</div><div class="meta">Gezicht</div></a>
-        <a class="tile" href="#/vestiti" style="text-decoration:none;color:inherit">${icon('hanger')}<div class="name">Vestiti</div><div class="meta">Aankleden</div></a>
-        <a class="tile" href="#/successi" style="text-decoration:none;color:inherit">${icon('medal')}<div class="name">Traguardi</div><div class="meta">${done} van ${visible.length} behaald</div></a>
-        <a class="tile" href="#/verdi" style="text-decoration:none;color:inherit"><span style="color:var(--green)">${icon('leaf')}</span><div class="name">Consigli verdi</div><div class="meta">${greenDone} van ${TIPS.length} groene tips</div></a>
-      </div>
-      ${recent.length ? `<h3>Laatst behaald</h3>${recent.map(a => `<div class="ach"><span class="medal">${drawItem(a.item)}</span><span class="grow"><b style="font-family:var(--serif);font-size:20px;font-weight:500">${esc(a.naam)}</b><br><span class="small muted">${esc(a.hoe)}</span></span></div>`).join('')}` : ''}
-      <div class="btnrow" style="margin-top:26px"><a class="btn ghost block" href="#/impostazioni">${icon('gear')} Impostazioni · back-up en installeren</a></div>`,
+    landscape: 'none',
+    html: `<div class="avatar-stage" style="margin-top:6px">${drawAvatar(face(), dressed())}</div>
+      <h1 class="title center" style="margin-top:12px">${esc(avatarName())}</h1>
+      <p class="center muted small" style="letter-spacing:.04em;margin:4px 0 12px">Livello ${lvl} · ${LEVELS[lvl - 1]}</p>
+      <div class="center"><a class="btn small" href="#/gezicht">Personalizza</a> <a class="btn small ghost" href="#/vestiti">Vestiti</a></div>
+      <p class="eyebrow center" style="margin-top:30px">I tuoi traguardi</p>
+      <div class="medals">${show.map(a => `<a class="medal2 ${state.behaald[a.id] ? '' : 'locked'}" href="#/successi" style="text-decoration:none">${medal(a)}<span>${esc(a.naam)}</span></a>`).join('')}</div>
+      <p class="center"><a class="linkbtn" href="#/successi">Alle ${visible.length} traguardi (${done.length} behaald)</a></p>
+      <div class="card" style="padding:4px 14px;margin-top:18px">
+        <a class="row" href="#/verdi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('leaf')}</span><span class="grow"><span class="t">Consigli verdi</span><span class="s">${greenDone} van ${TIPS.length} groene tips</span></span>${icon('chev', 'chev')}</a>
+        <a class="row" href="#/impostazioni" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${icon('gear')}</span><span class="grow"><span class="t">Impostazioni</span><span class="s">Back-up en installeren</span></span>${icon('chev', 'chev')}</a>
+      </div>`,
   };
 }
 
 export function gezicht() {
-  const f = { ...face() };
+  const f = { ...DEFAULT_FACE, ...face() };
   return {
-    landscape: 'costa',
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">Il Viso</h1><p class="subtitle">Een eenvoudige lijntekening, geen foto nodig.</p>
+    landscape: 'none',
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">Personalizza</h1><p class="subtitle">Maak je barista. Geen foto nodig.</p>
       <div class="avatar-stage">${drawAvatar(f, dressed())}</div>
-      ${Object.entries(FACE_OPTIONS).map(([k, o]) => `<p class="small muted" style="margin:14px 0 2px">${o.label}</p><div class="seg">${Object.entries(o.opties).map(([v, l]) => `<button class="${f[k] === v ? 'on' : ''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`).join('')}
+      <label class="f"><span>Naam van je barista</span><input type="text" data-naam maxlength="28" value="${esc(state.avatar.naam || '')}" placeholder="${esc(SCENE_NAMES[dressed().achtergrond] || 'Il Barista')}"></label>
+      ${Object.entries(FACE_OPTIONS).map(([k, o]) => `<p class="small muted" style="margin:14px 0 4px">${o.label}</p><div class="seg">${Object.entries(o.opties).map(([v, l]) => o.kleur ? `<button class="swatch ${f[k] === v ? 'on' : ''}" style="background:${l}" data-k="${k}" data-v="${v}" aria-label="${esc(o.label)}: ${esc(v)}"></button>` : `<button class="${f[k] === v ? 'on' : ''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`).join('')}
       <div class="btnrow" style="margin-top:20px"><a class="btn primary block" href="#/vestiti">Verder naar Vestiti</a></div>`,
     mount(root) {
       root.onclick = e => {
         if (e.target.closest('[data-act="back"]')) return go('/barista');
         const b = e.target.closest('[data-k]'); if (!b) return;
-        state.avatar.gezicht = { ...face(), [b.dataset.k]: b.dataset.v }; commit();
+        state.avatar.gezicht = { ...f, [b.dataset.k]: b.dataset.v }; commit();
       };
+      root.onchange = e => { if (e.target.dataset.naam !== undefined) { state.avatar.naam = e.target.value.trim(); save(); } };
     },
   };
 }
@@ -62,14 +79,14 @@ function toggle(key) {
       d.hoofd.push(key);
       if (d.hoofd.length > 2) d.hoofd.shift();
     }
-  } else d[s] = d[s] === key ? (s === 'achtergrond' ? 'colline' : null) : key;
+  } else d[s] = d[s] === key ? (s === 'achtergrond' ? 'toscana' : null) : key;
 }
 export function vestiti() {
   const un = unlockedItems(state);
   const groups = { hoofd: [], naast: [], achtergrond: [] };
   for (const k of Object.keys(ITEMS)) groups[slotOf(k)].push(k);
   return {
-    landscape: 'costa',
+    landscape: 'none',
     html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">Vestiti</h1><p class="subtitle">Trek aan wat je verdiend hebt. Tik op een item voor meer uitleg.</p>
       <div class="avatar-stage">${drawAvatar(face(), dressed())}</div>
       ${Object.entries(groups).map(([s, keys]) => `<h3>${SLOT_INFO[s]}</h3><div class="vgrid">${keys.map(k => `<button class="vitem ${un.has(k) ? '' : 'locked'} ${isOn(k) ? 'on' : ''}" data-item="${k}" aria-label="${esc(ITEMS[k].naam)}${un.has(k) ? '' : ' (nog op slot)'}">${un.has(k) ? '' : icon('lock', 'lock')}${drawItem(k)}<span>${esc(ITEMS[k].naam)}</span></button>`).join('')}</div>`).join('')}`,
@@ -91,9 +108,9 @@ export function vestiti() {
 
 export function successi() {
   const vis = ACHIEVEMENTS.filter(a => !a.hidden);
-  const row = a => { const p = progress(state, a); return `<div class="ach ${p.done ? '' : 'locked'}"><span class="medal">${drawItem(a.item)}</span><span class="grow"><b style="font-family:var(--serif);font-size:20px;font-weight:500">${esc(a.naam)}</b> <span class="small muted">· ${esc(a.nl)}</span><br><span class="small">${esc(a.hoe)}</span>${p.done ? `<br><span class="tiny muted">Behaald ${fmtDate(state.behaald[a.id])} · ${esc(ITEMS[a.item]?.naam || '')}</span>` : `<div class="prog"><i style="width:${p.v / p.goal * 100}%"></i></div><span class="tiny muted">${p.v} van ${p.goal}</span>`}</span></div>`; };
+  const row = a => { const p = progress(state, a); return `<div class="ach"><span class="medal2 ${p.done ? '' : 'locked'}">${medal(a)}</span><span class="grow"><b style="font-family:var(--serif);font-size:20px;font-weight:500">${esc(a.naam)}</b> <span class="small muted">· ${esc(a.nl)}</span><br><span class="small">${esc(a.hoe)}</span>${p.done ? `<br><span class="tiny muted">Behaald ${fmtDate(state.behaald[a.id])} · ${esc(ITEMS[a.item]?.naam || '')}</span>` : `<div class="prog"><i style="width:${p.v / p.goal * 100}%"></i></div><span class="tiny muted">${p.v} van ${p.goal}</span>`}</span></div>`; };
   return {
-    landscape: 'costa',
+    landscape: 'none',
     html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">I Traguardi</h1><p class="subtitle">Achievements. Elk levert iets op voor je avatar.</p>
       ${row && vis.filter(a => !a.groen).map(row).join('')}
       <h2 style="color:var(--green)">Verde</h2>${vis.filter(a => a.groen).map(row).join('')}`,
@@ -103,9 +120,9 @@ export function successi() {
 
 export function verdi() {
   return {
-    landscape: 'costa',
+    landscape: 'none',
     html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow" style="color:var(--green)">Groene tips</p><h1 class="title">Consigli verdi</h1><p class="subtitle">Kleine dingen met effect. Elke tip verschijnt hooguit één keer vanzelf; hier vind je ze allemaal.</p>
-      ${TIPS.map(t => { const st = state.tips[t.id] || {}; return `<a class="row" href="#/verdi/${t.id}" style="text-decoration:none;color:inherit"><span class="thumb" style="color:var(--green)">${drawItem(ACHIEVEMENTS.find(a => a.id === t.id)?.item)}</span><span class="grow"><span class="t">${esc(t.naam)}</span><br><span class="s">${esc(t.vraag)}</span></span>${st.gedaan ? '<span class="pill green">fatto</span>' : ''}${icon('chev', 'chev')}</a>`; }).join('')}`,
+      ${TIPS.map(t => { const st = state.tips[t.id] || {}; return `<a class="row" href="#/verdi/${t.id}" style="text-decoration:none;color:inherit"><span class="medal2 ${st.gedaan ? '' : 'locked'}" style="margin-right:4px">${medal(ACHIEVEMENTS.find(a => a.id === t.id))}</span><span class="grow"><span class="t">${esc(t.naam)}</span><br><span class="s">${esc(t.vraag)}</span></span>${st.gedaan ? '<span class="pill green">fatto</span>' : ''}${icon('chev', 'chev')}</a>`; }).join('')}`,
     mount(root) { root.onclick = e => { if (e.target.closest('[data-act="back"]')) go('/barista'); }; },
   };
 }

@@ -1,7 +1,7 @@
 import { state, save, uid, shrinkPhoto } from '../store.js';
 import { esc, toast, confirmDialog, sheet, fmtDate, daysSince, isoDay } from '../ui.js';
-import { icon, drawBag } from '../drawings.js';
-import { go, back, commit, getBean, setActiveBean, activeMachine, activeBean } from '../core.js';
+import { icon, drawBag, BAG_SHAPES } from '../drawings.js';
+import { go, back, commit, getBean, setActiveBean, activeMachine, activeBean, makeZakje } from '../core.js';
 
 const stars = (n, act = '') => `<span class="stars">${[1, 2, 3, 4, 5].map(i => act ? `<button data-act="${act}" data-n="${i}" aria-label="${i} ster${i > 1 ? 'ren' : ''}">${icon('star').replace('<svg', `<svg style="fill:${i <= n ? 'currentColor' : 'none'}"`)}</button>` : icon('star').replace('<svg', `<svg style="width:15px;height:15px;fill:${i <= n ? 'currentColor' : 'none'}"`)).join('')}</span>`;
 
@@ -56,6 +56,7 @@ export function beanPage(id) {
     html: `<button class="back" data-act="back">${icon('back')} Terug</button>
       <p class="eyebrow">${archived ? "L'Archivio" : 'La Dispensa'}</p><h1 class="title">${esc(b.naam || 'Bonen')}</h1><p class="subtitle">${esc([b.brander, b.land].filter(Boolean).join(' · '))}</p>
       <div class="drawing-box">${drawBag(b)}</div>
+      <p class="center" style="margin:-4px 0 6px"><button class="linkbtn" data-act="zakje">Vorm en kleur aanpassen</button></p>
       ${archived ? `<p class="center">${stars(b.beoordeling || 0, 'rate')}</p>` : ''}
       <div class="tags">${flags.map(f => `<span class="pill">${esc(f)}</span>`).join('')}</div>
       <p>${freshness(b)}</p>
@@ -78,6 +79,7 @@ export function beanPage(id) {
         if (a === 'use') { const restored = setActiveBean(b.id); commit(); toast(restored ? 'In gebruik. Je Perfetto-instellingen zijn teruggezet.' : 'Deze bonen staan nu naast je machine'); }
         if (a === 'rate') { b.beoordeling = Number(t.dataset.n); commit(); }
         if (a === 'finish') finishSheet(b);
+        if (a === 'zakje') zakjeSheet(b);
         if (a === 'rebuy') {
           const copy = { ...structuredClone(b), id: uid(), status: 'voorraad', beoordeling: null, notitie: '', op_datum: null, brand_datum: '', toegevoegd: new Date().toISOString(), herkocht_van: b.id };
           state.bonen.push(copy); state.tellers.herkocht++;
@@ -139,7 +141,7 @@ export function beanForm(id) {
       let foto = null;
       root.onclick = e => { if (e.target.closest('[data-act="back"]')) back('/dispensa'); };
       root.onchange = async e => { if (e.target.name === 'foto' && e.target.files[0]) { foto = await shrinkPhoto(e.target.files[0]); e.target.parentElement.insertAdjacentHTML('afterbegin', `<img src="${foto}" alt="">`); } };
-      root.querySelector('[data-form]').onsubmit = e => {
+      root.querySelector('[data-form]').onsubmit = async e => {
         e.preventDefault();
         const f = new FormData(e.target);
         const target = existing || { id: uid(), status: 'voorraad', toegevoegd: new Date().toISOString(), fotos: [], bronnen: [] };
@@ -148,9 +150,33 @@ export function beanForm(id) {
         for (const k of ['single_origin', 'fairtrade', 'biologisch', 'robusta', 'cafeinevrij']) target[k] = f.get(k) === 'on';
         if (foto) target.fotos = [foto];
         if (!target.naam && !target.brander) { toast('Vul minstens een naam of brander in.'); return; }
+        if (foto || !target.zakje) await makeZakje(target);
         if (!existing) { state.bonen.push(target); if (!state.actief.bonen) setActiveBean(target.id); }
         commit({ rerender: false }); go('/bonen/' + target.id); toast('Opgeslagen');
       };
     },
   };
+}
+
+function zakjeSheet(b) {
+  const z = b.zakje || (b.zakje = { vorm: 'stazak', vormBron: 'standaard', kleuren: null, palet: [] });
+  const render = () => `<h2>Il tuo sacchetto</h2><p class="muted small">${z.fotoKleuren ? 'De kleuren komen uit je foto.' : 'Geen foto: standaardkleuren.'} ${z.vormBron === 'claude' ? 'De vorm herkende Claude.' : z.vormBron === 'foto' ? 'De vorm is geschat uit de foto.' : z.vormBron === 'zelf' ? 'Je koos de vorm zelf.' : ''}</p>
+    <div class="drawing-box">${drawBag(b)}</div>
+    <p class="small muted" style="margin:10px 0 4px">Vorm</p>
+    <div class="bagpick">${Object.entries(BAG_SHAPES).map(([k, n]) => `<button class="${z.vorm === k ? 'on' : ''}" data-vorm="${k}">${drawBag(b, { vorm: k })}${n.split(' ')[0]}</button>`).join('')}</div>
+    ${z.palet?.length ? `<p class="small muted" style="margin:14px 0 4px">Hoofdkleur</p><div class="seg">${z.palet.slice(0, 9).map(c => `<button class="swatch ${z.kleuren?.[0] === c ? 'on' : ''}" style="background:${c}" data-kleur="${c}" aria-label="Kleur ${c}"></button>`).join('')}</div>` : ''}
+    <div class="btnrow">${z.kleuren ? '<button class="btn ghost small" data-wissel>Kleuren wisselen</button>' : ''}${z.fotoKleuren ? '<button class="btn ghost small" data-reset>Terug naar foto</button>' : ''}<button class="btn primary small" data-close>Klaar</button></div>`;
+  sheet(render(), {
+    onMount: (el) => {
+      el.onclick = e => {
+        const t = e.target.closest('button'); if (!t) return;
+        if (t.dataset.vorm) { z.vorm = t.dataset.vorm; z.vormBron = 'zelf'; }
+        else if (t.dataset.kleur) { const k = z.kleuren || ['#D8CDB8', '#F4EDE1', '#8A7F6E']; z.kleuren = [t.dataset.kleur, ...k.slice(1)]; }
+        else if (t.dataset.wissel !== undefined) { const k = z.kleuren; z.kleuren = [k[1] === '#F4EDE1' ? k[2] : k[1], k[0], k[2]]; if (z.kleuren[0] === z.kleuren[2]) z.kleuren = [k[2], k[1], k[0]]; }
+        else if (t.dataset.reset !== undefined) { z.kleuren = [...z.fotoKleuren]; }
+        else return;
+        save(); el.innerHTML = '<div class="grab"></div>' + render();
+      };
+    }, onClose: () => window.dispatchEvent(new Event('hashchange')),
+  });
 }

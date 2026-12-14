@@ -130,26 +130,25 @@ export function drawMachine(type, look = {}) {
   return svg('0 0 200 200', t.draw(look || {}) + l(36, 184, 164, 184), `class="draw"`);
 }
 
-// Koffiezak; vorm afhankelijk van de bonen zodat elke zak een eigen gezicht krijgt.
-function hash(str = '') { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); }
-export function drawBag(bean = {}) {
-  const v = bean.verpakking || ['zak', 'blok', 'rol', 'zak'][hash(bean.naam || bean.id) % 4];
-  const roast = bean.branding || '';
-  const dots = roast === 'donker' ? 3 : roast === 'medium' ? 2 : 1;
-  const beanMark = (cx, cy) => p(`M${cx} ${cy - 12}c10 0 14 8 14 13s-5 11-14 11-14-6-14-12 5-12 14-12z`) + p(`M${cx - 2} ${cy - 11}c6 6-2 16 4 22`);
-  let s = '';
-  if (v === 'blik') {
-    s = r(66, 54, 68, 120, 6) + r(62, 44, 76, 12, 4) + r(80, 92, 40, 46, 3) + beanMark(100, 112);
-  } else if (v === 'rol') {
-    s = p('M64 176l6-108h60l6 108z') + p('M70 68c10-14 50-14 60 0') + r(66, 48, 68, 10, 3) + r(82, 96, 36, 40, 3) + beanMark(100, 114);
-  } else if (v === 'blok') {
-    s = p('M62 176v-118h76v118z') + p('M62 58l8-12h60l8 12') + l(62, 176, 54, 168) + l(54, 168, 54, 66) + l(54, 66, 62, 58) + r(78, 92, 44, 46, 3) + beanMark(100, 112) + c(124, 70, 3);
-  } else {
-    s = p('M66 176l6-118h56l6 118z') + r(62, 46, 76, 12, 3) + l(100, 46, 100, 38) + r(80, 92, 40, 46, 3) + beanMark(100, 112) + l(86, 130, 114, 130);
-  }
-  for (let i = 0; i < dots; i++) s += c(88 + i * 12, 152, 2.2, true);
-  s += p('M48 176c0-6 6-10 10-6s0 10-6 10-4-4-4-4') + p('M146 172c2-6 10-6 10 0s-8 8-10 2');
-  return svg('0 0 200 200', s, 'class="draw"');
+// Koffiezak-icoon in 2-3 pastelkleuren (uit de foto), in de vorm van de verpakking.
+export const BAG_SHAPES = { stazak: 'Stazakje', blokbodem: 'Blokbodemzak', papier: 'Papieren zak met ventiel', blik: 'Blik', capsuledoos: 'Capsuledoos' };
+const DEFAULT_BAG = ['#D8CDB8', '#F4EDE1', '#8A7F6E'];
+function hashStr(str = '') { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); }
+export function bagShape(bean = {}) {
+  const v = bean.zakje?.vorm || bean.verpakking;
+  return BAG_SHAPES[v] ? v : 'stazak';
+}
+export function drawBag(bean = {}, opts = {}) {
+  const shape = opts.vorm || bagShape(bean);
+  const [m, l, d] = opts.kleuren || bean.zakje?.kleuren || DEFAULT_BAG;
+  const mark = (x, y) => `<g transform="translate(${x} ${y})"><ellipse rx="5" ry="7" transform="rotate(25)" fill="${d}"/><path d="M-2 -5 q4 5 0 10" transform="rotate(25)" stroke="#F7F3EA" stroke-width="1.2" fill="none"/></g>`;
+  let s = `<ellipse cx="50" cy="114" rx="34" ry="4" fill="#2B2622" opacity="0.08"/>`;
+  if (shape === 'blokbodem') s += `<path d="M26 30 H74 V112 H26Z" fill="${m}"/><path d="M26 30 L30 12 H70 L74 30Z" fill="${l}"/><path d="M22 22 H78 V26 H22Z" fill="${d}"/><path d="M26 62 H74 V88 H26Z" fill="${l}"/>${mark(50, 75)}`;
+  else if (shape === 'papier') s += `<path d="M26 22 H74 L76 112 H24Z" fill="${m}"/><path d="M26 22 L30 8 H70 L74 22Z" fill="${l}"/><path d="M30 22 L50 30 L70 22" fill="none" stroke="${d}" stroke-width="1.6"/><circle cx="50" cy="44" r="6" fill="${l}"/><circle cx="50" cy="44" r="2.4" fill="${d}"/><path d="M24 70 H76 V96 H24Z" fill="${l}"/>${mark(50, 83)}`;
+  else if (shape === 'blik') s += `<path d="M26 24 V104 a24 8 0 0 0 48 0 V24Z" fill="${m}"/><ellipse cx="50" cy="24" rx="24" ry="8" fill="${l}"/><path d="M26 56 H74 V82 H26Z" fill="${l}"/><ellipse cx="50" cy="24" rx="16" ry="4.5" fill="${d}" opacity="0.5"/>${mark(50, 69)}`;
+  else if (shape === 'capsuledoos') s += `<path d="M18 46 L50 34 L82 46 V96 L50 110 L18 96Z" fill="${m}"/><path d="M18 46 L50 34 L82 46 L50 58Z" fill="${l}"/><path d="M50 58 V110 L82 96 V46Z" fill="${d}" opacity="0.35"/><circle cx="34" cy="70" r="5" fill="${l}"/><circle cx="34" cy="86" r="5" fill="${l}"/>${mark(66, 80)}`;
+  else s += `<path d="M24 16 H76 L80 100 C80 108 74 112 66 112 H34 C26 112 20 108 20 100Z" fill="${m}"/><path d="M24 16 H76 V26 H24Z" fill="${l}"/><path d="M30 52 H70 V80 H30Z" fill="${l}"/>${mark(50, 66)}`;
+  return `<svg viewBox="0 0 100 120" aria-hidden="true" class="bag">${s}</svg>`;
 }
 
 // Kleine iconen

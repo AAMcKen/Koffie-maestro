@@ -166,7 +166,7 @@ nav.tabs .plus svg{width:28px;height:28px}
 .ach.locked{opacity:.5}.ach.locked .medal{border-style:dashed}
 .prog{height:4px;background:var(--hair);border-radius:3px;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ink)}
 .avatar-stage{display:flex;justify-content:center}
-.avatar-stage svg{width:250px;height:275px}
+.avatar-stage svg{width:232px;height:290px;overflow:visible}
 .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .vitem{border:1.5px solid var(--hair);border-radius:16px;background:var(--card);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:6px;position:relative;font-size:11.5px;color:var(--muted);text-align:center}
 .vitem svg{width:62%;height:62%}
@@ -192,3 +192,17 @@ nav.tabs a span{white-space:nowrap;font-size:10.5px;letter-spacing:-.01em}
 nav.tabs .in{grid-template-columns:1fr 1fr 76px 1fr 1fr}
 
 .itembox{width:140px;height:140px;margin:10px auto}.itembox svg{width:100%;height:100%}
+
+/* Il Barista v2 */
+.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;margin:10px 0}
+.medal2{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;line-height:1.3;background:none;border:0;cursor:pointer;color:var(--ink);padding:0}
+.medal2 .disc{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.medal2 .disc svg{width:44px;height:44px}
+.medal2.locked{color:var(--muted)}.medal2.locked .disc{background:#D9D2C4!important;filter:grayscale(1);opacity:.75}
+.swatch{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.swatch.on{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+.vitem svg{width:70%;height:70%}
+.bagpick{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bagpick button{background:var(--card);border:1.5px solid var(--hair);border-radius:14px;padding:6px 2px;font-size:10.5px;color:var(--muted);cursor:pointer}
+.bagpick button.on{border-color:var(--ink);color:var(--ink)}
+.bagpick svg{width:100%;height:56px}

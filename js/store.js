@@ -2,7 +2,7 @@
 const DB = 'koffie-maestro', STORE = 'kv', KEY = 'state';
 export const EMPTY = () => ({
   v: 1, apparaten: [], bonen: [], actief: { machine: null, molen: null, opschuimer: null, bonen: null },
-  recepten: {}, tests: {}, avatar: { gezicht: null, aangekleed: { hoofd: [], naast: null, achtergrond: 'colline' } },
+  recepten: {}, tests: {}, avatar: { gezicht: null, aangekleed: { hoofd: [], naast: 'espresso', achtergrond: 'toscana' } },
   behaald: {}, tellers: { wissels: 0, onderhoud: 0, herkocht: 0, perfetto: 0, sacrilegio: 0 }, tips: {}, nieuw: [], ui: {}, keuzes: {},
 });
 function idb() {
@@ -21,6 +21,7 @@ async function put(v) {
   return new Promise((res, rej) => { const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(v, KEY); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
 }
 export let state = EMPTY();
+const OLD_SHAPES = { zak: 'stazak', blok: 'blokbodem', rol: 'papier' };
 export async function load() {
   try {
     const s = await get();
@@ -33,6 +34,8 @@ export async function load() {
 }
 function migrate(s) {
   const base = EMPTY();
+  const ak = s.avatar?.aangekleed; if (ak && (!ak.achtergrond || ak.achtergrond === 'colline')) ak.achtergrond = 'toscana';
+  for (const b of s.bonen || []) if (b.verpakking && OLD_SHAPES[b.verpakking]) b.verpakking = OLD_SHAPES[b.verpakking];
   return { ...base, ...s, actief: { ...base.actief, ...s.actief }, tellers: { ...base.tellers, ...s.tellers }, avatar: { ...base.avatar, ...s.avatar, aangekleed: { ...base.avatar.aangekleed, ...(s.avatar?.aangekleed || {}) } } };
 }
 let timer;

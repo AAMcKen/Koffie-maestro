@@ -25,7 +25,7 @@ export function commit({ rerender = true } = {}) {
 export function showAchievement(a) {
   const it = ITEMS[a.item];
   sheet(`<div class="center"><p class="eyebrow" style="margin-top:6px">Nuovo traguardo</p><h1 class="title">${esc(a.naam)}</h1><p class="muted">${esc(a.nl)}</p>
-    <div class="itembox">${drawItem(a.item)}</div>
+    <div class="itembox" style="${ITEMS[a.item]?.slot === 'achtergrond' ? 'width:112px' : ''}">${drawItem(a.item)}</div>
     <p>${esc(a.hoe)}</p><p class="muted small">Je kunt nu <b>${esc(it?.naam || '')}</b> gebruiken in Vestiti.</p>
     <div class="btnrow"><button class="btn ghost" data-close>Later</button><a class="btn primary" href="#/vestiti" data-close>Naar Vestiti</a></div></div>`);
 }
@@ -124,3 +124,22 @@ export function maintenanceDue(d) {
   return out;
 }
 export const paramLabel = (k, def) => def?.label || PARAMS[k]?.label || k;
+
+// Zakje-icoon maken: kleuren uit de foto (op het toestel), vorm van Claude of geschat uit de foto.
+import { extractPalette, guessShape, pastelHex } from './colors.js';
+export async function makeZakje(bean, { force = false } = {}) {
+  if (bean.zakje?.vormBron === 'zelf' && !force) return bean.zakje;
+  const foto = (bean.fotos || [])[0];
+  const z = { vorm: 'stazak', vormBron: 'standaard', kleuren: null, palet: [] };
+  if (bean.verpakking) { z.vorm = bean.verpakking; z.vormBron = 'claude'; }
+  if (foto) {
+    try {
+      const p = await extractPalette(foto);
+      z.kleuren = p.kleuren; z.fotoKleuren = p.kleuren;
+      z.palet = [...new Set([...p.kleuren, ...p.sterk.map(pastelHex), ...p.sterk])];
+      if (!bean.verpakking) { const g = await guessShape(foto); if (g) { z.vorm = g; z.vormBron = 'foto'; } }
+    } catch {}
+  }
+  bean.zakje = z;
+  return z;
+}

@@ -1,6 +1,6 @@
 import { load, state } from './store.js';
 import { icon, landscape } from './drawings.js';
-import { setRender, bumpNav, commit, maybeTip } from './core.js';
+import { setRender, bumpNav, commit, maybeTip, makeZakje } from './core.js';
 import { home } from './views/home.js';
 import { library, devicePage } from './views/devices.js';
 import { scan } from './views/scan.js';
@@ -49,7 +49,7 @@ function render() {
   v.mount?.(app);
   fitSvgs(app);
   const lk = v.landscape || 'colline';
-  if (lk !== lastLand) { land.innerHTML = landscape(lk); lastLand = lk; }
+  if (lk !== lastLand) { land.innerHTML = lk === 'none' ? '' : landscape(lk); lastLand = lk; }
   nav.querySelectorAll('a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   if (path !== lastPath) { window.scrollTo(0, 0); lastPath = path; }
   document.title = 'Koffie Maestro';
@@ -84,6 +84,9 @@ async function boot() {
   bumpNav();
   render();
   commit({ rerender: false });
+  // Oudere bonen zonder zakje-icoon alsnog een icoon geven
+  const todo = state.bonen.filter(b => !b.zakje);
+  if (todo.length) { for (const b of todo) await makeZakje(b); commit(); }
   setTimeout(maybeTip, 1200);
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installPrompt = e; });

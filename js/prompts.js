@@ -44,8 +44,9 @@ export function beanPrompt(hint = '') {
 Doe dit:
 1. Lees alles wat op de zak staat: naam, brander, land en regio van herkomst, boerderij of coöperatie, variëteit, verwerking (bijvoorbeeld washed/natural), brandingsgraad, smaaknotities, keurmerken (Fairtrade, biologisch, Rainforest Alliance), gewicht en vooral de BRANDDATUM.
 2. Zoek aanvullende informatie op bij betrouwbare bronnen: de website van de brander EN onafhankelijke bronnen (reviews, koffiedatabases). Noem ze bij "bronnen".
-3. Schrijf een kort, leuk weetje over de herkomst of de boon.
-4. Ben je ergens niet zeker van of staat het niet op de zak? Gebruik null en zet het in "onzeker_over". Verzin niets. Staat er geen branddatum op? Zet "brand_datum": null.
+3. Kijk naar de vorm van de verpakking: stazak (zak die rechtop staat, onderaan breder), blokbodem (rechthoekige zak met platte bodem), papier (papieren zak met ventiel en omgevouwen bovenkant), blik, of capsuledoos (doos met capsules of pads). Vul \"verpakking\" in.
+4. Schrijf een kort, leuk weetje over de herkomst of de boon.
+5. Ben je ergens niet zeker van of staat het niet op de zak? Gebruik null en zet het in "onzeker_over". Verzin niets. Staat er geen branddatum op? Zet "brand_datum": null.
 
 Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JSON-blok (\`\`\`json ... \`\`\`):
 
@@ -73,7 +74,7 @@ Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JS
   "geschikt_voor": ["espresso", "filter"],
   "beschrijving": "",
   "weetje": "",
-  "verpakking": "zak | blik | blok | rol",
+  "verpakking": "stazak | blokbodem | papier | blik | capsuledoos",
   "zekerheid": "hoog | middel | laag",
   "onzeker_over": [],
   "bronnen": [{"titel": "", "url": "", "soort": "brander | onafhankelijk"}]
@@ -129,7 +130,7 @@ export function normalizeBean(j) {
     robusta: bool(j.robusta) || (isFinite(j.arabica_procent) && j.arabica_procent !== null && Number(j.arabica_procent) < 100),
     single_origin: bool(j.single_origin), fairtrade: bool(j.fairtrade), biologisch: bool(j.biologisch), cafeinevrij: bool(j.cafeinevrij),
     geschikt_voor: Array.isArray(j.geschikt_voor) ? j.geschikt_voor.map(String) : [], beschrijving: j.beschrijving || '', weetje: j.weetje || '',
-    verpakking: ['zak', 'blik', 'blok', 'rol'].includes(j.verpakking) ? j.verpakking : '',
+    verpakking: ({ zak: 'stazak', blok: 'blokbodem', rol: 'papier', doos: 'capsuledoos' })[j.verpakking] || (['stazak', 'blokbodem', 'papier', 'blik', 'capsuledoos'].includes(j.verpakking) ? j.verpakking : ''),
     zekerheid: j.zekerheid || '', onzeker_over: Array.isArray(j.onzeker_over) ? j.onzeker_over.map(String) : [],
     bronnen: Array.isArray(j.bronnen) ? j.bronnen.filter(b => b && (b.url || b.titel)).map(b => ({ titel: String(b.titel || b.url), url: /^https?:\/\//.test(b.url || '') ? b.url : '', soort: b.soort || '' })) : [],
   };

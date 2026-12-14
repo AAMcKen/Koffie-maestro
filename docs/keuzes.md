@@ -40,6 +40,15 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 ## Begroeting
 - Dagelijks wisselend (Buongiorno!, Ciao a tutti!, Salve!, Ben arrivato!, Ben svegliato!); 's avonds Buonasera! of Ciao a tutti!. 14 Italiaanse citaten met Nederlandse vertaling.
 
+## Nieuwe stijl (versie 1.1, goedgekeurd door Arno)
+- Avatar in vlakke kleurvlakken (Italiaanse affichestijl) in een boogvenster, naar het goedgekeurde ontwerp. Daarmee vervalt de eerdere afspraak "alleen zwart-wit lijnen": er zijn nu huidskleur, haarkleur en kleding te kiezen.
+- Vier gratis geschilderde achtergronden: Toscane, Rome, Amalfikust, Venetië. De verdiende achtergronden (zonsondergang, groene vallei, wereldkaart, schappen, hartjes, zeepbellen, Hollandse molen, bladeren) in dezelfde stijl.
+- Het espressokopje naast je avatar is gratis; de andere items verdien je.
+- Naam van je barista: zelf te kiezen, anders volgens de achtergrond (Toscane = Il Classico, Rome = Il Romano, Amalfi = La Costiera, Venetië = Il Veneziano).
+- Livello: 1 + één niveau per 3 traguardi (Principiante, Apprendista, Appassionato, Intenditore, Esperto, Maestro, Gran Maestro).
+- Bonenzak-icoon: 3 kleuren uit de voorkant-foto (op de telefoon zelf, met k-means), pastel gemaakt door 45% te mengen met crème. Hoofdkleur = meest voorkomend, etiket = lichtste, boontje = donkerste.
+- Vorm van de verpakking (stazakje, blokbodemzak, papieren zak met ventiel, blik, capsuledoos): eerst wat Claude op de foto ziet; zonder Claude een schatting uit het silhouet op de foto (boven smaller dan onder = stazakje, breed = doos, enz.). Die schatting werkt goed op een effen achtergrond en is minder betrouwbaar op een drukke achtergrond. Altijd zelf aan te passen via "Vorm en kleur aanpassen".
+
 ## Bewust nog niet gedaan
 - Pushmeldingen (vereisen een server); in plaats daarvan agenda-bestand (.ics) en melding in de app.
 - Lijntekening van precies jouw machine uit de foto (kan niet zonder AI in de app).
