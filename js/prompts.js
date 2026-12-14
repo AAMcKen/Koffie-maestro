@@ -4,14 +4,13 @@ const PARAM_LIJST = `maling (maalgraad), sterkte (aroma/bonenhoeveelheid), dosis
 export function machinePrompt(hint = '') {
   return `Je helpt mij met mijn koffie-app "Koffie Maestro". Ik stuur je 2 foto's van een koffieapparaat: 1) de voorkant, 2) het typeplaatje (meestal onderop of achter het waterreservoir).${hint ? `\nExtra info van mij: ${hint}` : ''}
 
-Doe dit:
-1. Herken merk, model en typenummer. Lees het typeplaatje zo nauwkeurig mogelijk.
-2. Zoek op welke instellingen de gebruiker op DIT model zelf kan aanpassen, met het bereik (bijvoorbeeld maalgraad 1 tot 13, en of een lager getal fijner is).
-3. Gebruik zoveel mogelijk betrouwbare bronnen: de handleiding of website van de fabrikant EN onafhankelijke reviews of tests (bijvoorbeeld Consumentenbond, Which?, Stiftung Warentest, gespecialiseerde koffiesites). Noem ze bij "bronnen".
-4. Zoek op hoe vaak ontkalken en reinigen wordt aangeraden, met korte instructies uit de handleiding.
-5. Ben je ergens niet zeker van? Zet het in "onzeker_over" en verzin niets. Gebruik null als je iets niet weet.
+Doe dit, zo zuinig mogelijk:
+1. Lees eerst de foto's. Merk, model en typenummer staan meestal op het typeplaatje.
+2. Zoek alleen online wat niet op de foto's staat: welke instellingen de gebruiker op DIT model zelf kan aanpassen (met bereik, bijvoorbeeld maalgraad 1 tot 13, en of lager fijner is), en hoe vaak ontkalken en reinigen, met korte instructies.
+3. Begin bij de handleiding of website van de fabrikant. Controleer met één onafhankelijke bron (bijvoorbeeld Consumentenbond, Which?, Stiftung Warentest of een gespecialiseerde koffiesite) alleen als de fabrikant iets onduidelijk laat. Hooguit 3 bronnen; noem ze bij "bronnen".
+4. Niet zeker? Zet het in "onzeker_over" en verzin niets. Weet je een veld niet, laat het dan weg.
 
-Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JSON-blok in dit formaat (\`\`\`json ... \`\`\`):
+Antwoord ALLEEN met één JSON-blok (\`\`\`json ... \`\`\`), zonder tekst ervoor of erna. Tekst in de velden in het Nederlands. Formaat:
 
 \`\`\`json
 {
@@ -41,19 +40,19 @@ Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JS
 Regels voor "instelbaar": gebruik alleen deze sleutels: ${PARAM_LIJST}. Neem alleen instellingen op die op dit model echt instelbaar zijn. Zet "gemalen_koffie" op true als je al gemalen koffie in deze machine kunt doen (bij een volautomaat: een aparte klep of schacht voor gemalen koffie). Zet "eco_modus" alleen op true als dit model een eco- of energiebesparende stand heeft. Vul "capsule_materiaal" alleen in bij capsulemachines (anders "geen"). Bij "keuze" zet je de opties van laag/mild naar hoog/sterk.`;
 }
 
-export function beanPrompt(hint = '') {
-  return `Je helpt mij met mijn koffie-app "Koffie Maestro". Ik stuur je 2 foto's van een zak koffiebonen: de voorkant en de achterkant.${hint ? `\nExtra info van mij: ${hint}` : ''}
+export function beanPrompt(hint = '', known = '') {
+  return `Je helpt mij met mijn koffie-app "Koffie Maestro". Ik stuur je 2 foto's van een zak koffiebonen: de voorkant en de achterkant.${hint ? `\nExtra info van mij: ${hint}` : ''}${known ? `\nAl bekend via de barcode, niet opnieuw opzoeken: ${known}.` : ''}
 
-Doe dit:
-1. Lees alles wat op de zak staat: naam, brander, land en regio van herkomst, boerderij of coöperatie, variëteit, verwerking (bijvoorbeeld washed/natural), brandingsgraad, smaaknotities, keurmerken (Fairtrade, biologisch, Rainforest Alliance), gewicht en vooral de BRANDDATUM.
-2. Zoek aanvullende informatie op bij betrouwbare bronnen: de website van de brander EN onafhankelijke bronnen (reviews, koffiedatabases). Noem ze bij "bronnen".
-3. Kijk naar de vorm van de verpakking: stazak (zak die rechtop staat, onderaan breder), blokbodem (rechthoekige zak met platte bodem), papier (papieren zak met ventiel en omgevouwen bovenkant), blik, of capsuledoos (doos met capsules of pads). Vul \"verpakking\" in.
-4. Schrijf een kort, leuk weetje over de herkomst of de boon.
-5. Ben je ergens niet zeker van of staat het niet op de zak? Gebruik null en zet het in "onzeker_over". Verzin niets. Staat er geen branddatum op? Zet "brand_datum": null. LET OP: "brand_datum" is ALLEEN een datum die expliciet de branddatum is (bijvoorbeeld "gebrand op", "roasted on", "tostado el", "torrefatto il"). Een houdbaarheidsdatum ("THT", "ten minste houdbaar tot", "best before", "vence", "consumir antes de", "da consumarsi entro") zet je bij "tht_datum". Een lotnummer ("lot", "lote", "L:") is nooit een datum.
-7. "gemalen" is true als het gemalen koffie is (bijvoorbeeld "gemalen", "ground", "molido", "macinato"), false bij hele bonen.
-6. "keurmerk" is true bij elk keurmerk (Fairtrade, biologisch, Rainforest Alliance enz.). Zet daarnaast "rainforest" (Rainforest Alliance of UTZ), "bird_friendly" (Smithsonian Bird Friendly) en "vierc" (4C) op true als dat keurmerk op de zak staat. "gearomatiseerd" is true bij toegevoegd aroma (zoals vanille of hazelnoot). "oploskoffie" is true bij oploskoffie (instant).
+Doe dit, zo zuinig mogelijk:
+1. Lees eerst alles wat op de zak staat: naam, brander, herkomst (land, regio, boerderij), variëteit, verwerking, branding, smaaknotities, keurmerken, gewicht en vooral de BRANDDATUM.
+2. Zoek alleen online wat niet op de zak staat en nog niet bekend is. Begin bij de website van de brander; een onafhankelijke bron alleen als dat nodig is. Hooguit 3 bronnen; noem ze bij "bronnen". Staat alles al op de zak, zoek dan niets op.
+3. "verpakking": stazak (staat rechtop, onderaan breder), blokbodem (rechthoekig, platte bodem), papier (papieren zak met ventiel en omgevouwen bovenkant), blik of capsuledoos.
+4. "weetje": één korte, leuke zin over de herkomst of de boon.
+5. Niet zeker of staat het niet op de zak? Laat het veld weg of zet null, en zet het in "onzeker_over". Verzin niets.
+6. "brand_datum" is ALLEEN een datum die expliciet de branddatum is ("gebrand op", "roasted on", "tostado el", "torrefatto il"). Een houdbaarheidsdatum ("THT", "ten minste houdbaar tot", "best before", "vence", "consumir antes de", "da consumarsi entro") hoort bij "tht_datum". Een lotnummer ("lot", "lote", "L:") is nooit een datum.
+7. "gemalen" is true bij gemalen koffie ("gemalen", "ground", "molido", "macinato"). "keurmerk" is true bij elk keurmerk; zet daarnaast "rainforest" (Rainforest Alliance of UTZ), "bird_friendly" (Smithsonian Bird Friendly) en "vierc" (4C) op true als dat keurmerk op de zak staat. "gearomatiseerd" bij toegevoegd aroma, "oploskoffie" bij instant.
 
-Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JSON-blok (\`\`\`json ... \`\`\`):
+Antwoord ALLEEN met één JSON-blok (\`\`\`json ... \`\`\`), zonder tekst ervoor of erna. Tekst in de velden in het Nederlands. Formaat:
 
 \`\`\`json
 {
@@ -140,6 +139,7 @@ export function normalizeBean(j) {
   let date = isDate(j.brand_datum) ? j.brand_datum : '';
   if (date && (date === tht || new Date(date) > new Date(Date.now() + 864e5))) date = '';
   return {
+    barcode: /^\d{8,13}$/.test(String(j.barcode || '')) ? String(j.barcode) : '',
     naam: j.naam || '', brander: j.brander || '', brander_land: j.brander_land || '', land: j.land || '', regio: j.regio || '', boerderij: j.boerderij || '',
     varieteit: j.varieteit || j['variëteit'] || '', proces: j.proces || '', branding: ['licht', 'medium', 'donker', 'zeer donker'].includes(j.branding) ? j.branding : '',
     brand_datum: date, tht_datum: tht, gemalen: bool(j.gemalen), gewicht_g: Number(j.gewicht_g) || null, smaaknotities: Array.isArray(j.smaaknotities) ? j.smaaknotities.map(String) : [],

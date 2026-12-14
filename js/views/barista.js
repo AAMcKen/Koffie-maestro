@@ -162,7 +162,7 @@ export function impostazioni() {
       <p class="small"><b>Bibliotheek:</b> de instellingen per model zijn een indicatie en kunnen per uitvoering verschillen.</p>
       <h2>Opnieuw beginnen</h2>
       <button class="btn ghost" data-act="reset" style="color:var(--red);border-color:var(--red)">${icon('trash')} Alle gegevens wissen</button>
-      <p class="tiny muted" style="margin-top:20px">Versie 1.2 · ${isoDay()}</p>`,
+      <p class="tiny muted" style="margin-top:20px">Versie 1.4 · ${isoDay()}</p>`,
     mount(root) {
       root.onclick = async e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
