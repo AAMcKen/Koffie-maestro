@@ -100,7 +100,7 @@ export function scan(kind, params) {
           let dev;
           const existing = d.voor && getDevice(d.voor);
           if (existing) {
-            Object.assign(existing, { merk: p.merk, model: p.model, typenummer: p.typenummer, type: p.type, params, look: { ...existing.look, ...look }, melksysteem: p.melksysteem, automatisch_uit: p.automatisch_uit, bronnen: p.bronnen, onzeker_over: p.onzeker_over, zekerheid: p.zekerheid, bron: 'claude' });
+            Object.assign(existing, { merk: p.merk, model: p.model, typenummer: p.typenummer, type: p.type, params, look: { ...existing.look, ...look }, melksysteem: p.melksysteem, automatisch_uit: p.automatisch_uit, eco_modus: p.eco_modus, capsule_materiaal: p.capsule_materiaal, bronnen: p.bronnen, onzeker_over: p.onzeker_over, zekerheid: p.zekerheid, bron: 'claude' });
             if (p.onderhoud) existing.onderhoud = { ...existing.onderhoud, ...p.onderhoud };
             existing.fotos = d.fotos.filter(Boolean);
             for (const [k, def] of Object.entries(params)) if (existing.waarden[k] == null) existing.waarden[k] = def.standaard;

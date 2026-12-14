@@ -29,13 +29,15 @@ Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JS
   ],
   "melksysteem": "geen | stoompijp | karaf | automatisch | opschuimer",
   "automatisch_uit": true,
+  "eco_modus": false,
+  "capsule_materiaal": "aluminium | plastic | papier | geen",
   "tekening": {"vorm": "smal | compact | breed | vertuo", "bediening": "scherm | touch | knoppen | draaiknop", "bonenbak": false, "manometer": false, "stijl": ""},
   "onderhoud": {"ontkalken_weken": 8, "reinigen_weken": 2, "instructies": ["..."]},
   "bronnen": [{"titel": "", "url": "", "soort": "fabrikant | onafhankelijk"}]
 }
 \`\`\`
 
-Regels voor "instelbaar": gebruik alleen deze sleutels: ${PARAM_LIJST}. Neem alleen instellingen op die op dit model echt instelbaar zijn. Bij "keuze" zet je de opties van laag/mild naar hoog/sterk.`;
+Regels voor "instelbaar": gebruik alleen deze sleutels: ${PARAM_LIJST}. Neem alleen instellingen op die op dit model echt instelbaar zijn. Zet "eco_modus" alleen op true als dit model een eco- of energiebesparende stand heeft. Vul "capsule_materiaal" alleen in bij capsulemachines (anders "geen"). Bij "keuze" zet je de opties van laag/mild naar hoog/sterk.`;
 }
 
 export function beanPrompt(hint = '') {
@@ -111,7 +113,7 @@ export function normalizeMachine(j) {
   const tk = j.tekening || {};
   return {
     merk: j.merk || '', model: j.model || '', typenummer: j.typenummer || '', type,
-    params, melksysteem: j.melksysteem || 'geen', automatisch_uit: j.automatisch_uit ?? null,
+    params, melksysteem: j.melksysteem || 'geen', automatisch_uit: j.automatisch_uit ?? null, eco_modus: j.eco_modus === true, capsule_materiaal: ['aluminium', 'plastic', 'papier'].includes(j.capsule_materiaal) ? j.capsule_materiaal : null,
     look: { vorm: tk.vorm || '', bediening: tk.bediening || '', bonenbak: !!tk.bonenbak, manometer: tk.manometer, stijl: tk.stijl || '', melk: ['karaf', 'stoompijp', 'automatisch'].includes(j.melksysteem) ? j.melksysteem : undefined },
     onderhoud: j.onderhoud && typeof j.onderhoud === 'object' ? { ontkalken_weken: Number(j.onderhoud.ontkalken_weken) || 0, reinigen_weken: Number(j.onderhoud.reinigen_weken) || 0, instructies: Array.isArray(j.onderhoud.instructies) ? j.onderhoud.instructies.map(String) : [] } : null,
     zekerheid: j.zekerheid || '', onzeker_over: Array.isArray(j.onzeker_over) ? j.onzeker_over.map(String) : [],

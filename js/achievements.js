@@ -39,10 +39,11 @@ export const ACHIEVEMENTS = [
   { id: 'fungo', naam: 'Fungo', nl: 'Paddenstoel', hoe: 'Groene tip: iets nuttigs met koffiedik.', item: 'fungo', goal: 1, val: s => tipDone(s, 'fungo'), groen: true },
   { id: 'eroelocale', naam: 'Eroe Locale', nl: 'Lokale held', hoe: 'Bonen van een Nederlandse brander gescand.', item: 'molen', goal: 1, val: s => count(all(s), b => /nederland|netherlands|holland/i.test(b.brander_land || '')), groen: true },
   { id: 'filtro', naam: 'Filtro Giusto', nl: 'Goed gefilterd', hoe: 'Groene tip: je papieren filter composteren.', item: 'dripper', goal: 1, val: s => tipDone(s, 'filtro'), groen: true },
-  { id: 'acqua', naam: 'Acqua Giusta', nl: 'Precies genoeg water', hoe: 'Groene tip: alleen het water koken dat je nodig hebt.', item: 'bollitore', goal: 1, val: s => tipDone(s, 'acqua'), groen: true },
+  { id: 'eco', naam: 'Modalità Eco', nl: 'Zuinig aan', hoe: 'Groene tip: de eco-stand van je machine aanzetten.', item: 'spina', goal: 1, val: s => tipDone(s, 'eco'), groen: true },
+  { id: 'riciclo', naam: 'Riciclo', nl: 'Recycler', hoe: 'Groene tip: aluminium cupjes inleveren.', item: 'riciclo', goal: 1, val: s => tipDone(s, 'riciclo'), groen: true },
   { id: 'quanto', naam: 'Quanto Basta', nl: 'Precies genoeg melk', hoe: 'Groene tip: niet meer melk opschuimen dan je nodig hebt.', item: 'lattiera', goal: 1, val: s => tipDone(s, 'quanto'), groen: true },
   { id: 'certificato', naam: 'Certificato', nl: 'Met keurmerk', hoe: 'Een zak bonen met een keurmerk gescand.', item: 'piantagione', goal: 1, val: s => tipDone(s, 'certificato'), groen: true },
-  { id: 'eroeverde', naam: 'Eroe Verde', nl: 'Groene held', hoe: '4 andere groene achievements behaald.', item: 'verde', goal: 4, val: s => ['cialda', 'lattev', 'spegni', 'fungo', 'eroelocale', 'biologico', 'commercio', 'filtro', 'acqua', 'quanto', 'certificato'].filter(id => s.behaald[id]).length, groen: true },
+  { id: 'eroeverde', naam: 'Eroe Verde', nl: 'Groene held', hoe: '4 andere groene achievements behaald.', item: 'verde', goal: 4, val: s => ['cialda', 'lattev', 'spegni', 'fungo', 'eroelocale', 'biologico', 'commercio', 'filtro', 'eco', 'riciclo', 'quanto', 'certificato'].filter(id => s.behaald[id]).length, groen: true },
   // altijd beschikbaar
   { id: 'base', naam: 'Benvenuto', nl: 'Welkom', hoe: 'Gewoon de app openen.', item: 'foglie', goal: 1, val: () => 1, hidden: true },
 ];

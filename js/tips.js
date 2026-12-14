@@ -70,14 +70,25 @@ export const TIPS = [
     bron: 'Van Dusseldorp et al. (1991), Arteriosclerosis and Thrombosis: de cholesterolverhogende stof uit gekookte koffie gaat niet door een papieren filter (gecontroleerde studie). Jee et al. (2001), American Journal of Epidemiology: meta-analyse van gerandomiseerde studies; ongefilterde koffie verhoogt het cholesterol meer dan gefilterde. Zekerheid: hoog voor het cholesterol-effect, laag voor de precieze milieuwinst van het filter.',
   },
   {
-    id: 'acqua', naam: 'Acqua Giusta', vraag: 'Kook je alleen het water dat je nodig hebt?', kort: 'Een te volle waterkoker verwarmt water dat je niet gebruikt.',
-    trigger: s => s.apparaten.some(a => ['pourover', 'frenchpress', 'aeropress', 'cezve'].includes(a.type)),
-    doe: 'Ik let erop',
+    id: 'eco', naam: 'Modalità Eco', vraag: 'Je machine heeft een eco-stand', kort: 'Met de eco-stand gaat je machine sneller in slaap en houdt hij minder water warm.',
+    trigger: s => s.apparaten.some(a => a.categorie === 'machine' && a.eco_modus === true),
+    doe: 'Ik zet hem aan',
     info: [
-      ['Waarom', 'Bij handmatig zetten kook je vaak een volle waterkoker voor één of twee koppen. Elke liter water opwarmen kost ongeveer een tiende kilowattuur.'],
-      ['Wat te doen', 'Vul de waterkoker tot iets boven wat je nodig hebt. Een extra beetje is handig om het filter en je kopje voor te spoelen.'],
+      ['Wat het doet', 'Afhankelijk van het merk gaat de machine eerder uit, verwarmt hij minder voor of staat hij in een zuiniger stand-by. In de handleiding staat hoe je hem aanzet; vaak via het menu of een knop.'],
+      ['Eerlijk gezegd', 'De besparing is meestal klein, omdat nieuwe machines in de EU zichzelf al uitzetten. Bij machines die je vaak aan laat staan telt het meer.'],
     ],
-    bron: 'Murray et al. (2016), Strathclyde University: metingen bij huishoudens laten zien dat waterkokers vaak te vol worden gezet en dat daar besparing te halen is. Het stroomverbruik per liter volgt uit natuurkunde: ongeveer 0,1 kWh voor 1 liter van 15 naar 100 °C. Zekerheid: hoog voor het principe, de besparing per huishouden verschilt.',
+    bron: 'Verordening (EU) nr. 801/2013 (stand-by en automatisch uitschakelen). Hoeveel de eco-stand bespaart verschilt per machine en wordt zelden onafhankelijk gemeten. Zekerheid: laag voor het precieze bedrag, hoog dat het niet méér verbruikt.',
+  },
+  {
+    id: 'riciclo', naam: 'Riciclo', vraag: 'Aluminium cupjes?', kort: 'Aluminium kun je bijna eindeloos recyclen, als het cupje maar bij de recycling terechtkomt.',
+    trigger: s => s.apparaten.some(a => a.type === 'capsule' && (a.capsule_materiaal === 'aluminium' || (!a.capsule_materiaal && /nespresso/i.test(a.merk || '')))),
+    doe: 'Ik lever ze in',
+    info: [
+      ['Waarom', 'Aluminium opnieuw smelten kost maar een klein deel van de energie die nodig is om nieuw aluminium te maken.'],
+      ['Hoe', 'Veel merken (zoals Nespresso) hebben een eigen inzamelprogramma voor gebruikte cupjes; kijk op de site van jouw merk. Of aluminium cupjes bij het plastic en metaal (PMD) mogen, verschilt per gemeente.'],
+      ['Nog beter', 'Een navulbaar cupje (zie Cialda Libera) voorkomt het afval helemaal, als het in jouw machine werkt.'],
+    ],
+    bron: 'International Aluminium Institute: recycling van aluminium vraagt ongeveer 5% van de energie van primaire productie. Hoeveel cupjes werkelijk gerecycled worden is niet onafhankelijk goed bekend. Zekerheid: hoog voor de energiebesparing per kilo, laag voor de werkelijke inzamelgraad.',
   },
   {
     id: 'quanto', naam: 'Quanto Basta', vraag: 'Schuim je precies genoeg melk?', kort: 'Melk die overblijft na het opschuimen gaat vaak door de gootsteen.',

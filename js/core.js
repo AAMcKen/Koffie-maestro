@@ -78,7 +78,7 @@ export function newDevice(base) {
   for (const [k, d] of Object.entries(base.params || {})) waarden[k] = d.standaard;
   return {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), categorie: cat, type, merk: base.merk || '', model: base.model || '', typenummer: base.typenummer || '',
-    params: base.params || {}, look: base.look || {}, melksysteem: base.melksysteem || 'geen', automatisch_uit: base.automatisch_uit ?? null,
+    params: base.params || {}, look: base.look || {}, melksysteem: base.melksysteem || 'geen', automatisch_uit: base.automatisch_uit ?? null, eco_modus: base.eco_modus ?? null, capsule_materiaal: base.capsule_materiaal ?? null,
     onderhoud: { ...onderhoud, laatst_ontkalkt: null, laatst_gereinigd: null }, waarden, fotos: base.fotos || [], bronnen: base.bronnen || [], onzeker_over: base.onzeker_over || [],
     zekerheid: base.zekerheid || '', bron: base.bron || 'bibliotheek', toegevoegd: new Date().toISOString(),
   };
