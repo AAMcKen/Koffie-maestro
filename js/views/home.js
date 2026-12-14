@@ -1,5 +1,5 @@
 import { state, save } from '../store.js';
-import { esc } from '../ui.js';
+import { esc, sheet } from '../ui.js';
 import { drawMachine, drawBag, icon, MACHINE_TYPES } from '../drawings.js';
 import { today, italianDate } from '../data/quotes.js';
 import { activeMachine, activeBean, activeGrinder, activeFrother, devices, label, settingsLine, maintenanceDue, go, commit, setActive } from '../core.js';
@@ -17,40 +17,27 @@ export function home() {
   const spegni = state.tips.spegni;
   if (m && m.automatisch_uit === false && spegni?.uit && !spegni.gedaan && (spegni.hint || 0) < 3) banners.push(`<div class="banner green"><span style="color:var(--green)">${icon('leaf')}</span><div class="grow small">Kleine tip: zet de machine uit na je laatste kopje.</div><button class="iconbtn" data-act="spegni-hint" aria-label="Sluiten">${icon('x')}</button></div>`);
 
-  const machineCell = m
-    ? `<a class="cell" href="#/apparaat/${m.id}" style="text-decoration:none;color:inherit">${drawMachine(m.type, m.look)}<div class="name">${esc(m.model || MACHINE_TYPES[m.type]?.naam)}</div><div class="meta">${esc(m.merk || 'La macchina')}</div></a>`
-    : `<button class="cell" data-act="add-machine">${drawMachine('volautomaat', {})}<div class="name">La macchina</div><div class="meta">Voeg je machine toe</div></button>`;
-  const beanCell = b
-    ? `<a class="cell" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit">${drawBag(b)}<div class="name">${esc(b.naam || 'Bonen')}</div><div class="meta">${esc([b.land, b.branding && b.branding + ' gebrand'].filter(Boolean).join(' · ') || b.brander)}</div></a>`
-    : `<button class="cell" data-act="pick-bean">${drawBag({ verpakking: 'zak' })}<div class="name">I chicchi</div><div class="meta">${state.bonen.some(x => x.status === 'voorraad') ? 'Kies je bonen' : 'Scan je bonen'}</div></button>`;
-  const rec = m && b && state.recepten[`${m.id}|${b.id}`];
-  const extras = [activeGrinder(), activeFrother()].filter(Boolean);
-
-  const list = (cat, title) => {
-    const ds = devices(cat); if (!ds.length) return '';
-    return `<h3>${title}</h3><div class="card" style="padding:4px 14px">${ds.map(d => `<a class="row" href="#/apparaat/${d.id}" style="text-decoration:none;color:inherit"><span class="thumb">${drawMachine(d.type, d.look)}</span><span class="grow"><span class="t">${esc(label(d))}</span><br><span class="s">${esc(MACHINE_TYPES[d.type]?.naam || '')}${state.actief[d.categorie] === d.id ? ' · in gebruik' : ''}</span></span>${state.actief[d.categorie] === d.id ? '<span class="pill on">attivo</span>' : `<button class="btn small ghost" data-act="activate" data-id="${d.id}">Gebruik</button>`}</a>`).join('')}</div>`;
-  };
+  // Alleen icoontjes, naast elkaar: machine, molen, opschuimer en bonen.
+  const g = activeGrinder(), fr = activeFrother();
+  const plus = `<span class="addbadge">${icon('plus')}</span>`;
+  const items = [
+    m ? `<a class="seticon big" href="#/apparaat/${m.id}" aria-label="${esc(label(m))}">${drawMachine(m.type, m.look)}</a>`
+      : `<button class="seticon big empty" data-act="add-machine" aria-label="Machine toevoegen">${drawMachine('volautomaat', {})}${plus}</button>`,
+    ...[g, fr].filter(Boolean).map(d => `<a class="seticon" href="#/apparaat/${d.id}" aria-label="${esc(label(d))}">${drawMachine(d.type, d.look)}</a>`),
+    b ? `<a class="seticon bag" href="#/bonen/${b.id}" aria-label="${esc(b.naam || 'Bonen')}">${drawBag(b)}</a>`
+      : `<button class="seticon bag empty" data-act="pick-bean" aria-label="Bonen kiezen">${drawBag({})}${plus}</button>`,
+  ];
 
   return {
     landscape: 'colline',
     html: `
-    <p class="eyebrow">${esc(italianDate())}</p>
-    <h1 class="hello">${esc(q.greeting)}</h1>
-    <p class="quote">“${esc(q.it)}”</p>
-    <p class="quote-nl">${esc(q.nl)}</p>
+    <p class="eyebrow center">${esc(italianDate())}</p>
+    <h1 class="hello center">${esc(q.greeting)}</h1>
+    <p class="quote center">“${esc(q.it)}”</p>
     <div style="margin-top:18px">${banners.join('')}</div>
-    <p class="eyebrow center" style="margin-top:30px">La tua postazione</p>
-    <div class="duo">${machineCell}<span class="divider"></span>${beanCell}</div>
-    ${extras.length ? `<p class="center muted small" style="margin:6px 0 0">met ${extras.map(e => esc(label(e))).join(' en ')}</p>` : ''}
-    <p class="settings-line">${esc(settingsLine(m)) || (m ? '' : '&nbsp;')}</p>
-    ${rec ? `<p class="center tiny muted" style="margin-top:-8px">${icon('star').replace('class="ic ', 'style="width:13px;height:13px;vertical-align:-2px" class="ic ')} Perfetto-instelling voor deze bonen</p>` : ''}
-    <div class="center"><button class="btn serif" data-act="perfeziona" ${m ? '' : 'disabled'}>${icon('cup')} Perfeziona la mia tazza</button></div>
-    <div style="margin-top:40px">
-      ${list('machine', 'Le macchine <span class="muted small">· machines</span>')}
-      ${list('molen', 'Il macinino <span class="muted small">· molens</span>')}
-      ${list('opschuimer', 'Il montalatte <span class="muted small">· opschuimers</span>')}
-      <div class="btnrow"><a class="btn ghost" href="#/scan/apparaat">${icon('camera')} Apparaat scannen</a><a class="btn ghost" href="#/bibliotheek">${icon('postazione')} Uit de bibliotheek</a></div>
-    </div>`,
+    <div class="setrow">${items.join('')}</div>
+    <div class="center" style="margin:6px 0 22px"><button class="linkbtn" data-act="wijzig">${icon('gear').replace('class="ic ', 'style="width:15px;height:15px;vertical-align:-3px" class="ic ')} Wijzig</button></div>
+    <div class="center"><button class="btn serif" data-act="perfeziona" ${m ? '' : 'disabled'}>${icon('cup')} Perfeziona la mia tazza</button></div>`,
     mount(root) {
       root.onclick = (e) => {
         const t = e.target.closest('[data-act]'); if (!t) return;
@@ -61,8 +48,26 @@ export function home() {
         if (act === 'install-weg') { state.ui.installWeg = true; save(); t.closest('.banner').remove(); }
         if (act === 'install') { window.__installPrompt?.prompt(); window.__installPrompt = null; t.closest('.banner').remove(); }
         if (act === 'spegni-hint') { const s = state.tips.spegni; s.hint = (s.hint || 0) + 1; save(); t.closest('.banner').remove(); }
-        if (act === 'activate') { e.preventDefault(); const d = state.apparaten.find(x => x.id === t.dataset.id); setActive(d); commit(); }
+        if (act === 'wijzig') wijzigSheet();
       };
     },
   };
+}
+
+// Eén knop voor alles wat je wilt veranderen: instellingen, wisselen, toevoegen.
+function wijzigSheet() {
+  const row = d => `<a class="row" href="#/apparaat/${d.id}" style="text-decoration:none;color:inherit"><span class="thumb">${drawMachine(d.type, d.look)}</span><span class="grow"><span class="t">${esc(label(d))}</span></span>${state.actief[d.categorie] === d.id ? '<span class="pill on">attivo</span>' : `<button class="btn small ghost" data-use="${d.id}">Gebruik</button>`}</a>`;
+  const ds = ['machine', 'molen', 'opschuimer'].flatMap(c => devices(c));
+  sheet(`<h2>La postazione</h2>
+    ${ds.length ? `<div class="card" style="padding:4px 14px">${ds.map(row).join('')}</div>` : ''}
+    <div class="btnrow" style="margin-top:12px"><a class="btn ghost" href="#/dispensa" data-close>${icon('dispensa')} Bonen</a></div>
+    <div class="btnrow"><a class="btn ghost" href="#/scan/apparaat" data-close>${icon('camera')} Scannen</a><a class="btn ghost" href="#/bibliotheek" data-close>${icon('postazione')} Bibliotheek</a></div>`, {
+    onMount: (el, close) => {
+      el.onclick = e => {
+        const u = e.target.closest('[data-use]');
+        if (u) { e.preventDefault(); setActive(state.apparaten.find(x => x.id === u.dataset.use)); commit(); close(); return; }
+        if (e.target.closest('a.row')) close();
+      };
+    },
+  });
 }

@@ -9,10 +9,10 @@ import { go, back, commit } from '../core.js';
 const face = () => state.avatar.gezicht || DEFAULT_FACE;
 const dressed = () => state.avatar.aangekleed;
 
-const MEDAL = { apprendista: '#B5573A', romano: '#C8414B', costiera: '#3F7C9C', veneziano: '#2F5F7A', primo: '#D9A54A', commercio: '#7E8450', biologico: '#5E7A3A', purista: '#D9A54A', oneclick: '#2F5F7A', cowboy: '#B5573A', moka: '#8A8275', sacrilegio: '#9E2B25', nonno: '#7A6A55', mammamia: '#C9827C', casanova: '#C8414B', criceto: '#B08A56', infedele: '#2B2622', fedele: '#C9827C', robusta: '#8C3B2E', viaggiatore: '#3F7C9C', collezionista: '#7B5A3A', pulito: '#6FA3B5', perfezionista: '#D9A54A', cialda: '#5E7A3A', lattev: '#86A85A', spegni: '#4E6E8E', fungo: '#6F7A40', eroelocale: '#3F7C9C', eroeverde: '#5E7A3A' };
+const MEDAL = { apprendista: '#B5573A', giro: '#E8879F', sommelier: '#7A3B4E', manoferma: '#8C3B2E', collezionista50: '#7B5A3A', eresia: '#9E2B25', solubile: '#7FB7D6', archeologo: '#B08A56', carbonaro: '#2B2622', poligamo: '#D9A54A', maestro: '#D9A54A', romano: '#C8414B', filtro: '#B08A56', eco: '#6F8F45', riciclo: '#4E6E8E', quanto: '#86A85A', certificato: '#5E7A3A', costiera: '#3F7C9C', veneziano: '#2F5F7A', primo: '#D9A54A', commercio: '#7E8450', biologico: '#5E7A3A', purista: '#D9A54A', oneclick: '#2F5F7A', cowboy: '#B5573A', moka: '#8A8275', sacrilegio: '#9E2B25', nonno: '#7A6A55', mammamia: '#C9827C', casanova: '#C8414B', criceto: '#B08A56', infedele: '#2B2622', fedele: '#C9827C', robusta: '#8C3B2E', viaggiatore: '#3F7C9C', collezionista: '#7B5A3A', pulito: '#6FA3B5', perfezionista: '#D9A54A', cialda: '#5E7A3A', lattev: '#86A85A', spegni: '#4E6E8E', fungo: '#6F7A40', eroelocale: '#3F7C9C', eroeverde: '#5E7A3A' };
 const LEVELS = ['Principiante', 'Apprendista', 'Appassionato', 'Intenditore', 'Esperto', 'Maestro', 'Gran Maestro'];
 export function medal(a, done) {
-  return `<span class="disc" style="background:${MEDAL[a.id] || '#8A8275'}">${drawMedalItem(a.item)}</span>`;
+  return `<span class="disc" style="background:${a.trede ? ['#B0773E', '#9FA6AD', '#D9A54A'][a.trede - 1] : MEDAL[a.id] || '#8A8275'}">${drawMedalItem(a.item)}</span>`;
 }
 function drawMedalItem(key) {
   const it = ITEMS[key];
@@ -40,7 +40,7 @@ export function barista() {
       <p class="center"><a class="linkbtn" href="#/successi">Alle ${visible.length} traguardi (${done.length} behaald)</a></p>
       <div class="card" style="padding:4px 14px;margin-top:18px">
         <a class="row" href="#/verdi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('leaf')}</span><span class="grow"><span class="t">Consigli verdi</span><span class="s">${greenDone} van ${TIPS.length} groene tips</span></span>${icon('chev', 'chev')}</a>
-        <a class="row" href="#/impostazioni" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${icon('gear')}</span><span class="grow"><span class="t">Impostazioni</span><span class="s">Back-up en installeren</span></span>${icon('chev', 'chev')}</a>
+        <a class="row" href="#/impostazioni" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${icon('gear')}</span><span class="grow"><span class="t">Impostazioni</span><span class="s">Back-up</span></span>${icon('chev', 'chev')}</a>
       </div>`,
   };
 }
@@ -49,7 +49,7 @@ export function gezicht() {
   const f = { ...DEFAULT_FACE, ...face() };
   return {
     landscape: 'none',
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">Personalizza</h1><p class="subtitle">Maak je barista. Geen foto nodig.</p>
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Je avatar</p><h1 class="title">Personalizza</h1>
       <div class="avatar-stage">${drawAvatar(f, dressed())}</div>
       <label class="f"><span>Naam van je barista</span><input type="text" data-naam maxlength="28" value="${esc(state.avatar.naam || '')}" placeholder="${esc(SCENE_NAMES[dressed().achtergrond] || 'Il Barista')}"></label>
       ${Object.entries(FACE_OPTIONS).map(([k, o]) => `<p class="small muted" style="margin:14px 0 4px">${o.label}</p><div class="seg">${Object.entries(o.opties).map(([v, l]) => o.kleur ? `<button class="swatch ${f[k] === v ? 'on' : ''}" style="background:${l}" data-k="${k}" data-v="${v}" aria-label="${esc(o.label)}: ${esc(v)}"></button>` : `<button class="${f[k] === v ? 'on' : ''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`).join('')}
@@ -65,8 +65,8 @@ export function gezicht() {
   };
 }
 
-const SLOT_INFO = { hoofd: 'Hoofd en gezicht (max. 2)', naast: 'Naast je (1)', achtergrond: 'Achtergrond (1)' };
-const slotOf = (key) => ITEMS[key].slot === 'achtergrond' ? 'achtergrond' : ITEMS[key].slot === 'naast' ? 'naast' : 'hoofd';
+const SLOT_INFO = { hoofd: 'Testa', naast: 'In mano', achtergrond: 'Sfondo', cornice: 'Cornice' };
+const slotOf = (key) => ['achtergrond', 'naast', 'cornice'].includes(ITEMS[key].slot) ? ITEMS[key].slot : 'hoofd';
 const isOn = (key) => { const d = dressed(); const s = slotOf(key); return s === 'hoofd' ? d.hoofd.includes(key) : d[s] === key; };
 function toggle(key) {
   const d = dressed(); const s = slotOf(key);
@@ -83,11 +83,11 @@ function toggle(key) {
 }
 export function vestiti() {
   const un = unlockedItems(state);
-  const groups = { hoofd: [], naast: [], achtergrond: [] };
+  const groups = { hoofd: [], naast: [], achtergrond: [], cornice: [] };
   for (const k of Object.keys(ITEMS)) groups[slotOf(k)].push(k);
   return {
     landscape: 'none',
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">Vestiti</h1><p class="subtitle">Trek aan wat je verdiend hebt. Tik op een item voor meer uitleg.</p>
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Aankleden</p><h1 class="title">Vestiti</h1>
       <div class="avatar-stage">${drawAvatar(face(), dressed())}</div>
       ${Object.entries(groups).map(([s, keys]) => `<h3>${SLOT_INFO[s]}</h3><div class="vgrid">${keys.map(k => `<button class="vitem ${un.has(k) ? '' : 'locked'} ${isOn(k) ? 'on' : ''}" data-item="${k}" aria-label="${esc(ITEMS[k].naam)}${un.has(k) ? '' : ' (nog op slot)'}">${un.has(k) ? '' : icon('lock', 'lock')}${drawItem(k)}<span>${esc(ITEMS[k].naam)}</span></button>`).join('')}</div>`).join('')}`,
     mount(root) {
@@ -97,7 +97,6 @@ export function vestiti() {
         const k = b.dataset.item; const a = achievementForItem(k); const open = un.has(k);
         sheet(`<div class="center"><div style="width:160px;height:${slotOf(k) === 'achtergrond' ? 200 : 160}px;margin:0 auto">${drawItem(k)}</div><h2 style="margin-top:4px">${esc(ITEMS[k].naam)}</h2>
           ${a ? `<p class="eyebrow">${open ? 'Verdiend met' : 'Te verdienen met'}</p><p><b style="font-family:var(--serif);font-size:22px;font-weight:500">${esc(a.naam)}</b> <span class="muted">· ${esc(a.nl)}</span></p><p class="muted">${esc(a.hoe)}</p>${!open ? `<div class="prog" style="max-width:200px;margin:8px auto"><i style="width:${progress(state, a).v / a.goal * 100}%"></i></div><p class="tiny muted">${progress(state, a).v} van ${a.goal}</p>` : ''}` : '<p class="muted">Standaard achtergrond.</p>'}
-          <p class="small muted">Plek: ${SLOT_INFO[slotOf(k)].toLowerCase()}</p>
           <div class="btnrow">${open ? `<button class="btn primary block" data-tog>${isOn(k) ? 'Uittrekken' : 'Aantrekken'}</button>` : '<button class="btn ghost block" data-close>Oké</button>'}</div></div>`, {
           onMount: (el, close) => { const t = el.querySelector('[data-tog]'); if (t) t.onclick = () => { toggle(k); close(); commit(); }; },
         });
@@ -111,7 +110,7 @@ export function successi() {
   const row = a => { const p = progress(state, a); return `<div class="ach"><span class="medal2 ${p.done ? '' : 'locked'}">${medal(a)}</span><span class="grow"><b style="font-family:var(--serif);font-size:20px;font-weight:500">${esc(a.naam)}</b> <span class="small muted">· ${esc(a.nl)}</span><br><span class="small">${esc(a.hoe)}</span>${p.done ? `<br><span class="tiny muted">Behaald ${fmtDate(state.behaald[a.id])} · ${esc(ITEMS[a.item]?.naam || '')}</span>` : `<div class="prog"><i style="width:${p.v / p.goal * 100}%"></i></div><span class="tiny muted">${p.v} van ${p.goal}</span>`}</span></div>`; };
   return {
     landscape: 'none',
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">I Traguardi</h1><p class="subtitle">Achievements. Elk levert iets op voor je avatar.</p>
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Achievements</p><h1 class="title">I Traguardi</h1>
       ${row && vis.filter(a => !a.groen).map(row).join('')}
       <h2 style="color:var(--green)">Verde</h2>${vis.filter(a => a.groen).map(row).join('')}`,
     mount(root) { root.onclick = e => { if (e.target.closest('[data-act="back"]')) go('/barista'); }; },
@@ -121,7 +120,7 @@ export function successi() {
 export function verdi() {
   return {
     landscape: 'none',
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow" style="color:var(--green)">Groene tips</p><h1 class="title">Consigli verdi</h1><p class="subtitle">Kleine dingen met effect. Elke tip verschijnt hooguit één keer vanzelf; hier vind je ze allemaal.</p>
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow" style="color:var(--green)">Groene tips</p><h1 class="title">Consigli verdi</h1>
       ${TIPS.map(t => { const st = state.tips[t.id] || {}; return `<a class="row" href="#/verdi/${t.id}" style="text-decoration:none;color:inherit"><span class="medal2 ${st.gedaan ? '' : 'locked'}" style="margin-right:4px">${medal(ACHIEVEMENTS.find(a => a.id === t.id))}</span><span class="grow"><span class="t">${esc(t.naam)}</span><br><span class="s">${esc(t.vraag)}</span></span>${st.gedaan ? '<span class="pill green">fatto</span>' : ''}${icon('chev', 'chev')}</a>`; }).join('')}`,
     mount(root) { root.onclick = e => { if (e.target.closest('[data-act="back"]')) go('/barista'); }; },
   };
@@ -135,7 +134,7 @@ export function verdiDetail(id) {
     html: `<button class="back" data-act="back">${icon('back')} Consigli verdi</button><p class="eyebrow" style="color:var(--green)">Consiglio verde</p><h1 class="title">${esc(t.naam)}</h1><p class="subtitle">${esc(t.kort)}</p>
       ${t.info.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}
       <div class="card small"><p class="eyebrow">Bron en zekerheid</p><p style="margin:0">${esc(t.bron)}</p></div>
-      ${t.auto ? '' : `<div class="btnrow">${st.gedaan ? `<span class="btn ghost">${icon('check')} Fatto!</span><button class="linkbtn" data-act="undo">Toch niet</button>` : `<button class="btn primary block" data-act="doe">${icon('leaf')} ${esc(t.doe)}</button>`}</div>`}`,
+      ${t.auto ? '' : `<div class="btnrow">${st.gedaan ? `<span class="btn ghost">${icon('check')} Fatto!</span><button class="linkbtn" data-act="undo">Toch niet</button>` : `<button class="btn primary block" data-act="doe">${icon('leaf')} D'accordo!</button>`}</div>`}`,
     mount(root) {
       root.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
@@ -150,7 +149,7 @@ export function verdiDetail(id) {
 export function impostazioni() {
   const n = state.apparaten.length, nb = state.bonen.length;
   return {
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">Impostazioni</h1><p class="subtitle">Back-up, installeren en over de app.</p>
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Instellingen</p><h1 class="title">Impostazioni</h1>
       <h2>Back-up</h2><p class="small muted">Alles staat alleen op dit toestel (${n} apparaten, ${nb} zakken bonen). Maak af en toe een back-up, bijvoorbeeld naar iCloud Drive of Google Drive, zodat je niets kwijtraakt als je van telefoon wisselt.</p>
       ${state.ui.laatsteBackup ? `<p class="tiny muted">Laatste back-up: ${fmtDate(state.ui.laatsteBackup)}</p>` : ''}
       <div class="btnrow"><button class="btn primary" data-act="export">${icon('download')} Back-up maken</button><label class="btn ghost" style="position:relative">${icon('upload')} Terugzetten<input type="file" accept="application/json,.json" data-import style="position:absolute;inset:0;opacity:0"></label></div>
@@ -163,7 +162,7 @@ export function impostazioni() {
       <p class="small"><b>Bibliotheek:</b> de instellingen per model zijn een indicatie en kunnen per uitvoering verschillen.</p>
       <h2>Opnieuw beginnen</h2>
       <button class="btn ghost" data-act="reset" style="color:var(--red);border-color:var(--red)">${icon('trash')} Alle gegevens wissen</button>
-      <p class="tiny muted" style="margin-top:20px">Versie 1.0 · ${isoDay()}</p>`,
+      <p class="tiny muted" style="margin-top:20px">Versie 1.2 · ${isoDay()}</p>`,
     mount(root) {
       root.onclick = async e => {
         const b = e.target.closest('[data-act]'); if (!b) return;

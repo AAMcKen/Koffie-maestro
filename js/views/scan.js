@@ -27,7 +27,7 @@ export function scan(kind, params) {
   if (stap === 1) {
     body = `<p class="muted">Maak twee foto's. Claude leest ze straks voor je uit.</p>
       <div class="photos">${SLOTS[kind].map((s, i) => `<label class="photoslot">${d.fotos[i] ? `<img src="${d.fotos[i]}" alt="${esc(s)}">` : `${icon('camera')}<b>${esc(s)}</b><span class="tiny">${esc(SLOT_HELP[kind][i])}</span>`}<input type="file" accept="image/*" capture="environment" data-slot="${i}" aria-label="${esc(s)} fotograferen"></label>`).join('')}</div>
-      <p class="tiny muted">Tip: tik op een vak om de camera te openen. Kan het niet? Dan kun je ook een foto uit je fotorol kiezen.</p>
+      
       <label class="f"><span>Weet je al iets? (optioneel)</span><input type="text" data-hint value="${esc(d.hint)}" placeholder="${kind === 'apparaat' ? 'bijv. Siemens Surpresso Compact' : 'bijv. gekocht bij brander X'}"></label>
       <div class="btnrow"><button class="btn primary block" data-act="next" ${d.fotos.some(Boolean) ? '' : 'disabled'}>Volgende</button></div>
       <p class="center"><a class="linkbtn" href="${kind === 'apparaat' ? '#/bibliotheek' + (d.fotos.some(Boolean) ? '?scan=1' : '') : '#/bonen-nieuw'}">${kind === 'apparaat' ? 'Liever zonder Claude? Kies uit de bibliotheek' : 'Liever zelf invullen'}</a></p>`;
@@ -100,7 +100,7 @@ export function scan(kind, params) {
           let dev;
           const existing = d.voor && getDevice(d.voor);
           if (existing) {
-            Object.assign(existing, { merk: p.merk, model: p.model, typenummer: p.typenummer, type: p.type, params, look: { ...existing.look, ...look }, melksysteem: p.melksysteem, automatisch_uit: p.automatisch_uit, bronnen: p.bronnen, onzeker_over: p.onzeker_over, zekerheid: p.zekerheid, bron: 'claude' });
+            Object.assign(existing, { merk: p.merk, model: p.model, typenummer: p.typenummer, type: p.type, params, look: { ...existing.look, ...look }, melksysteem: p.melksysteem, automatisch_uit: p.automatisch_uit, eco_modus: p.eco_modus, capsule_materiaal: p.capsule_materiaal, bronnen: p.bronnen, onzeker_over: p.onzeker_over, zekerheid: p.zekerheid, bron: 'claude' });
             if (p.onderhoud) existing.onderhoud = { ...existing.onderhoud, ...p.onderhoud };
             existing.fotos = d.fotos.filter(Boolean);
             for (const [k, def] of Object.entries(params)) if (existing.waarden[k] == null) existing.waarden[k] = def.standaard;
@@ -154,7 +154,7 @@ function reviewBean(d) {
     ${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}
     <div class="grid2">${field('land', 'Herkomst (land)')}${field('regio', 'Regio')}</div>
     <div class="grid2">${field('proces', 'Verwerking')}${field('varieteit', 'Variëteit')}</div>
-    <label class="f"><span>Branding</span><select data-pf="branding">${['', 'licht', 'medium', 'donker'].map(v => `<option value="${v}" ${p.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
+    <label class="f"><span>Branding</span><select data-pf="branding">${['', 'licht', 'medium', 'donker', 'zeer donker'].map(v => `<option value="${v}" ${p.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
     <p class="small"><b>Smaak:</b> ${esc(p.smaaknotities.join(', ') || '–')}</p>
     ${[['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij']].map(([k, l]) => `<label class="check"><input type="checkbox" data-pf="${k}" ${p[k] ? 'checked' : ''}> ${l}</label>`).join('')}
     <div class="btnrow"><button class="btn primary block" data-act="use-bean">${icon('cup')} Bewaar en gebruik nu</button><button class="btn ghost block" data-act="save-bean">Bewaar in La Dispensa</button></div>

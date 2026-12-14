@@ -206,3 +206,14 @@ nav.tabs .in{grid-template-columns:1fr 1fr 76px 1fr 1fr}
 .bagpick button{background:var(--card);border:1.5px solid var(--hair);border-radius:14px;padding:6px 2px;font-size:10.5px;color:var(--muted);cursor:pointer}
 .bagpick button.on{border-color:var(--ink);color:var(--ink)}
 .bagpick svg{width:100%;height:56px}
+/* Italiaanse vlag ook onderaan */
+nav.tabs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--green) 0 33.33%,#fff 33.33% 66.66%,var(--red) 66.66%)}
+/* Beginpagina: alleen icoontjes, naast elkaar */
+.setrow{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:30px 0 4px;flex-wrap:nowrap}
+.seticon{position:relative;display:block;flex:0 1 92px;min-width:0;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.seticon svg{width:100%;height:auto;aspect-ratio:1/1;display:block}
+.seticon.big{flex-basis:132px}
+.seticon.bag{flex-basis:96px}
+.seticon.empty svg{opacity:.45}
+.addbadge{position:absolute;right:8%;bottom:10%;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center}
+.seticon .addbadge svg{width:18px;height:18px;opacity:1}

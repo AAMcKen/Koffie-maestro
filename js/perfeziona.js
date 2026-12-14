@@ -57,7 +57,7 @@ function stepFor(key, def) {
   else if (key === 'temp') st = Math.max(s, 2);
   else if (key === 'preinfusie') st = Math.max(s, 2);
   else if (key === 'druk') st = Math.max(s, 0.5);
-  else if (key === 'zettijd') st = def.eenheid === 'min' ? Math.max(s, 0.5) : Math.max(s, 15);
+  else if (key === 'zettijd') st = def.eenheid === 'min' ? Math.max(s, 0.5) : def.eenheid === 'uur' ? Math.max(s, 2) : Math.max(s, 15);
   else if (key === 'bloei') st = Math.max(s, 15);
   return st;
 }

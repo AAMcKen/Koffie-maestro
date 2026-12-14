@@ -91,6 +91,7 @@ async function boot() {
   // Achtergrond die (nog) niet verdiend is, terugzetten naar de standaard.
   const ak = state.avatar.aangekleed; const un = unlockedItems(state);
   if (ak.achtergrond && !un.has(ak.achtergrond)) { ak.achtergrond = 'toscana'; commit(); }
+  if (ak.cornice && !un.has(ak.cornice)) { ak.cornice = null; commit(); }
   setTimeout(maybeTip, 1200);
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installPrompt = e; });
