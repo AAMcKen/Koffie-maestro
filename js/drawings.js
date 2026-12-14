@@ -133,8 +133,10 @@ export const MACHINE_TYPES = {
   molen: { naam: 'Koffiemolen', draw: molen, categorie: 'molen' },
   opschuimer: { naam: 'Melkopschuimer', draw: opschuimer, categorie: 'opschuimer' },
 };
-export function drawMachine(type, look = {}) {
+export function drawMachine(type, look = {}, opts = {}) {
   const t = MACHINE_TYPES[type] || MACHINE_TYPES.volautomaat;
+  // Op het aanrecht: geen eigen grondlijn, en onderkant precies op de rand.
+  if (opts.aanrecht) return svg('0 0 200 180', t.draw(look || {}), `class="draw" preserveAspectRatio="xMidYMax meet"`);
   return svg('0 0 200 200', t.draw(look || {}) + l(36, 184, 164, 184), `class="draw"`);
 }
 
@@ -147,6 +149,7 @@ export function bagShape(bean = {}) {
   return BAG_SHAPES[v] ? v : 'stazak';
 }
 export function drawBag(bean = {}, opts = {}) {
+  if (opts.aanrecht) return drawBag(bean, { ...opts, aanrecht: false }).replace('viewBox="0 0 100 120"', 'viewBox="0 0 100 113" preserveAspectRatio="xMidYMax meet"').replace(/<ellipse cx="50" cy="114"[^>]*\/>/, '');
   const shape = opts.vorm || bagShape(bean);
   const [m, l, d] = opts.kleuren || bean.zakje?.kleuren || DEFAULT_BAG;
   const mark = (x, y) => `<g transform="translate(${x} ${y})"><ellipse rx="5" ry="7" transform="rotate(25)" fill="${d}"/><path d="M-2 -5 q4 5 0 10" transform="rotate(25)" stroke="#F7F3EA" stroke-width="1.2" fill="none"/></g>`;

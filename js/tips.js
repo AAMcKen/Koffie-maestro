@@ -101,15 +101,17 @@ export const TIPS = [
     bron: 'Poore J. & Nemecek T. (2018), Science 360:987-992: grote meta-analyse van ruim 38.000 boerenbedrijven; zuivel heeft een hoge uitstoot per liter. Zekerheid: hoog voor de vergelijking per liter; hoeveel melk je weggiet verschilt per persoon.',
   },
   {
-    id: 'certificato', naam: 'Certificato', vraag: 'Een keurmerk op je zak!', kort: 'Wat zeggen Fairtrade, biologisch en andere keurmerken eigenlijk?',
-    trigger: s => s.bonen.some(b => b.fairtrade || b.biologisch),
+    id: 'certificato', naam: 'Certificato', vraag: 'Een keurmerk op je zak!', kort: 'Niet elk keurmerk is even streng. Wat zeggen ze eigenlijk?',
+    trigger: s => s.bonen.some(b => b.keurmerk || b.fairtrade || b.biologisch),
     auto: true,
     info: [
-      ['Wat ze beloven', 'Fairtrade gaat vooral over een minimumprijs en een premie voor coöperaties. Biologisch gaat over teelt zonder kunstmest en chemische bestrijdingsmiddelen. Rainforest Alliance richt zich op natuur en arbeidsomstandigheden.'],
-      ['Eerlijk gezegd', 'Onderzoek naar wat keurmerken echt opleveren voor boeren is gemengd. Gemiddeld krijgen gecertificeerde boeren iets betere prijzen, maar het effect op hun inkomen is vaak klein en verschilt sterk per plek. Een keurmerk is dus een stap, geen garantie.'],
-      ['Wat nog meer helpt', 'Branders die direct bij boeren kopen (direct trade) en open zijn over wat ze betalen, geven je vaak meer informatie dan een logo alleen.'],
+      ['3 punten: Bird Friendly', 'Smithsonian Bird Friendly is het strengste keurmerk voor natuur: de koffie moet biologisch zijn én onder een gevarieerd bladerdak van bomen groeien. De eisen zijn opgesteld door vogelonderzoekers van het Smithsonian. Veldonderzoek laat zien dat schaduwkoffie met veel bomen veel meer vogels en andere dieren herbergt dan zonnekoffie.'],
+      ['2 punten: biologisch', 'Biologisch is in de EU wettelijk geregeld en wordt verplicht gecontroleerd. Een grote meta-analyse vond op biologische bedrijven gemiddeld ongeveer 30% meer soorten. Over de boeren zelf zegt het keurmerk weinig.'],
+      ['2 punten: Fairtrade en Rainforest Alliance', 'Beide volgen de onafhankelijke ISEAL-codes voor het opstellen en controleren van standaarden. Fairtrade richt zich op een minimumprijs en premie, Rainforest Alliance (samengegaan met UTZ) op natuur en werkomstandigheden. Systematische reviews vinden gemiddeld iets betere prijzen voor boeren, maar kleine en wisselende effecten op inkomen, en geen duidelijk effect op lonen van arbeiders.'],
+      ['1 punt: 4C en andere', '4C is een basisstandaard met lagere eisen. Andere logo\'s of eigen labels van een merk zijn lastig te beoordelen zonder onafhankelijke controle.'],
+      ['Eerlijk gezegd', 'De rangorde is een inschatting op basis van hoe streng de eisen zijn en wat onderzoek laat zien. Voor alle keurmerken geldt: de effecten verschillen sterk per land en coöperatie.'],
     ],
-    bron: 'Oya C., Schaefer F. & Skalidou D. (2018). The effectiveness of agricultural certification in developing countries: a systematic review. World Development 112:282-312. Systematische review van 43 studies; gemiddeld kleine en wisselende effecten op inkomen. Zekerheid: middel.',
+    bron: 'Oya, Schaefer & Skalidou (2018), World Development 112:282-312 (systematische review, 43 studies). Meemken (2020), Global Food Security 26:100373 (systematische review en meta-analyse). Tuck et al. (2014), Journal of Applied Ecology 51:746-755 (meta-analyse biodiversiteit biologische landbouw). Philpott et al. (2007), Conservation Biology 21:975-985 (veldstudie certificering koffie, Mexico). ISEAL-lidmaatschap: isealalliance.org. Zekerheid: middel; de puntentoekenning is een eigen inschatting.',
   },
 ];
 export function tipState(s, id) { return s.tips[id] || (s.tips[id] = { getoond: 0, uit: false, gedaan: false }); }

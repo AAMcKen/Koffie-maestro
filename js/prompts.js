@@ -49,7 +49,7 @@ Doe dit:
 3. Kijk naar de vorm van de verpakking: stazak (zak die rechtop staat, onderaan breder), blokbodem (rechthoekige zak met platte bodem), papier (papieren zak met ventiel en omgevouwen bovenkant), blik, of capsuledoos (doos met capsules of pads). Vul \"verpakking\" in.
 4. Schrijf een kort, leuk weetje over de herkomst of de boon.
 5. Ben je ergens niet zeker van of staat het niet op de zak? Gebruik null en zet het in "onzeker_over". Verzin niets. Staat er geen branddatum op? Zet "brand_datum": null.
-6. "keurmerk" is true bij elk keurmerk (Fairtrade, biologisch, Rainforest Alliance enz.). "gearomatiseerd" is true bij toegevoegd aroma (zoals vanille of hazelnoot). "oploskoffie" is true bij oploskoffie (instant).
+6. "keurmerk" is true bij elk keurmerk (Fairtrade, biologisch, Rainforest Alliance enz.). Zet daarnaast "rainforest" (Rainforest Alliance of UTZ), "bird_friendly" (Smithsonian Bird Friendly) en "vierc" (4C) op true als dat keurmerk op de zak staat. "gearomatiseerd" is true bij toegevoegd aroma (zoals vanille of hazelnoot). "oploskoffie" is true bij oploskoffie (instant).
 
 Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JSON-blok (\`\`\`json ... \`\`\`):
 
@@ -75,6 +75,9 @@ Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JS
   "biologisch": false,
   "cafeinevrij": false,
   "keurmerk": false,
+  "rainforest": false,
+  "bird_friendly": false,
+  "vierc": false,
   "gearomatiseerd": false,
   "oploskoffie": false,
   "geschikt_voor": ["espresso", "filter"],
@@ -134,7 +137,7 @@ export function normalizeBean(j) {
     brand_datum: date, gewicht_g: Number(j.gewicht_g) || null, smaaknotities: Array.isArray(j.smaaknotities) ? j.smaaknotities.map(String) : [],
     arabica_procent: isFinite(j.arabica_procent) && j.arabica_procent !== null ? Number(j.arabica_procent) : null,
     robusta: bool(j.robusta) || (isFinite(j.arabica_procent) && j.arabica_procent !== null && Number(j.arabica_procent) < 100),
-    single_origin: bool(j.single_origin), fairtrade: bool(j.fairtrade), biologisch: bool(j.biologisch), cafeinevrij: bool(j.cafeinevrij), keurmerk: bool(j.keurmerk) || bool(j.fairtrade) || bool(j.biologisch), gearomatiseerd: bool(j.gearomatiseerd), oploskoffie: bool(j.oploskoffie),
+    single_origin: bool(j.single_origin), fairtrade: bool(j.fairtrade), biologisch: bool(j.biologisch), cafeinevrij: bool(j.cafeinevrij), keurmerk: bool(j.keurmerk) || bool(j.fairtrade) || bool(j.biologisch) || bool(j.rainforest) || bool(j.bird_friendly) || bool(j.vierc), rainforest: bool(j.rainforest), birdfriendly: bool(j.bird_friendly), vierc: bool(j.vierc), gearomatiseerd: bool(j.gearomatiseerd), oploskoffie: bool(j.oploskoffie),
     geschikt_voor: Array.isArray(j.geschikt_voor) ? j.geschikt_voor.map(String) : [], beschrijving: j.beschrijving || '', weetje: j.weetje || '',
     verpakking: ({ zak: 'stazak', blok: 'blokbodem', rol: 'papier', doos: 'capsuledoos' })[j.verpakking] || (['stazak', 'blokbodem', 'papier', 'blik', 'capsuledoos'].includes(j.verpakking) ? j.verpakking : ''),
     zekerheid: j.zekerheid || '', onzeker_over: Array.isArray(j.onzeker_over) ? j.onzeker_over.map(String) : [],

@@ -21,21 +21,20 @@ export function home() {
   const g = activeGrinder(), fr = activeFrother();
   const plus = `<span class="addbadge">${icon('plus')}</span>`;
   const items = [
-    m ? `<a class="seticon big" href="#/apparaat/${m.id}" aria-label="${esc(label(m))}">${drawMachine(m.type, m.look)}</a>`
-      : `<button class="seticon big empty" data-act="add-machine" aria-label="Machine toevoegen">${drawMachine('volautomaat', {})}${plus}</button>`,
-    ...[g, fr].filter(Boolean).map(d => `<a class="seticon" href="#/apparaat/${d.id}" aria-label="${esc(label(d))}">${drawMachine(d.type, d.look)}</a>`),
-    b ? `<a class="seticon bag" href="#/bonen/${b.id}" aria-label="${esc(b.naam || 'Bonen')}">${drawBag(b)}</a>`
-      : `<button class="seticon bag empty" data-act="pick-bean" aria-label="Bonen kiezen">${drawBag({})}${plus}</button>`,
+    m ? `<a class="seticon big" href="#/apparaat/${m.id}" aria-label="${esc(label(m))}">${drawMachine(m.type, m.look, { aanrecht: true })}</a>`
+      : `<button class="seticon big empty" data-act="add-machine" aria-label="Machine toevoegen">${drawMachine('volautomaat', {}, { aanrecht: true })}${plus}</button>`,
+    ...[g, fr].filter(Boolean).map(d => `<a class="seticon ${d.categorie}" href="#/apparaat/${d.id}" aria-label="${esc(label(d))}">${drawMachine(d.type, d.look, { aanrecht: true })}</a>`),
+    b ? `<a class="seticon bag" href="#/bonen/${b.id}" aria-label="${esc(b.naam || 'Bonen')}">${drawBag(b, { aanrecht: true })}</a>`
+      : `<button class="seticon bag empty" data-act="pick-bean" aria-label="Bonen kiezen">${drawBag({}, { aanrecht: true })}${plus}</button>`,
   ];
 
   return {
     landscape: 'colline',
     html: `
     <p class="eyebrow center">${esc(italianDate())}</p>
-    <h1 class="hello center">${esc(q.greeting)}</h1>
-    <p class="quote center">“${esc(q.it)}”</p>
+    <h1 class="hello center${q.greeting ? '' : ' line'}">${esc(q.line)}</h1>
     <div style="margin-top:18px">${banners.join('')}</div>
-    <div class="setrow">${items.join('')}</div>
+    <div class="counter"><div class="setrow">${items.join('')}</div><div class="aanrecht" aria-hidden="true"></div></div>
     <div class="center" style="margin:6px 0 22px"><button class="linkbtn" data-act="wijzig">${icon('gear').replace('class="ic ', 'style="width:15px;height:15px;vertical-align:-3px" class="ic ')} Wijzig</button></div>
     <div class="center"><button class="btn serif" data-act="perfeziona" ${m ? '' : 'disabled'}>${icon('cup')} Perfeziona la mia tazza</button></div>`,
     mount(root) {

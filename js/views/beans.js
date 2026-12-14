@@ -46,7 +46,7 @@ export function beanPage(id) {
   const b = getBean(id);
   if (!b) return { html: '<p class="empty">Deze bonen bestaan niet (meer).</p><a class="btn" href="#/dispensa">Naar La Dispensa</a>' };
   const archived = b.status === 'archief';
-  const flags = [b.single_origin && 'single origin', b.fairtrade && 'fairtrade', b.biologisch && 'biologisch', b.robusta && 'met robusta', b.cafeinevrij && 'cafeïnevrij', b.keurmerk && !b.fairtrade && !b.biologisch && 'keurmerk', b.gearomatiseerd && 'gearomatiseerd', b.oploskoffie && 'oploskoffie'].filter(Boolean);
+  const flags = [b.single_origin && 'single origin', b.fairtrade && 'fairtrade', b.biologisch && 'biologisch', b.robusta && 'met robusta', b.cafeinevrij && 'cafeïnevrij', b.rainforest && 'Rainforest Alliance', b.birdfriendly && 'Bird Friendly', b.vierc && '4C', b.keurmerk && !b.fairtrade && !b.biologisch && !b.rainforest && !b.birdfriendly && !b.vierc && 'keurmerk', b.gearomatiseerd && 'gearomatiseerd', b.oploskoffie && 'oploskoffie'].filter(Boolean);
   const kv = [['Brander', [b.brander, b.brander_land].filter(Boolean).join(', ')], ['Herkomst', [b.regio, b.land].filter(Boolean).join(', ')], ['Boerderij', b.boerderij], ['Variëteit', b.varieteit], ['Verwerking', b.proces], ['Branding', b.branding], ['Branddatum', b.brand_datum && fmtDate(b.brand_datum)], ['Gewicht', b.gewicht_g && b.gewicht_g + ' g'], ['Arabica', b.arabica_procent != null && b.arabica_procent !== '' ? b.arabica_procent + '%' : ''], ['Geschikt voor', (b.geschikt_voor || []).join(', ')]].filter(([, v]) => v);
   const m = activeMachine();
   const rec = m && state.recepten[`${m.id}|${b.id}`];
@@ -133,7 +133,7 @@ export function beanForm(id) {
       <label class="f"><span>Branding</span><select name="branding">${['', 'licht', 'medium', 'donker', 'zeer donker'].map(v => `<option value="${v}" ${b.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
       <label class="f"><span>Smaaknotities (met komma's)</span><input type="text" name="smaaknotities" value="${esc((b.smaaknotities || []).join(', '))}" placeholder="bijv. chocolade, noten"></label>
       <label class="f"><span>Weetje of beschrijving</span><input type="text" name="beschrijving" value="${esc(b.beschrijving || '')}"></label>
-      ${[['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij'], ['keurmerk', 'Ander keurmerk'], ['gearomatiseerd', 'Gearomatiseerd'], ['oploskoffie', 'Oploskoffie']].map(([k, l]) => `<label class="check"><input type="checkbox" name="${k}" ${b[k] ? 'checked' : ''}> ${l}</label>`).join('')}
+      ${[['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij'], ['rainforest', 'Rainforest Alliance'], ['birdfriendly', 'Bird Friendly'], ['vierc', '4C'], ['keurmerk', 'Ander keurmerk'], ['gearomatiseerd', 'Gearomatiseerd'], ['oploskoffie', 'Oploskoffie']].map(([k, l]) => `<label class="check"><input type="checkbox" name="${k}" ${b[k] ? 'checked' : ''}> ${l}</label>`).join('')}
       ${existing ? '' : `<label class="photoslot" style="aspect-ratio:3/1;margin-top:10px">${icon('camera')}<span>Foto van de zak (optioneel)</span><input type="file" accept="image/*" capture="environment" name="foto"></label>`}
       <div class="btnrow"><button class="btn primary block" type="submit">${icon('check')} Opslaan</button></div></form>`,
     mount(root) {
@@ -146,7 +146,7 @@ export function beanForm(id) {
         const target = existing || { id: uid(), status: 'voorraad', toegevoegd: new Date().toISOString(), fotos: [], bronnen: [] };
         for (const k of ['naam', 'brander', 'brander_land', 'land', 'regio', 'proces', 'varieteit', 'branding', 'brand_datum', 'beschrijving']) target[k] = (f.get(k) || '').trim();
         target.smaaknotities = (f.get('smaaknotities') || '').split(',').map(s => s.trim()).filter(Boolean);
-        for (const k of ['single_origin', 'fairtrade', 'biologisch', 'robusta', 'cafeinevrij', 'keurmerk', 'gearomatiseerd', 'oploskoffie']) target[k] = f.get(k) === 'on';
+        for (const k of ['single_origin', 'fairtrade', 'biologisch', 'robusta', 'cafeinevrij', 'rainforest', 'birdfriendly', 'vierc', 'keurmerk', 'gearomatiseerd', 'oploskoffie']) target[k] = f.get(k) === 'on';
         if (foto) target.fotos = [foto];
         if (!target.naam && !target.brander) { toast('Vul minstens een naam of brander in.'); return; }
         if (foto || !target.zakje) await makeZakje(target);
