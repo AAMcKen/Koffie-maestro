@@ -115,14 +115,13 @@ export const TIPS = [
   },
 ];
 export function tipState(s, id) { return s.tips[id] || (s.tips[id] = { getoond: 0, uit: false, gedaan: false }); }
-// Welke tip moet nu als pop-up verschijnen?
-export function pendingTip(s) {
-  for (const t of TIPS) {
-    const st = s.tips[t.id] || {};
-    if (st.uit || st.gedaan) continue;
-    if ((st.getoond || 0) >= (t.maxGetoond || 1)) continue;
-    if (t.maxGetoond && st.laatst && Date.now() - new Date(st.laatst) < 3 * 864e5) continue;
-    if (t.trigger(s)) return t;
-  }
-  return null;
+// Een tip verschijnt alleen op het moment dat hij relevant WORDT: als een scan of een nieuw apparaat
+// zijn voorwaarde voor het eerst waar maakt. Een andere wijziging (zoals een vinkje bij je machine) doet niets.
+export function newlyRelevant(s) {
+  s.ui = s.ui || {};
+  const now = Object.fromEntries(TIPS.map(t => [t.id, !!t.trigger(s)]));
+  const before = s.ui.tipBasis;
+  s.ui.tipBasis = now;
+  if (!before) return []; // eerste keer met deze regel: alleen vastleggen, niets tonen
+  return TIPS.filter(t => now[t.id] && !before[t.id]).filter(t => { const st = s.tips[t.id] || {}; return !st.uit && !st.gedaan; }).map(t => t.id);
 }

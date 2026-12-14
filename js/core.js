@@ -1,7 +1,7 @@
 // Gedeelde logica: wijzigingen opslaan, achievements en tips tonen, helpers voor apparaten.
 import { state, save } from './store.js';
 import { evaluate, ACHIEVEMENTS } from './achievements.js';
-import { pendingTip, tipState } from './tips.js';
+import { newlyRelevant, tipState, TIPS } from './tips.js';
 import { sheet, sheetOpen, esc } from './ui.js';
 import { drawItem, ITEMS } from './avatar.js';
 import { icon } from './drawings.js';
@@ -20,27 +20,33 @@ export function commit({ rerender = true } = {}) {
   save();
   if (rerender) renderFn();
   fresh.forEach(showAchievement);
-  if (!fresh.length) maybeTip();
+  maybeTip(); // legt een nieuw relevante tip vast; toont hem pas als er geen ander venster open is
 }
 export function showAchievement(a) {
   const it = ITEMS[a.item];
   sheet(`<div class="center"><p class="eyebrow" style="margin-top:6px">Nuovo traguardo</p><h1 class="title">${esc(a.naam)}</h1><p class="muted">${esc(a.nl)}</p>
     <div class="itembox" style="${ITEMS[a.item]?.slot === 'achtergrond' ? 'width:112px' : ''}">${drawItem(a.item)}</div>
     <p>${esc(a.hoe)}</p><p class="muted small">Je kunt nu <b>${esc(it?.naam || '')}</b> gebruiken in Vestiti.</p>
-    <div class="btnrow"><button class="btn ghost" data-close>Later</button><a class="btn primary" href="#/vestiti" data-close>Naar Vestiti</a></div></div>`);
+    <div class="btnrow"><button class="btn ghost" data-close>Later</button><a class="btn primary" href="#/vestiti" data-close>Naar Vestiti</a></div></div>`, { onClose: () => setTimeout(maybeTip, 400) });
 }
-let tipShownThisSession = false;
 export function maybeTip() {
-  // Hooguit één groene tip per keer dat je de app opent, en nooit midden in scannen of Perfeziona.
-  if (sheetOpen() || tipShownThisSession) return;
+  // Nieuw relevant geworden tip onthouden (hooguit 10 minuten), en tonen zodra je op een rustige pagina bent:
+  // nooit midden in scannen of Perfeziona.
+  const fresh = newlyRelevant(state);
+  if (fresh.length) { state.ui.tipPending = { id: fresh[0], tot: Date.now() + 10 * 60e3 }; save(); }
+  const pend = state.ui?.tipPending;
+  if (!pend) return;
+  if (Date.now() > pend.tot) { state.ui.tipPending = null; save(); return; }
+  if (sheetOpen()) return;
   const r = location.hash.replace('#', '') || '/';
   if (!['/', '/dispensa', '/archivio', '/barista'].includes(r.split('?')[0]) && !r.startsWith('/bonen/') && !r.startsWith('/apparaat/')) return;
-  const t = pendingTip(state);
-  if (!t) return;
+  const t = TIPS.find(x => x.id === pend.id);
+  state.ui.tipPending = null;
+  if (!t || !t.trigger(state)) { save(); return; }
   const st = tipState(state, t.id);
+  if (st.uit || st.gedaan) { save(); return; }
   st.getoond = (st.getoond || 0) + 1; st.laatst = new Date().toISOString();
   if (t.auto) st.gedaan = true;
-  tipShownThisSession = true;
   save();
   sheet(`<div class="banner green" style="border:0;padding:0;background:none"><span style="color:var(--green)">${icon('leaf')}</span><div class="grow"><p class="eyebrow" style="color:var(--green)">Consiglio verde</p><h2 style="margin:0 0 4px">${esc(t.vraag)}</h2><p class="muted">${esc(t.kort)}</p></div></div>
     <div class="btnrow"><button class="btn ghost" data-no>${t.auto ? 'Sluiten' : 'Nee bedankt'}</button><a class="btn primary" href="#/verdi/${t.id}" data-close>Meer info</a></div>`, {

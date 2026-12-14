@@ -1,10 +1,11 @@
 import { load, state } from './store.js';
-import { icon, landscape } from './drawings.js';
+import { icon, landscape, drawMachine } from './drawings.js';
 import { setRender, bumpNav, commit, maybeTip, makeZakje } from './core.js';
 import { unlockedItems } from './achievements.js';
 import { home } from './views/home.js';
 import { library, devicePage } from './views/devices.js';
 import { scan } from './views/scan.js';
+import { frotherSheet } from './views/devices.js';
 import { dispensa, archivio, beanPage, beanForm } from './views/beans.js';
 import { perfeziona } from './views/perfeziona.js';
 import { barista, gezicht, vestiti, successi, verdi, verdiDetail, impostazioni } from './views/barista.js';
@@ -52,7 +53,7 @@ function render() {
   const lk = v.landscape || 'colline';
   if (lk !== lastLand) { land.innerHTML = lk === 'none' ? '' : landscape(lk); lastLand = lk; }
   nav.querySelectorAll('a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
-  if (path !== lastPath) { window.scrollTo(0, 0); lastPath = path; }
+  if (path !== lastPath) { window.scrollTo(0, 0); lastPath = path; setTimeout(maybeTip, 700); }
   document.title = 'Koffie Maestro';
 }
 setRender(render);
@@ -69,7 +70,8 @@ function plusSheet() {
     <a class="row" href="#/scan/bonen" data-close style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${icon('bag')}</span><span class="grow"><span class="t">Bonen scannen</span><br><span class="s">Foto van voor- en achterkant van de zak</span></span>${icon('chev', 'chev')}</a>
     <a class="row" href="#/scan/apparaat" data-close style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${icon('camera')}</span><span class="grow"><span class="t">Apparaat scannen</span><br><span class="s">Machine, molen of melkopschuimer</span></span>${icon('chev', 'chev')}</a>
     <a class="row" href="#/bibliotheek" data-close style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${icon('postazione')}</span><span class="grow"><span class="t">Uit de bibliotheek</span><br><span class="s">Kies je apparaat zonder te scannen</span></span>${icon('chev', 'chev')}</a>
-    <a class="row" href="#/bonen-nieuw" data-close style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${icon('edit')}</span><span class="grow"><span class="t">Bonen zelf invullen</span><br><span class="s">Zonder foto's of Claude</span></span>${icon('chev', 'chev')}</a>`);
+    <a class="row" href="#/" data-frother style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${drawMachine('opschuimer', {})}</span><span class="grow"><span class="t">Melkopschuimer</span><br><span class="s">Kies alleen het soort, zonder scan</span></span>${icon('chev', 'chev')}</a>
+    <a class="row" href="#/bonen-nieuw" data-close style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${icon('edit')}</span><span class="grow"><span class="t">Bonen zelf invullen</span><br><span class="s">Zonder foto's of Claude</span></span>${icon('chev', 'chev')}</a>`, { onMount: (el, close) => { el.querySelector('[data-frother]').onclick = e => { e.preventDefault(); close(); setTimeout(frotherSheet, 150); }; } });
 }
 
 async function boot() {

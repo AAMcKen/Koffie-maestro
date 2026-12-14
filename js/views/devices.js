@@ -213,3 +213,24 @@ function paramsEditor(d) {
     }, onClose: () => window.dispatchEvent(new Event('hashchange')),
   });
 }
+
+// Melkopschuimer zonder scan: alleen het soort kiezen.
+const FROTHERS = [
+  ['stoompijp', 'Stoompijp met melkkan', { stijl: 'kan' }],
+  ['elektrisch', 'Elektrische opschuimer', {}],
+  ['inductie', 'Inductie-opschuimer', {}],
+  ['hand', 'Handopschuimer (pompje)', { stijl: 'hand' }],
+  ['garde', 'Garde op batterij', { stijl: 'garde' }],
+];
+export function frotherSheet() {
+  sheet(`<h2>Il montalatte</h2><div class="grid2">${FROTHERS.map(([k, n, look]) => `<button class="tile" data-f="${k}">${drawMachine('opschuimer', look)}<div class="name">${esc(n)}</div></button>`).join('')}</div>`, {
+    onMount: (el, close) => {
+      el.onclick = e => {
+        const b = e.target.closest('[data-f]'); if (!b) return;
+        const [, naam, look] = FROTHERS.find(f => f[0] === b.dataset.f);
+        const d = newDevice({ type: 'opschuimer', merk: '', model: naam, look, bron: 'zelf' });
+        addDevice(d); state.actief.opschuimer = d.id; close(); go('/'); commit(); toast(`${naam} toegevoegd`);
+      };
+    },
+  });
+}
