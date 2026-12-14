@@ -134,7 +134,7 @@ export function verdiDetail(id) {
     html: `<button class="back" data-act="back">${icon('back')} Consigli verdi</button><p class="eyebrow" style="color:var(--green)">Consiglio verde</p><h1 class="title">${esc(t.naam)}</h1><p class="subtitle">${esc(t.kort)}</p>
       ${t.info.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}
       <div class="card small"><p class="eyebrow">Bron en zekerheid</p><p style="margin:0">${esc(t.bron)}</p></div>
-      ${t.auto ? '' : `<div class="btnrow">${st.gedaan ? `<span class="btn ghost">${icon('check')} Fatto!</span><button class="linkbtn" data-act="undo">Toch niet</button>` : `<button class="btn primary block" data-act="doe">${icon('leaf')} ${esc(t.doe)}</button>`}</div>`}`,
+      ${t.auto ? '' : `<div class="btnrow">${st.gedaan ? `<span class="btn ghost">${icon('check')} Fatto!</span><button class="linkbtn" data-act="undo">Toch niet</button>` : `<button class="btn primary block" data-act="doe">${icon('leaf')} D'accordo!</button>`}</div>`}`,
     mount(root) {
       root.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
