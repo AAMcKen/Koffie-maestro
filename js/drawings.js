@@ -1,0 +1,222 @@
+// Lijntekeningen: machines, bonen, landschap, iconen. Alles als SVG-tekst.
+const S = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+export const svg = (vb, inner, extra = '') => `<svg viewBox="${vb}" ${S} aria-hidden="true" ${extra}>${inner}</svg>`;
+const r = (x, y, w, h, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const c = (x, y, rr, fill) => `<circle cx="${x}" cy="${y}" r="${rr}"${fill ? ' fill="currentColor"' : ''}/>`;
+const l = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}"/>`;
+const p = (d, fill) => `<path d="${d}"${fill ? ` fill="${fill}"` : ''}/>`;
+
+function cup(cx, y, w = 30) {
+  const h = w * 0.55, x = cx - w / 2;
+  return p(`M${x} ${y}h${w}v${h * 0.55}a${w / 2} ${h * 0.6} 0 0 1 -${w} 0z`) +
+    p(`M${x + w} ${y + 4}a7 6 0 0 1 0 12`);
+}
+function controls(kind, x, y, w) {
+  if (kind === 'scherm') return r(x, y - 9, w * 0.5, 18, 3) + c(x + w * 0.5 + 14, y, 4) + c(x + w * 0.5 + 26, y, 4);
+  if (kind === 'knoppen') return [0, 1, 2, 3].map(i => c(x + 6 + i * 14, y, 4)).join('');
+  if (kind === 'draaiknop') return c(x + 4, y, 3) + c(x + w - 14, y, 11) + l(x + w - 14, y, x + w - 8, y - 6);
+  if (kind === 'touch') return r(x, y - 12, w * 0.62, 24, 4) + l(x + 8, y, x + w * 0.3, y);
+  return c(x + 4, y, 3);
+}
+
+function volautomaat(o) {
+  const w = { smal: 96, compact: 112, breed: 140 }[o.vorm] || 118;
+  const h = o.vorm === 'compact' ? 120 : 140;
+  const shift = o.melk === 'karaf' ? 12 : 0;
+  const x = 100 - w / 2 + shift, top = 176 - h, cx = x + w / 2;
+  let s = r(x, top, w, h, 10);
+  s += r(x + 6, top - 8, w * 0.62, 8, 2) + l(x + 14, top - 16, x + 26, top - 16) + l(x + 34, top - 16, x + 46, top - 16);
+  s += controls(o.bediening || 'draaiknop', x + 12, top + 24, w - 22);
+  const sy = top + h * 0.45;
+  s += r(cx - 24, sy, 48, 10, 2) + r(cx - 10, sy + 10, 20, 7, 1) + l(cx - 5, sy + 22, cx - 5, sy + 27) + l(cx + 5, sy + 22, cx + 5, sy + 27);
+  s += cup(cx, top + h * 0.72, 30);
+  s += l(x + 14, top + h - 14, x + w - 14, top + h - 14);
+  s += p(`M${x + w} ${top + 22}h7v${h * 0.55}l-7 10`);
+  if (o.melk === 'karaf') s += p(`M${x - 34} ${top + h - 10}v-36q0-8 6-10h16q6 2 6 10v36z`) + l(x - 32, top + h - 36, x - 8, top + h - 36) + p(`M${cx - 24} ${sy + 6}C${x - 10} ${sy + 4} ${x - 18} ${sy + 14} ${x - 22} ${top + h - 56}`);
+  if (o.melk === 'stoompijp') s += p(`M${x + w} ${top + 40}h10v40l-4 12`) + c(x + w + 10, top + 34, 4);
+  if (o.melk === 'automatisch') s += r(cx + 26, sy - 2, 10, 22, 3);
+  return s;
+}
+function piston(o) {
+  const w = o.vorm === 'breed' ? 150 : o.vorm === 'smal' ? 96 : 124;
+  const h = o.vorm === 'compact' ? 104 : 118;
+  const x = 100 - w / 2 - (o.melk === 'stoompijp' ? 8 : 0), top = 176 - h, cx = x + w / 2;
+  let s = '';
+  if (o.bonenbak) { s += p(`M${x + 10} ${top}l-6 -34h40l-6 34`) + l(x + 4, top - 34, x + 44, top - 34); }
+  s += r(x, top, w, h, 8);
+  s += l(x + (o.bonenbak ? 50 : 10), top - 6, x + w - 10, top - 6) + l(x + (o.bonenbak ? 50 : 10), top - 6, x + (o.bonenbak ? 50 : 10), top);
+  if (o.manometer !== false) s += c(x + w - 24, top + 22, 11) + l(x + w - 24, top + 22, x + w - 18, top + 16);
+  s += controls(o.bediening === 'scherm' ? 'scherm' : 'knoppen', x + 10, top + 22, (w - 40));
+  const gy = top + 40;
+  s += r(cx - 20, gy, 40, 12, 3) + r(cx - 24, gy + 12, 48, 9, 2) + p(`M${cx + 24} ${gy + 16}l34 6`) + c(cx + 60, gy + 22.5, 3);
+  s += l(cx - 6, gy + 25, cx - 6, gy + 31) + l(cx + 6, gy + 25, cx + 6, gy + 31);
+  s += cup(cx, gy + 38, 28);
+  s += r(x + 10, top + h - 14, w - 20, 8, 2);
+  if (o.melk === 'stoompijp' || o.melk === undefined) s += p(`M${x + w} ${top + 34}h8l4 46`) + c(x + w + 6, top + 26, 4);
+  if (o.melk === 'karaf') s += p(`M${x + w + 4} ${top + h}v-30q0-6 5-8h14q5 2 5 8v30z`);
+  return s;
+}
+function capsule(o) {
+  const w = o.vorm === 'breed' ? 92 : 72, h = 128;
+  const x = 100 - w / 2, top = 176 - h, cx = x + w / 2;
+  let s = '';
+  if (o.vorm === 'vertuo') s += p(`M${x} ${top + 30}a${w / 2} 30 0 0 1 ${w} 0v${h - 30}h-${w}z`) + l(x + 14, top + 18, x + w - 14, top + 18);
+  else s += r(x, top, w, h, 10) + p(`M${x + 8} ${top}q${w / 2 - 8} -16 ${w - 16} 0`);
+  s += controls(o.bediening || 'knoppen', x + 10, top + 34, w - 20);
+  s += r(cx - 12, top + 50, 24, 10, 3) + l(cx, top + 64, cx, top + 70);
+  s += cup(cx, top + 84, 26);
+  s += l(x + 10, top + h - 12, x + w - 10, top + h - 12);
+  s += p(`M${x + w} ${top + 20}h12v${h - 40}h-12`);
+  return s;
+}
+function pad(o) {
+  let s = p('M58 176c-6-60 4-104 26-118 18-12 52-10 62 6 6 10 4 22-6 26h-22v20h-60');
+  s += p('M58 176h90') + p('M84 58c0-8 30-12 46-6');
+  s += r(100, 90, 40, 10, 4) + l(108, 104, 108, 110) + l(132, 104, 132, 110);
+  s += cup(108, 132, 22) + cup(134, 132, 22) + c(80, 120, 5);
+  return s;
+}
+function filter(o) {
+  if (o.stijl === 'toren') {
+    return r(54, 30, 32, 120, 4) + p('M86 50h40v16h-40') + p('M100 66l8 28h14l8-28') + l(104, 74, 126, 74) +
+      p('M98 112h40v6q0 26-6 40h-28q-6-14-6-40z') + p('M138 120a10 12 0 0 1 0 24') + r(48, 160, 104, 16, 3) + c(70, 140, 4);
+  }
+  return r(58, 34, 90, 30, 8) + p('M58 64v112h90v-112') + p('M74 64l8 26h44l8-26') +
+    p('M82 116h46v8q0 26-6 42h-34q-6-16-6-42z') + p('M128 124a10 12 0 0 1 0 24') + l(66, 166, 142, 166) + c(70, 48, 4) + l(84, 48, 132, 48);
+}
+function moka() {
+  return p('M74 176l10-54h32l10 54z') + p('M82 122l-4-6h44l-4 6') + p('M80 116l8-54h24l8 54') +
+    p('M86 62h28l-4-10h-20z') + c(100, 48, 4) + p('M112 62l12-8') + p('M120 80c22 0 22 30 6 40') + l(80, 140, 120, 140);
+}
+function frenchpress() {
+  return r(70, 64, 56, 112, 6) + l(70, 80, 126, 80) + l(70, 160, 126, 160) + p('M126 84c24 0 24 56 0 60') +
+    r(66, 54, 64, 10, 4) + l(98, 54, 98, 26) + c(98, 22, 5) + l(76, 120, 120, 120) + p('M126 70l8-4');
+}
+function pourover(o) {
+  if (o.stijl === 'chemex') return p('M74 30h52l-18 64 18 82h-52l18-82z') + p('M88 94h24l2 14h-28z') + l(98, 94, 102, 108);
+  return p('M66 54h68l-20 44h-28z') + l(80, 62, 90, 92) + l(120, 62, 110, 92) + l(100, 60, 100, 94) + r(80, 98, 40, 6, 2) + p('M134 60c14 0 14 22 -6 26') +
+    p('M76 112h48l-4 64h-40z') + p('M124 122a12 14 0 0 1 0 28') + l(78, 136, 122, 136);
+}
+function aeropress() {
+  return r(80, 20, 40, 18, 3) + r(76, 38, 48, 90, 4) + l(76, 56, 124, 56) + l(84, 74, 116, 74) + l(84, 92, 116, 92) +
+    p('M66 128h68') + p('M74 134h52v8q0 30-8 34h-36q-8-4-8-34z') + p('M126 142a12 12 0 0 1 0 22');
+}
+function molen(o) {
+  if (o.stijl === 'hand') return r(80, 60, 40, 110, 8) + l(80, 120, 120, 120) + l(100, 60, 100, 40) + l(100, 40, 140, 30) + c(142, 30, 6) + c(100, 40, 4) + l(86, 76, 86, 104);
+  return p('M76 22h48l-8 42h-32z') + l(78, 34, 122, 34) + r(68, 64, 64, 96, 8) + c(100, 90, 12) + l(100, 90, 106, 82) +
+    r(84, 122, 32, 10, 2) + p('M86 132v20h28v-20') + l(64, 176, 136, 176) + l(68, 160, 68, 176) + l(132, 160, 132, 176);
+}
+function opschuimer(o) {
+  if (o.stijl === 'garde') return r(92, 30, 16, 60, 6) + l(100, 90, 100, 150) + c(100, 156, 8) + c(100, 44, 3);
+  if (o.stijl === 'kan') return p('M70 70h54l-4 106h-46z') + p('M70 70l-8-8') + p('M124 90c16 0 16 40 -2 44') + l(72, 100, 122, 100);
+  return p('M72 64h56v90q0 22-28 22t-28-22z') + r(70, 54, 60, 10, 5) + c(100, 48, 4) + p('M128 84c18 0 18 40 0 44') + l(72, 166, 128, 166) + c(90, 100, 3);
+}
+
+export const MACHINE_TYPES = {
+  volautomaat: { naam: 'Volautomaat', draw: volautomaat, categorie: 'machine' },
+  piston: { naam: 'Pistonmachine', draw: piston, categorie: 'machine' },
+  capsule: { naam: 'Capsulemachine', draw: capsule, categorie: 'machine' },
+  pad: { naam: 'Padmachine', draw: pad, categorie: 'machine' },
+  filter: { naam: 'Filterkoffiezetter', draw: filter, categorie: 'machine' },
+  moka: { naam: 'Mokapot', draw: moka, categorie: 'machine' },
+  frenchpress: { naam: 'French press', draw: frenchpress, categorie: 'machine' },
+  pourover: { naam: 'Pour-over', draw: pourover, categorie: 'machine' },
+  aeropress: { naam: 'AeroPress', draw: aeropress, categorie: 'machine' },
+  molen: { naam: 'Koffiemolen', draw: molen, categorie: 'molen' },
+  opschuimer: { naam: 'Melkopschuimer', draw: opschuimer, categorie: 'opschuimer' },
+};
+export function drawMachine(type, look = {}) {
+  const t = MACHINE_TYPES[type] || MACHINE_TYPES.volautomaat;
+  return svg('0 0 200 200', t.draw(look || {}) + l(36, 184, 164, 184), `class="draw"`);
+}
+
+// Koffiezak; vorm afhankelijk van de bonen zodat elke zak een eigen gezicht krijgt.
+function hash(str = '') { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); }
+export function drawBag(bean = {}) {
+  const v = bean.verpakking || ['zak', 'blok', 'rol', 'zak'][hash(bean.naam || bean.id) % 4];
+  const roast = bean.branding || '';
+  const dots = roast === 'donker' ? 3 : roast === 'medium' ? 2 : 1;
+  const beanMark = (cx, cy) => p(`M${cx} ${cy - 12}c10 0 14 8 14 13s-5 11-14 11-14-6-14-12 5-12 14-12z`) + p(`M${cx - 2} ${cy - 11}c6 6-2 16 4 22`);
+  let s = '';
+  if (v === 'blik') {
+    s = r(66, 54, 68, 120, 6) + r(62, 44, 76, 12, 4) + r(80, 92, 40, 46, 3) + beanMark(100, 112);
+  } else if (v === 'rol') {
+    s = p('M64 176l6-108h60l6 108z') + p('M70 68c10-14 50-14 60 0') + r(66, 48, 68, 10, 3) + r(82, 96, 36, 40, 3) + beanMark(100, 114);
+  } else if (v === 'blok') {
+    s = p('M62 176v-118h76v118z') + p('M62 58l8-12h60l8 12') + l(62, 176, 54, 168) + l(54, 168, 54, 66) + l(54, 66, 62, 58) + r(78, 92, 44, 46, 3) + beanMark(100, 112) + c(124, 70, 3);
+  } else {
+    s = p('M66 176l6-118h56l6 118z') + r(62, 46, 76, 12, 3) + l(100, 46, 100, 38) + r(80, 92, 40, 46, 3) + beanMark(100, 112) + l(86, 130, 114, 130);
+  }
+  for (let i = 0; i < dots; i++) s += c(88 + i * 12, 152, 2.2, true);
+  s += p('M48 176c0-6 6-10 10-6s0 10-6 10-4-4-4-4') + p('M146 172c2-6 10-6 10 0s-8 8-10 2');
+  return svg('0 0 200 200', s, 'class="draw"');
+}
+
+// Kleine iconen
+const ICONS = {
+  postazione: r(5, 4, 14, 16, 2) + r(8, 7, 8, 3) + l(10, 13, 10, 16) + l(14, 13, 14, 16),
+  dispensa: r(4, 4, 16, 16, 1.5) + l(12, 4, 12, 20) + l(4, 12, 20, 12) + l(7, 16, 9, 16) + l(15, 16, 17, 16) + l(7, 8, 9, 8),
+  archivio: r(3, 4, 18, 5, 1) + p('M5 9v11h14V9') + l(10, 13, 14, 13),
+  barista: c(12, 8, 4) + p('M4 21c1-5 4-8 8-8s7 3 8 8'),
+  plus: l(12, 4, 12, 20) + l(4, 12, 20, 12),
+  chev: p('M9 5l7 7-7 7'),
+  back: p('M15 5l-7 7 7 7'),
+  camera: p('M4 8h3l2-3h6l2 3h3v11H4z') + c(12, 13, 3.5),
+  copy: r(8, 8, 12, 12, 2) + p('M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'),
+  share: p('M12 3v12') + p('M7 8l5-5 5 5') + p('M5 13v7h14v-7'),
+  check: p('M5 12l5 5 9-10'),
+  cal: r(4, 5, 16, 15, 2) + l(4, 10, 20, 10) + l(8, 3, 8, 7) + l(16, 3, 16, 7),
+  cup: p('M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z') + p('M16 10h1.5a2.5 2.5 0 0 1 0 5H16') + p('M9 3c-1 2 1 3 0 5') + p('M12 3c-1 2 1 3 0 5'),
+  trash: p('M5 7h14') + p('M9 7V4h6v3') + p('M7 7l1 13h8l1-13'),
+  edit: p('M4 20h4L19 9l-4-4L4 16z'),
+  star: p('M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'),
+  lock: r(6, 11, 12, 9, 2) + p('M8 11V8a4 4 0 0 1 8 0v3'),
+  leaf: p('M5 19C5 9 11 5 20 4c0 9-4 15-14 15z') + p('M5 19c4-5 7-8 11-11'),
+  info: c(12, 12, 9) + l(12, 11, 12, 16) + c(12, 8, .6, true),
+  download: p('M12 4v11') + p('M7 10l5 5 5-5') + p('M5 20h14'),
+  upload: p('M12 15V4') + p('M7 9l5-5 5 5') + p('M5 20h14'),
+  gear: c(12, 12, 3) + p('M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1'),
+  sparkle: p('M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'),
+  bell: p('M6 16V11a6 6 0 0 1 12 0v5l2 2H4z') + p('M10 20a2 2 0 0 0 4 0'),
+  home: p('M4 11l8-7 8 7v9H4z'),
+  scan: p('M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4') + l(7, 12, 17, 12),
+  hanger: p('M12 6a2 2 0 1 1 2 2c-1 0-2 1-2 2l9 6H3l9-6'),
+  medal: c(12, 15, 5) + p('M8 3l4 7 4-7'),
+  face: c(12, 12, 9) + c(9, 10, .8, true) + c(15, 10, .8, true) + p('M8.5 14.5c2 2 5 2 7 0'),
+  x: l(6, 6, 18, 18) + l(18, 6, 6, 18),
+  phone: r(7, 2, 10, 20, 2) + l(11, 18, 13, 18),
+  bag: p('M6 20l1-14h10l1 14z') + r(5, 3, 14, 3, 1),
+  // instelparameters
+  maling: c(12, 12, 8) + c(12, 12, 3) + l(12, 4, 12, 7) + l(18, 8, 16, 9.5) + l(6, 8, 8, 9.5),
+  temp: p('M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z') + l(12, 9, 12, 16),
+  dosis: r(4, 15, 16, 5, 1) + p('M7 15c0-4 2-7 5-7s5 3 5 7'),
+  opbrengst: p('M6 10h10v4a5 5 0 0 1-10 0z') + p('M11 3v4'),
+  volume: p('M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z'),
+  sterkte: p('M8 5c4 0 6 3 6 6s-2 7-6 7-6-3-6-7 2-6 6-6z') + p('M16 7c3 0 5 2 5 5s-2 6-5 6'),
+  preinfusie: p('M8 4c2 3 3 5 3 6a3 3 0 0 1-6 0c0-1 1-3 3-6z') + p('M16 10c2 3 3 5 3 6a3 3 0 0 1-6 0c0-1 1-3 3-6z'),
+  druk: p('M4 16a8 8 0 1 1 16 0') + l(12, 16, 16, 10) + l(4, 16, 20, 16),
+  zettijd: c(12, 13, 8) + l(12, 13, 12, 8) + l(12, 13, 15, 15) + l(10, 3, 14, 3),
+  bloei: p('M12 20v-8') + p('M12 12c-4 0-6-3-6-6 4 0 6 2 6 6z') + p('M12 12c4 0 6-3 6-6-4 0-6 2-6 6z'),
+  capsuletype: p('M6 9h12l-2 10H8z') + r(5, 6, 14, 3, 1),
+  melk: p('M8 3h8v3l2 4v11H6V10l2-4z') + l(6, 13, 18, 13),
+};
+export function icon(name, cls = '') { return svg('0 0 24 24', ICONS[name] || ICONS.info, `class="ic ${cls}" stroke-width="1.7"`); }
+
+// Toscaans landschap; per tab een andere variant.
+export function landscape(kind = 'colline') {
+  const cypress = (x, y, h = 30) => `<path d="M${x} ${y}c-5-${h * 0.4} -3-${h * 0.8} 0-${h}c3 ${h * 0.2} 5 ${h * 0.6} 0 ${h}z" fill="#7f8f6a" opacity=".55"/>`;
+  const house = (x, y) => `<path d="M${x} ${y}h22v-12l-11-7-11 7z" fill="#d9b9a0" opacity=".6"/>`;
+  let back = `<path d="M0 120 C120 80 220 110 330 92 S560 70 700 96 S860 88 900 100 V400 H0Z" fill="#d9d2c2" opacity=".55"/>`;
+  let mid = `<path d="M0 170 C140 140 260 170 420 150 S700 130 900 160 V400 H0Z" fill="#c8cca6" opacity=".55"/>`;
+  let front = `<path d="M0 230 C180 200 320 236 500 214 S760 196 900 222 V400 H0Z" fill="#bfc79b" opacity=".6"/>`;
+  let extra = cypress(140, 160, 34) + cypress(152, 162, 26) + cypress(690, 132, 34) + cypress(702, 136, 28) + house(400, 150) + cypress(560, 214, 26);
+  if (kind === 'vigneto') {
+    extra = Array.from({ length: 9 }, (_, i) => `<path d="M${40 + i * 100} 400 Q${200 + i * 60} 260 ${330 + i * 30} 190" stroke="#9aa57a" stroke-width="3" fill="none" opacity=".45"/>`).join('') + cypress(120, 150, 34) + house(620, 136);
+  } else if (kind === 'borgo') {
+    extra = `<path d="M300 132h30v-30l14-10 14 10v30h20v-44h12v44h40v-22l18-12 18 12v22h30v28H300z" fill="#d6c3ad" opacity=".55"/>` + cypress(260, 150, 36) + cypress(600, 146, 30);
+  } else if (kind === 'costa') {
+    front = `<path d="M0 250 C200 244 400 252 900 246 V400 H0Z" fill="#b9c9c8" opacity=".55"/>` + `<path d="M0 270 C220 262 520 276 900 266 V400 H0Z" fill="#c7d3cf" opacity=".5"/>`;
+    extra = cypress(700, 150, 32) + house(160, 140) + cypress(200, 150, 26);
+  }
+  return `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4efe6" stop-opacity="0"/><stop offset="1" stop-color="#eadcc4" stop-opacity=".7"/></linearGradient></defs><rect width="900" height="400" fill="url(#sky)"/>${back}${mid}${extra}${front}<path d="M0 330 C200 316 600 340 900 320 V400 H0Z" fill="#e0c9a2" opacity=".35"/></svg>`;
+}

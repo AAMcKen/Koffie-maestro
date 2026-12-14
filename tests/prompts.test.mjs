@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { parseClaudeAnswer, normalizeMachine, normalizeBean } from '../js/prompts.js';
+const ans = `Dit is een Siemens Surpresso Compact.\n\n\`\`\`json\n{ “soort”: “apparaat”, "merk": "Siemens", "model": "Surpresso Compact", "type": "volautomaat",\n "instelbaar": [{"sleutel":"maling","soort":"bereik","min":1,"max":5,"stap":1,"fijner":"lager","standaard":3},{"sleutel":"onzin","soort":"bereik","min":1,"max":2},{"sleutel":"temp","soort":"keuze","opties":["laag","middel","hoog"],"standaard":"middel"},],\n "melksysteem":"stoompijp", "bronnen":[{"titel":"Siemens","url":"https://siemens-home.bsh-group.com","soort":"fabrikant"},{"titel":"x","url":"javascript:alert(1)"}] }\n\`\`\`\nSucces!`;
+const j = parseClaudeAnswer(ans);
+const m = normalizeMachine(j);
+assert.equal(m.merk, 'Siemens'); assert.deepEqual(Object.keys(m.params), ['maling', 'temp']);
+assert.equal(m.bronnen[1].url, ''); assert.equal(m.look.melk, 'stoompijp');
+const b = normalizeBean(parseClaudeAnswer('{"soort":"bonen","naam":"Yirgacheffe","brand_datum":null,"arabica_procent":80,"fairtrade":"true"}'));
+assert.equal(b.brand_datum, ''); assert.equal(b.robusta, true); assert.equal(b.fairtrade, true);
+assert.throws(() => parseClaudeAnswer('hallo'), /gegevensblok/);
+assert.throws(() => parseClaudeAnswer('```json\n{"a": 1\n```'), /niet compleet/);
+console.log('prompts: alle tests geslaagd');
