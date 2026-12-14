@@ -201,21 +201,34 @@ const ICONS = {
 };
 export function icon(name, cls = '') { return svg('0 0 24 24', ICONS[name] || ICONS.info, `class="ic ${cls}" stroke-width="1.7"`); }
 
-// Toscaans landschap; per tab een andere variant.
+// Geschilderd Italiaans landschap (zelfde olieverfstijl als de avatar-achtergronden); per tab een andere variant.
+// Zachte, lichte kleuren zodat tekst erboven goed leesbaar blijft.
 export function landscape(kind = 'colline') {
-  const cypress = (x, y, h = 30) => `<path d="M${x} ${y}c-5-${h * 0.4} -3-${h * 0.8} 0-${h}c3 ${h * 0.2} 5 ${h * 0.6} 0 ${h}z" fill="#7f8f6a" opacity=".55"/>`;
-  const house = (x, y) => `<path d="M${x} ${y}h22v-12l-11-7-11 7z" fill="#d9b9a0" opacity=".6"/>`;
-  let back = `<path d="M0 120 C120 80 220 110 330 92 S560 70 700 96 S860 88 900 100 V400 H0Z" fill="#d9d2c2" opacity=".55"/>`;
-  let mid = `<path d="M0 170 C140 140 260 170 420 150 S700 130 900 160 V400 H0Z" fill="#c8cca6" opacity=".55"/>`;
-  let front = `<path d="M0 230 C180 200 320 236 500 214 S760 196 900 222 V400 H0Z" fill="#bfc79b" opacity=".6"/>`;
-  let extra = cypress(140, 160, 34) + cypress(152, 162, 26) + cypress(690, 132, 34) + cypress(702, 136, 28) + house(400, 150) + cypress(560, 214, 26);
+  const P = (d, f, o = 1) => `<path d="${d}" fill="${f}"${o < 1 ? ` opacity="${o}"` : ''}/>`;
+  const cypress = (x, y, h = 34) => P(`M${x} ${y}c-7-${h * 0.35} -4-${h * 0.8} 0-${h}c4 ${h * 0.2} 7 ${h * 0.65} 0 ${h}z`, '#66734A');
+  const pine = (x, y) => P(`M${x - 1.5} ${y}h3v-30h-3z`, '#6B5A44') + P(`M${x - 26} ${y - 30}c6-12 40-14 52 0c-12 6-40 6-52 0z`, '#7A8752');
+  const house = (x, y) => P(`M${x} ${y}h30v-16h-30z`, '#F1E1C6') + P(`M${x - 3} ${y - 16}l18-9 18 9z`, '#C98466') + P(`M${x + 6} ${y - 10}h5v6h-5z M${x + 19} ${y - 10}h5v6h-5z`, '#8E6A4E');
+  const sky = `<rect width="900" height="400" fill="url(#lsky)"/>` + `<circle cx="690" cy="118" r="26" fill="#F8E7C4" opacity=".8"/>`;
+  let far = P('M0 150 C110 118 230 140 340 124 S560 100 700 126 S860 116 900 126 V400 H0Z', '#E3D3B3');
+  let mid = P('M0 196 C150 166 270 192 430 172 S710 150 900 182 V400 H0Z', '#C3C893');
+  let near = P('M0 250 C190 222 330 256 510 236 S770 218 900 244 V400 H0Z', '#D6B47E');
+  let front = P('M0 300 C220 284 560 312 900 292 V400 H0Z', '#BFC795');
+  let extra = cypress(140, 182, 40) + cypress(318, 178, 44) + cypress(332, 182, 34) + cypress(600, 166, 42) + cypress(614, 170, 32) + house(430, 176) + cypress(478, 180, 28) + cypress(540, 246, 34) + pine(380, 170) + cypress(760, 166, 40);
   if (kind === 'vigneto') {
-    extra = Array.from({ length: 9 }, (_, i) => `<path d="M${40 + i * 100} 400 Q${200 + i * 60} 260 ${330 + i * 30} 190" stroke="#9aa57a" stroke-width="3" fill="none" opacity=".45"/>`).join('') + cypress(120, 150, 34) + house(620, 136);
+    near = '';
+    extra = P('M0 240 C190 216 330 246 510 228 S770 210 900 236 V400 H0Z', '#CBCF9C') + Array.from({ length: 10 }, (_, i) => `<path d="M${-60 + i * 100} 400 Q${160 + i * 64} 290 ${300 + i * 36} 236" stroke="#9AA56E" stroke-width="5" fill="none" opacity=".75"/>`).join('') + cypress(330, 176, 42) + cypress(344, 180, 32) + house(520, 160) + pine(600, 158);
   } else if (kind === 'borgo') {
-    extra = `<path d="M300 132h30v-30l14-10 14 10v30h20v-44h12v44h40v-22l18-12 18 12v22h30v28H300z" fill="#d6c3ad" opacity=".55"/>` + cypress(260, 150, 36) + cypress(600, 146, 30);
+    extra = P('M300 168h34v-36l16-12 16 12v36h22v-58h14v58h44v-26l20-14 20 14v26h34v34H300z', '#E8D2B4') + P('M300 168h236v8H300z', '#D3B48F') + P('M372 110h14v-8h-14z M480 128l20-14 20 14z M334 132l16-12 16 12z', '#C98466') + cypress(290, 180, 42) + cypress(276, 184, 32) + cypress(560, 176, 36);
   } else if (kind === 'costa') {
-    front = `<path d="M0 250 C200 244 400 252 900 246 V400 H0Z" fill="#b9c9c8" opacity=".55"/>` + `<path d="M0 270 C220 262 520 276 900 266 V400 H0Z" fill="#c7d3cf" opacity=".5"/>`;
-    extra = cypress(700, 150, 32) + house(160, 140) + cypress(200, 150, 26);
+    mid = P('M0 200 H900 V400 H0Z', '#B5CDD0');
+    near = P('M0 236 H900 V400 H0Z', '#9DBDC3') + `<path d="M80 262h120 M420 284h160 M680 256h110" stroke="#D8E6E4" stroke-width="4" opacity=".8"/>`;
+    front = P('M0 320 C200 304 360 326 520 312 S780 300 900 316 V400 H0Z', '#E6D4AE');
+    extra = P('M470 200 C520 150 640 116 900 110 V200Z', '#D7C49B') + house(540, 182) + house(590, 160) + house(640, 146) + house(700, 136) + cypress(510, 198, 30) + pine(360, 196);
   }
-  return `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4efe6" stop-opacity="0"/><stop offset="1" stop-color="#eadcc4" stop-opacity=".7"/></linearGradient></defs><rect width="900" height="400" fill="url(#sky)"/>${back}${mid}${extra}${front}<path d="M0 330 C200 316 600 340 900 320 V400 H0Z" fill="#e0c9a2" opacity=".35"/></svg>`;
+  return `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+    <linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4efe6" stop-opacity="0"/><stop offset=".5" stop-color="#F2E2C4" stop-opacity=".7"/><stop offset="1" stop-color="#EFD9B4"/></linearGradient>
+    <linearGradient id="lfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity="1"/></linearGradient>
+    <mask id="lmask"><rect width="900" height="400" fill="url(#lfade)"/></mask>
+    <filter id="oilL" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.03 0.08" numOctaves="3" seed="9" result="b"/><feDiffuseLighting in="b" surfaceScale="1.4" lighting-color="#FFFFFF" result="l"><feDistantLight azimuth="235" elevation="60"/></feDiffuseLighting><feComposite in="d" in2="l" operator="arithmetic" k1="0.45" k2="0.6" k3="0" k4="0" result="p"/><feComposite in="p" in2="d" operator="in"/></filter>
+  </defs><g mask="url(#lmask)" opacity=".85"><g filter="url(#oilL)">${sky}${far}${mid}${extra}${near}${front}</g></g></svg>`;
 }

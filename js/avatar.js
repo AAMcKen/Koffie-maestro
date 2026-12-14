@@ -59,21 +59,21 @@ export const ITEMS = {
   cape: { naam: 'Superheldencape', slot: 'gezicht', d: () => `${P('M18 250 C22 214 44 196 74 190 L64 250Z M182 250 C178 214 156 196 126 190 L136 250Z', '#B8352D')}${C(80, 198, 4.5, '#D9A54A')}${C(120, 198, 4.5, '#D9A54A')}${S('M84 198 Q100 206 116 198', '#D9A54A', 1.6)}` },
   corna: { naam: 'Duivelshoorntjes', slot: 'hoofd', d: () => P('M74 96 C66 84 66 72 72 64 C74 76 80 84 88 88Z M126 96 C134 84 134 72 128 64 C126 76 120 84 112 88Z', '#C8414B') },
   kroon: { naam: 'Bladerkrans', slot: 'hoofd', d: () => [[66, 104, -60], [72, 92, -40], [84, 84, -20], [100, 81, 0], [116, 84, 20], [128, 92, 40], [134, 104, 60]].map(([x, y, a]) => E(x, y, 9, 4.5, a % 40 ? '#6F8F45' : '#86A85A', `transform="rotate(${a} ${x} ${y})"`)).join('') },
-  cowboy: { naam: 'Cowboyhoed', slot: 'hoofd', d: () => `<g transform="rotate(-7 100 96)">${P('M72 98 C72 68 82 60 100 66 C118 60 128 68 128 98Z', '#A06B3B')}${P('M72 88 H128 V97 H72Z', '#3B2A20')}${E(100, 99, 54, 10, '#8A5A30')}${P('M92 66 q8 8 16 0', '#7E5229')}</g>` },
-  coppola: { naam: 'Coppola (pet)', slot: 'hoofd', d: () => P('M64 108 C62 84 80 74 102 74 C124 74 140 86 138 104 C116 98 88 98 64 108Z', '#7A6A55') + P('M64 108 C56 108 48 112 46 116 C58 118 70 114 78 108Z', '#5E5242') },
-  bandana: { naam: 'Bandana', slot: 'hoofd', d: () => P('M66 106 C88 94 112 94 134 106 L134 114 C112 104 88 104 66 114Z', '#C8414B') + P('M134 108 l14 -6 l-2 12z M136 112 l10 14 l-12 -4z', '#C8414B') + C(84, 106, 1.6, '#F4EDE1') + C(100, 102, 1.6, '#F4EDE1') + C(116, 104, 1.6, '#F4EDE1') },
-  slaapmuts: { naam: 'Slaapmuts', slot: 'hoofd', d: () => P('M64 108 C66 76 86 64 108 68 C128 72 142 90 150 118 C152 112 148 104 142 100 L136 108 C110 100 88 100 64 108Z', '#4E6E8E') + P('M62 106 C88 96 114 96 138 106 L138 114 C114 104 88 104 62 114Z', '#F4EDE1') + C(152, 120, 7, '#F4EDE1') },
+  cowboy: { naam: 'Cowboyhoed', slot: 'hoofd', schaduw: true, d: () => `<g transform="rotate(-7 100 96)">${P('M72 98 C72 68 82 60 100 66 C118 60 128 68 128 98Z', '#A06B3B')}${P('M72 88 H128 V97 H72Z', '#3B2A20')}${E(100, 99, 54, 10, '#8A5A30')}${P('M92 66 q8 8 16 0', '#7E5229')}</g>` },
+  coppola: { naam: 'Coppola (pet)', slot: 'hoofd', schaduw: true, d: () => P('M64 108 C62 84 80 74 102 74 C124 74 140 86 138 104 C116 98 88 98 64 108Z', '#7A6A55') + P('M64 108 C56 108 48 112 46 116 C58 118 70 114 78 108Z', '#5E5242') },
+  bandana: { naam: 'Bandana', slot: 'hoofd', schaduw: true, d: () => P('M66 106 C88 94 112 94 134 106 L134 114 C112 104 88 104 66 114Z', '#C8414B') + P('M134 108 l14 -6 l-2 12z M136 112 l10 14 l-12 -4z', '#C8414B') + C(84, 106, 1.6, '#F4EDE1') + C(100, 102, 1.6, '#F4EDE1') + C(116, 104, 1.6, '#F4EDE1') },
+  slaapmuts: { naam: 'Slaapmuts', slot: 'hoofd', schaduw: true, d: () => P('M64 108 C66 76 86 64 108 68 C128 72 142 90 150 118 C152 112 148 104 142 100 L136 108 C110 100 88 100 64 108Z', '#4E6E8E') + P('M62 106 C88 96 114 96 138 106 L138 114 C114 104 88 104 62 114Z', '#F4EDE1') + C(152, 120, 7, '#F4EDE1') },
   // naast je (over de rand)
-  espresso: { naam: 'Espressokopje', slot: 'naast', gratis: true, d: () => `<g transform="translate(150 206)">${E(22, 36, 24, 6, '#F4EDE1')}${P('M6 12 H38 V20 a14 14 0 0 1 -14 14 h-4 a14 14 0 0 1 -14 -14Z', '#F4EDE1')}${S('M38 16 a6 6 0 0 1 0 12', '#F4EDE1', 4)}${E(22, 12, 16, 3, '#6B3E26')}${S('M16 4 q-3 -5 0 -10 M26 4 q-3 -5 0 -10', '#F4EDE1', 1.8)}</g>` },
-  mokapot: { naam: 'Mokapot', slot: 'naast', d: () => `<g transform="translate(152 186)">${P('M10 64 L14 36 H34 L38 64Z', '#A8AEB3')}${P('M14 36 L10 10 H38 L34 36Z', '#C6CBCF')}${S('M8 36 H40', '#5F6468', 3)}${P('M20 4 h8 v6 h-8z', '#2B2622')}${S('M38 14 q12 2 10 20 l-6 2', '#2B2622', 5)}</g>` },
-  pianta: { naam: 'Koffieplantje', slot: 'naast', d: () => `<g transform="translate(152 186)">${P('M8 40 H40 L36 64 H12Z', '#B5573A')}${S('M24 40 V6', '#4F5A31', 2.4)}${E(16, 24, 9, 4.5, '#5E7A3A', 'transform="rotate(-30 16 24)"')}${E(32, 18, 9, 4.5, '#6F8F45', 'transform="rotate(30 32 18)"')}${E(18, 10, 8, 4, '#6F8F45', 'transform="rotate(-30 18 10)"')}${C(30, 30, 3, '#C8414B')}${C(34, 34, 3, '#C8414B')}</g>` },
-  rosa: { naam: 'Roos', slot: 'naast', d: () => `<g transform="translate(156 180)">${S('M18 70 V20', '#4F5A31', 3)}${E(26, 48, 9, 4, '#5E7A3A', 'transform="rotate(-30 26 48)"')}${C(18, 16, 11, '#C8414B')}${S('M12 14 q6 -6 12 0 q-6 6 -10 2', '#8E2A2A', 1.6)}</g>` },
-  fungo: { naam: 'Paddenstoel', slot: 'naast', d: () => `<g transform="translate(152 196)">${P('M16 30 H32 V54 H16Z', '#F4EDE1')}${P('M2 32 C2 12 14 4 24 4 S46 12 46 32Z', '#C8414B')}${C(14, 20, 3.5, '#F4EDE1')}${C(28, 14, 3, '#F4EDE1')}${C(36, 24, 3, '#F4EDE1')}</g>` },
-  voorraad: { naam: 'Voorraadpot', slot: 'naast', d: () => `<g transform="translate(152 190)"><rect x="6" y="12" width="36" height="46" rx="8" fill="#CFE0E3" fill-opacity=".85"/><rect x="4" y="4" width="40" height="10" rx="3" fill="#7B4426"/>${[[16, 30], [28, 36], [20, 46], [32, 50], [14, 52]].map(([x, y]) => E(x, y, 4, 5.5, '#6B3E26', `transform="rotate(25 ${x} ${y})"`)).join('')}</g>` },
-  tazzina: { naam: 'Kopje met hartje', slot: 'naast', d: () => `<g transform="translate(150 206)">${E(22, 36, 24, 6, '#F4EDE1')}${P('M6 12 H38 V20 a14 14 0 0 1 -14 14 h-4 a14 14 0 0 1 -14 -14Z', '#F4EDE1')}${S('M38 16 a6 6 0 0 1 0 12', '#F4EDE1', 4)}${P('M22 30 l-6 -6 c-3 -3 0 -8 4 -6 l2 2 2 -2 c4 -2 7 3 4 6z', '#C8414B')}</g>` },
-  trofeo: { naam: 'Gouden kopje', slot: 'naast', d: () => `<g transform="translate(152 186)">${P('M6 8 H42 V22 a18 18 0 0 1 -36 0Z', '#D9A54A')}${S('M6 12 h-4 a6 6 0 0 0 6 10 M42 12 h4 a6 6 0 0 1 -6 10', '#D9A54A', 3)}${P('M20 40 H28 V54 H20Z', '#C4923C')}${P('M10 54 H38 V62 H10Z', '#B07F30')}</g>` },
-  cupje: { naam: 'Herbruikbaar cupje', slot: 'naast', d: () => `<g transform="translate(152 200)">${P('M8 14 H40 L34 46 H14Z', '#C6CBCF')}<rect x="4" y="6" width="40" height="9" rx="3" fill="#A8AEB3"/>${S('M16 28 H32', '#8A9096', 2)}</g>` },
-  plantmelk: { naam: 'Plantaardige melk', slot: 'naast', d: () => `<g transform="translate(152 184)">${P('M6 66 V20 L14 8 H34 L42 20 V66Z', '#F4EDE1')}${P('M14 8 H34 L30 0 H18Z', '#5E7A3A')}${P('M6 20 H42', '#D9D2C4')}${E(24, 42, 9, 5, '#86A85A', 'transform="rotate(-35 24 42)"')}</g>` },
+  espresso: { naam: 'Espressokopje', slot: 'naast', box: [22, 42], gratis: true, d: () => `<g transform="translate(150 206)">${E(22, 36, 24, 6, '#F4EDE1')}${P('M6 12 H38 V20 a14 14 0 0 1 -14 14 h-4 a14 14 0 0 1 -14 -14Z', '#F4EDE1')}${S('M38 16 a6 6 0 0 1 0 12', '#F4EDE1', 4)}${E(22, 12, 16, 3, '#6B3E26')}${S('M16 4 q-3 -5 0 -10 M26 4 q-3 -5 0 -10', '#F4EDE1', 1.8)}</g>` },
+  mokapot: { naam: 'Mokapot', slot: 'naast', box: [29, 64], d: () => `<g transform="translate(152 186)">${P('M10 64 L14 36 H34 L38 64Z', '#A8AEB3')}${P('M14 36 L10 10 H38 L34 36Z', '#C6CBCF')}${S('M8 36 H40', '#5F6468', 3)}${P('M20 4 h8 v6 h-8z', '#2B2622')}${S('M38 14 q12 2 10 20 l-6 2', '#2B2622', 5)}</g>` },
+  pianta: { naam: 'Koffieplantje', slot: 'naast', box: [24, 64], d: () => `<g transform="translate(152 186)">${P('M8 40 H40 L36 64 H12Z', '#B5573A')}${S('M24 40 V6', '#4F5A31', 2.4)}${E(16, 24, 9, 4.5, '#5E7A3A', 'transform="rotate(-30 16 24)"')}${E(32, 18, 9, 4.5, '#6F8F45', 'transform="rotate(30 32 18)"')}${E(18, 10, 8, 4, '#6F8F45', 'transform="rotate(-30 18 10)"')}${C(30, 30, 3, '#C8414B')}${C(34, 34, 3, '#C8414B')}</g>` },
+  rosa: { naam: 'Roos', slot: 'naast', box: [21, 72], d: () => `<g transform="translate(156 180)">${S('M18 70 V20', '#4F5A31', 3)}${E(26, 48, 9, 4, '#5E7A3A', 'transform="rotate(-30 26 48)"')}${C(18, 16, 11, '#C8414B')}${S('M12 14 q6 -6 12 0 q-6 6 -10 2', '#8E2A2A', 1.6)}</g>` },
+  fungo: { naam: 'Paddenstoel', slot: 'naast', box: [24, 54], d: () => `<g transform="translate(152 196)">${P('M16 30 H32 V54 H16Z', '#F4EDE1')}${P('M2 32 C2 12 14 4 24 4 S46 12 46 32Z', '#C8414B')}${C(14, 20, 3.5, '#F4EDE1')}${C(28, 14, 3, '#F4EDE1')}${C(36, 24, 3, '#F4EDE1')}</g>` },
+  voorraad: { naam: 'Voorraadpot', slot: 'naast', box: [24, 58], d: () => `<g transform="translate(152 190)"><rect x="6" y="12" width="36" height="46" rx="8" fill="#CFE0E3" fill-opacity=".85"/><rect x="4" y="4" width="40" height="10" rx="3" fill="#7B4426"/>${[[16, 30], [28, 36], [20, 46], [32, 50], [14, 52]].map(([x, y]) => E(x, y, 4, 5.5, '#6B3E26', `transform="rotate(25 ${x} ${y})"`)).join('')}</g>` },
+  tazzina: { naam: 'Kopje met hartje', slot: 'naast', box: [22, 42], d: () => `<g transform="translate(150 206)">${E(22, 36, 24, 6, '#F4EDE1')}${P('M6 12 H38 V20 a14 14 0 0 1 -14 14 h-4 a14 14 0 0 1 -14 -14Z', '#F4EDE1')}${S('M38 16 a6 6 0 0 1 0 12', '#F4EDE1', 4)}${P('M22 30 l-6 -6 c-3 -3 0 -8 4 -6 l2 2 2 -2 c4 -2 7 3 4 6z', '#C8414B')}</g>` },
+  trofeo: { naam: 'Gouden kopje', slot: 'naast', box: [24, 62], d: () => `<g transform="translate(152 186)">${P('M6 8 H42 V22 a18 18 0 0 1 -36 0Z', '#D9A54A')}${S('M6 12 h-4 a6 6 0 0 0 6 10 M42 12 h4 a6 6 0 0 1 -6 10', '#D9A54A', 3)}${P('M20 40 H28 V54 H20Z', '#C4923C')}${P('M10 54 H38 V62 H10Z', '#B07F30')}</g>` },
+  cupje: { naam: 'Herbruikbaar cupje', slot: 'naast', box: [24, 46], d: () => `<g transform="translate(152 200)">${P('M8 14 H40 L34 46 H14Z', '#C6CBCF')}<rect x="4" y="6" width="40" height="9" rx="3" fill="#A8AEB3"/>${S('M16 28 H32', '#8A9096', 2)}</g>` },
+  plantmelk: { naam: 'Plantaardige melk', slot: 'naast', box: [24, 66], d: () => `<g transform="translate(152 184)">${P('M6 66 V20 L14 8 H34 L42 20 V66Z', '#F4EDE1')}${P('M14 8 H34 L30 0 H18Z', '#5E7A3A')}${P('M6 20 H42', '#D9D2C4')}${E(24, 42, 9, 5, '#86A85A', 'transform="rotate(-35 24 42)"')}</g>` },
 };
 export function freeItems() { return Object.keys(ITEMS).filter(k => ITEMS[k].gratis); }
 
@@ -114,14 +114,32 @@ function body(f) {
 }
 
 const ARCH = 'M6 250 V100 A94 94 0 0 1 194 100 V250';
+// Item in de hand: onderarm met mouw, het item erin, vingers ervóór zodat het echt vastgehouden wordt.
+function held(key, f) {
+  const it = ITEMS[key]; if (!it?.d) return '';
+  const skin = FACE_OPTIONS.huid.opties[f.huid] || FACE_OPTIONS.huid.opties.perzik;
+  const shade = SHADE[f.huid] || SHADE.perzik;
+  const shirt = FACE_OPTIONS.kleding.opties[f.kleding] || '#3F5A4A';
+  const [xc, yb] = it.box || [24, 60];
+  const hx = 146, hy = 228, sc = 0.78;
+  return P('M182 250 C176 236 166 230 156 228 L140 236 C150 240 158 246 160 250Z', shirt) // onderarm met mouw
+    + P('M140 236 L156 228 L159 233 L144 241Z', 'rgba(0,0,0,.18)') // mouwrand
+    + E(hx + 2, hy + 4, 14, 9, shade) // handpalm (schaduwkant)
+    + `<g transform="translate(${hx} ${hy}) scale(${sc}) translate(${-xc} ${-yb})">${it.d().replace(/^<g transform="translate\([^)]*\)">/, '<g>')}</g>`
+    + E(hx - 10, hy - 2, 4.5, 6, skin, `transform="rotate(-20 ${hx - 10} ${hy - 2})"`) // duim
+    + P(`M${hx - 8} ${hy + 2} q10 -4 22 0 q2 5 -2 9 q-10 3 -20 0 q-3 -4 0 -9Z`, skin) // vingers
+    + S(`M${hx - 1} ${hy + 3} v6 M${hx + 6} ${hy + 3} v6`, shade, 1.2);
+}
 export function drawAvatar(f = DEFAULT_FACE, dressed = {}) {
   const face = { ...DEFAULT_FACE, ...(f || {}) };
   const bg = SCENES[dressed.achtergrond] ? dressed.achtergrond : 'toscana';
   const head = (dressed.hoofd || []);
+  const shade = SHADE[face.huid] || SHADE.perzik;
   const cape = head.includes('cape') ? ITEMS.cape.d() : '';
+  const hatShadow = head.some(k => ITEMS[k]?.schaduw) ? P('M66 112 C86 100 114 100 134 112 L134 120 C114 110 86 110 66 120Z', shade, 'opacity=".55"') : '';
   const rest = head.filter(k => k !== 'cape').map(k => ITEMS[k]?.d?.() || '').join('');
-  const side = dressed.naast && ITEMS[dressed.naast]?.d ? ITEMS[dressed.naast].d() : '';
-  return `<svg viewBox="0 0 200 250" role="img" aria-label="Jouw barista-avatar"><g clip-path="url(#arch)"><g filter="url(#oil)">${SCENES[bg]()}</g>${head.includes('cape') ? P('M8 250 C14 196 52 176 100 176 C148 176 186 196 192 250Z', '#9E2B25') : ''}${body(face)}${cape}${rest}</g><path d="${ARCH}" fill="none" stroke="#2B2622" stroke-width="1.2" opacity=".5"/>${side}</svg>`;
+  const side = dressed.naast ? held(dressed.naast, face) : '';
+  return `<svg viewBox="0 0 200 250" role="img" aria-label="Jouw barista-avatar"><g clip-path="url(#arch)"><g filter="url(#oil)">${SCENES[bg]()}</g><g filter="url(#paint)">${head.includes('cape') ? P('M8 250 C14 196 52 176 100 176 C148 176 186 196 192 250Z', '#9E2B25') : ''}${body(face)}${cape}${hatShadow}${rest}${side}</g></g><path d="${ARCH}" fill="none" stroke="#2B2622" stroke-width="1.2" opacity=".5"/></svg>`;
 }
 export function drawScene(key) {
   return `<svg viewBox="0 0 200 250" aria-hidden="true"><g clip-path="url(#arch)"><g filter="url(#oil)">${(SCENES[key] || SCENES.toscana)()}</g></g><path d="${ARCH}" fill="none" stroke="#2B2622" stroke-width="1.2" opacity=".5"/></svg>`;
