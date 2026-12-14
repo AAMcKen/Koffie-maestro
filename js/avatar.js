@@ -37,11 +37,12 @@ export const SCENE_NAMES = { toscana: 'Il Classico', roma: 'Il Romano', amalfi: 
 
 // ── Items ──
 export const ITEMS = {
-  // gratis achtergronden
+  // standaard achtergrond (vanaf het begin)
   toscana: { naam: 'Toscane', slot: 'achtergrond', gratis: true },
-  roma: { naam: 'Rome', slot: 'achtergrond', gratis: true },
-  amalfi: { naam: 'Amalfikust', slot: 'achtergrond', gratis: true },
-  venezia: { naam: 'Venetië', slot: 'achtergrond', gratis: true },
+  // geschilderde Italiaanse achtergronden: te verdienen met traguardi
+  roma: { naam: 'Rome', slot: 'achtergrond' },
+  amalfi: { naam: 'Amalfikust', slot: 'achtergrond' },
+  venezia: { naam: 'Venetië', slot: 'achtergrond' },
   // verdiende achtergronden
   sole: { naam: 'Italiaanse zonsondergang', slot: 'achtergrond' },
   verde: { naam: 'Groene vallei', slot: 'achtergrond' },

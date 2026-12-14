@@ -11,6 +11,9 @@ const tipDone = (s, id) => s.tips[id]?.gedaan ? 1 : 0;
 export const ACHIEVEMENTS = [
   { id: 'apprendista', naam: 'Apprendista', nl: 'Leerling', hoe: 'Je eerste scan (apparaat of bonen).', item: 'snor', goal: 1, val: s => s.apparaten.length + s.bonen.length },
   { id: 'primo', naam: 'Primo Perfetto', nl: 'Eerste perfecte kop', hoe: 'Rond Perfeziona af met "Perfetto!".', item: 'sole', goal: 1, val: s => s.tellers.perfetto },
+  { id: 'romano', naam: 'Il Romano', nl: 'Alle wegen leiden naar Rome', hoe: '3 zakken bonen gescand.', item: 'roma', goal: 3, val: s => s.bonen.length },
+  { id: 'costiera', naam: 'La Costiera', nl: 'Aan de kust', hoe: '3 keer Perfeziona afgerond met "Perfetto!".', item: 'amalfi', goal: 3, val: s => s.tellers.perfetto },
+  { id: 'veneziano', naam: 'Il Veneziano', nl: 'Koopman van Venetië', hoe: 'Een tweede apparaat toegevoegd, zoals een molen of melkopschuimer.', item: 'venezia', goal: 2, val: s => s.apparaten.length },
   { id: 'commercio', naam: 'Commercio Equo', nl: 'Eerlijke handel', hoe: '3 zakken Fairtrade-bonen gescand.', item: 'pianta', goal: 3, val: s => count(all(s), b => b.fairtrade) },
   { id: 'biologico', naam: 'Biologico', nl: 'Biologisch', hoe: '3 zakken biologische bonen gescand.', item: 'kroon', goal: 3, val: s => count(all(s), b => b.biologisch) },
   { id: 'purista', naam: 'Purista', nl: 'Single origin-purist', hoe: '5 zakken single origin gescand.', item: 'monocle', goal: 5, val: s => count(all(s), b => b.single_origin) },

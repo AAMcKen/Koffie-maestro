@@ -1,6 +1,7 @@
 import { load, state } from './store.js';
 import { icon, landscape } from './drawings.js';
 import { setRender, bumpNav, commit, maybeTip, makeZakje } from './core.js';
+import { unlockedItems } from './achievements.js';
 import { home } from './views/home.js';
 import { library, devicePage } from './views/devices.js';
 import { scan } from './views/scan.js';
@@ -87,6 +88,9 @@ async function boot() {
   // Oudere bonen zonder zakje-icoon alsnog een icoon geven
   const todo = state.bonen.filter(b => !b.zakje);
   if (todo.length) { for (const b of todo) await makeZakje(b); commit(); }
+  // Achtergrond die (nog) niet verdiend is, terugzetten naar de standaard.
+  const ak = state.avatar.aangekleed; const un = unlockedItems(state);
+  if (ak.achtergrond && !un.has(ak.achtergrond)) { ak.achtergrond = 'toscana'; commit(); }
   setTimeout(maybeTip, 1200);
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installPrompt = e; });

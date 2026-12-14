@@ -42,7 +42,7 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 
 ## Nieuwe stijl (versie 1.1, goedgekeurd door Arno)
 - Avatar in vlakke kleurvlakken (Italiaanse affichestijl) in een boogvenster, naar het goedgekeurde ontwerp. Daarmee vervalt de eerdere afspraak "alleen zwart-wit lijnen": er zijn nu huidskleur, haarkleur en kleding te kiezen.
-- Vier gratis geschilderde achtergronden: Toscane, Rome, Amalfikust, Venetië. De verdiende achtergronden (zonsondergang, groene vallei, wereldkaart, schappen, hartjes, zeepbellen, Hollandse molen, bladeren) in dezelfde stijl.
+- Achtergronden hangen af van je traguardi (wens Arno). Toscane is de standaard vanaf het begin. Rome verdien je met Il Romano (3 zakken bonen gescand), Amalfikust met La Costiera (3 keer "Perfetto!") en Venetië met Il Veneziano (een tweede apparaat). De overige verdiende achtergronden (zonsondergang, groene vallei, wereldkaart, schappen, hartjes, zeepbellen, Hollandse molen, bladeren) in dezelfde stijl.
 - Het espressokopje naast je avatar is gratis; de andere items verdien je.
 - Naam van je barista: zelf te kiezen, anders volgens de achtergrond (Toscane = Il Classico, Rome = Il Romano, Amalfi = La Costiera, Venetië = Il Veneziano).
 - Livello: 1 + één niveau per 3 traguardi (Principiante, Apprendista, Appassionato, Intenditore, Esperto, Maestro, Gran Maestro).

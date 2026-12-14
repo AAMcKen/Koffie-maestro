@@ -9,7 +9,7 @@ import { go, back, commit } from '../core.js';
 const face = () => state.avatar.gezicht || DEFAULT_FACE;
 const dressed = () => state.avatar.aangekleed;
 
-const MEDAL = { apprendista: '#B5573A', primo: '#D9A54A', commercio: '#7E8450', biologico: '#5E7A3A', purista: '#D9A54A', oneclick: '#2F5F7A', cowboy: '#B5573A', moka: '#8A8275', sacrilegio: '#9E2B25', nonno: '#7A6A55', mammamia: '#C9827C', casanova: '#C8414B', criceto: '#B08A56', infedele: '#2B2622', fedele: '#C9827C', robusta: '#8C3B2E', viaggiatore: '#3F7C9C', collezionista: '#7B5A3A', pulito: '#6FA3B5', perfezionista: '#D9A54A', cialda: '#5E7A3A', lattev: '#86A85A', spegni: '#4E6E8E', fungo: '#6F7A40', eroelocale: '#3F7C9C', eroeverde: '#5E7A3A' };
+const MEDAL = { apprendista: '#B5573A', romano: '#C8414B', costiera: '#3F7C9C', veneziano: '#2F5F7A', primo: '#D9A54A', commercio: '#7E8450', biologico: '#5E7A3A', purista: '#D9A54A', oneclick: '#2F5F7A', cowboy: '#B5573A', moka: '#8A8275', sacrilegio: '#9E2B25', nonno: '#7A6A55', mammamia: '#C9827C', casanova: '#C8414B', criceto: '#B08A56', infedele: '#2B2622', fedele: '#C9827C', robusta: '#8C3B2E', viaggiatore: '#3F7C9C', collezionista: '#7B5A3A', pulito: '#6FA3B5', perfezionista: '#D9A54A', cialda: '#5E7A3A', lattev: '#86A85A', spegni: '#4E6E8E', fungo: '#6F7A40', eroelocale: '#3F7C9C', eroeverde: '#5E7A3A' };
 const LEVELS = ['Principiante', 'Apprendista', 'Appassionato', 'Intenditore', 'Esperto', 'Maestro', 'Gran Maestro'];
 export function medal(a, done) {
   return `<span class="disc" style="background:${MEDAL[a.id] || '#8A8275'}">${drawMedalItem(a.item)}</span>`;
@@ -95,7 +95,7 @@ export function vestiti() {
         if (e.target.closest('[data-act="back"]')) return go('/barista');
         const b = e.target.closest('[data-item]'); if (!b) return;
         const k = b.dataset.item; const a = achievementForItem(k); const open = un.has(k);
-        sheet(`<div class="center"><div style="width:160px;height:160px;margin:0 auto">${drawItem(k)}</div><h2 style="margin-top:4px">${esc(ITEMS[k].naam)}</h2>
+        sheet(`<div class="center"><div style="width:160px;height:${slotOf(k) === 'achtergrond' ? 200 : 160}px;margin:0 auto">${drawItem(k)}</div><h2 style="margin-top:4px">${esc(ITEMS[k].naam)}</h2>
           ${a ? `<p class="eyebrow">${open ? 'Verdiend met' : 'Te verdienen met'}</p><p><b style="font-family:var(--serif);font-size:22px;font-weight:500">${esc(a.naam)}</b> <span class="muted">· ${esc(a.nl)}</span></p><p class="muted">${esc(a.hoe)}</p>${!open ? `<div class="prog" style="max-width:200px;margin:8px auto"><i style="width:${progress(state, a).v / a.goal * 100}%"></i></div><p class="tiny muted">${progress(state, a).v} van ${a.goal}</p>` : ''}` : '<p class="muted">Standaard achtergrond.</p>'}
           <p class="small muted">Plek: ${SLOT_INFO[slotOf(k)].toLowerCase()}</p>
           <div class="btnrow">${open ? `<button class="btn primary block" data-tog>${isOn(k) ? 'Uittrekken' : 'Aantrekken'}</button>` : '<button class="btn ghost block" data-close>Oké</button>'}</div></div>`, {
