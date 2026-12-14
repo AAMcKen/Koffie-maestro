@@ -1,0 +1,182 @@
+import { state, save, uid, shrinkPhoto } from '../store.js';
+import { esc, toast, confirmDialog, sheet, fmtDate, daysSince, isoDay } from '../ui.js';
+import { icon, drawBag, BAG_SHAPES } from '../drawings.js';
+import { go, back, commit, getBean, setActiveBean, activeMachine, activeBean, makeZakje } from '../core.js';
+
+const stars = (n, act = '') => `<span class="stars">${[1, 2, 3, 4, 5].map(i => act ? `<button data-act="${act}" data-n="${i}" aria-label="${i} ster${i > 1 ? 'ren' : ''}">${icon('star').replace('<svg', `<svg style="fill:${i <= n ? 'currentColor' : 'none'}"`)}</button>` : icon('star').replace('<svg', `<svg style="width:15px;height:15px;fill:${i <= n ? 'currentColor' : 'none'}"`)).join('')}</span>`;
+
+function freshness(b) {
+  const d = daysSince(b.brand_datum);
+  if (d == null) return '';
+  let t, cls = '';
+  if (d < 0) return '';
+  if (d < 4) { t = 'Heel vers gebrand; voor espresso is een paar dagen rust vaak beter.'; }
+  else if (d <= 42) { t = 'Mooi vers.'; cls = 'green'; }
+  else if (d <= 90) { t = 'Over zijn beste moment heen; nog prima, wel minder aroma en crema.'; }
+  else { t = 'Al vrij oud; verwacht minder smaak.'; cls = 'red'; }
+  return `<span class="pill ${cls}">${d} dagen na branden</span> <span class="small muted">${t}</span>`;
+}
+
+export function dispensa() {
+  const list = state.bonen.filter(b => b.status === 'voorraad');
+  return {
+    landscape: 'vigneto',
+    html: `<p class="eyebrow">Je voorraad</p><h1 class="title">La Dispensa</h1><p class="subtitle">Alle zakken bonen die je in huis hebt.</p>
+      ${list.length ? `<div class="grid2">${list.map(b => `<a class="tile" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit">${state.actief.bonen === b.id ? '<span class="pill on badge">in uso</span>' : ''}${drawBag(b)}<div class="name">${esc(b.naam || 'Bonen')}</div><div class="meta">${esc([b.land, b.brander].filter(Boolean).join(' · '))}</div></a>`).join('')}</div>`
+        : `<div class="empty">${drawBag({})}<p>Nog geen bonen. Scan je eerste zak!</p></div>`}
+      <div class="btnrow"><a class="btn primary" href="#/scan/bonen">${icon('camera')} Bonen scannen</a><a class="btn ghost" href="#/bonen-nieuw">Zelf invullen</a></div>
+      <p class="tiny muted center">Zak op? Open hem en kies “Op! Naar L'Archivio”.</p>`,
+  };
+}
+
+export function archivio(params) {
+  const sort = params.get('sort') || 'score';
+  let list = state.bonen.filter(b => b.status === 'archief');
+  list = list.sort((a, b) => sort === 'score' ? (b.beoordeling || 0) - (a.beoordeling || 0) : new Date(b.op_datum) - new Date(a.op_datum));
+  return {
+    landscape: 'borgo',
+    html: `<p class="eyebrow">Wat je al dronk</p><h1 class="title">L'Archivio</h1><p class="subtitle">Op gebruikte bonen met jouw oordeel. Vind je favorieten terug.</p>
+      ${list.length ? `<div class="seg"><button class="${sort === 'score' ? 'on' : ''}" data-act="sort" data-s="score">Beste eerst</button><button class="${sort === 'datum' ? 'on' : ''}" data-act="sort" data-s="datum">Nieuwste eerst</button></div>
+      <div class="card" style="padding:4px 14px">${list.map(b => `<a class="row" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit"><span class="thumb">${drawBag(b)}</span><span class="grow"><span class="t">${esc(b.naam || 'Bonen')}</span><br>${stars(b.beoordeling || 0)}<br><span class="s">${esc([b.brander, b.land].filter(Boolean).join(' · '))}${b.op_datum ? ' · op ' + fmtDate(b.op_datum) : ''}</span></span>${icon('chev', 'chev')}</a>`).join('')}</div>`
+        : `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">${'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>'}</svg><p>L'Archivio is nog leeg. Als een zak op is, zet je hem hier met een beoordeling.</p></div>`}`,
+    mount(root) { root.onclick = e => { const b = e.target.closest('[data-act="sort"]'); if (b) go('/archivio?sort=' + b.dataset.s); }; },
+  };
+}
+
+export function beanPage(id) {
+  const b = getBean(id);
+  if (!b) return { html: '<p class="empty">Deze bonen bestaan niet (meer).</p><a class="btn" href="#/dispensa">Naar La Dispensa</a>' };
+  const archived = b.status === 'archief';
+  const flags = [b.single_origin && 'single origin', b.fairtrade && 'fairtrade', b.biologisch && 'biologisch', b.robusta && 'met robusta', b.cafeinevrij && 'cafeïnevrij'].filter(Boolean);
+  const kv = [['Brander', [b.brander, b.brander_land].filter(Boolean).join(', ')], ['Herkomst', [b.regio, b.land].filter(Boolean).join(', ')], ['Boerderij', b.boerderij], ['Variëteit', b.varieteit], ['Verwerking', b.proces], ['Branding', b.branding], ['Branddatum', b.brand_datum && fmtDate(b.brand_datum)], ['Gewicht', b.gewicht_g && b.gewicht_g + ' g'], ['Arabica', b.arabica_procent != null && b.arabica_procent !== '' ? b.arabica_procent + '%' : ''], ['Geschikt voor', (b.geschikt_voor || []).join(', ')]].filter(([, v]) => v);
+  const m = activeMachine();
+  const rec = m && state.recepten[`${m.id}|${b.id}`];
+  return {
+    landscape: archived ? 'borgo' : 'vigneto',
+    html: `<button class="back" data-act="back">${icon('back')} Terug</button>
+      <p class="eyebrow">${archived ? "L'Archivio" : 'La Dispensa'}</p><h1 class="title">${esc(b.naam || 'Bonen')}</h1><p class="subtitle">${esc([b.brander, b.land].filter(Boolean).join(' · '))}</p>
+      <div class="drawing-box">${drawBag(b)}</div>
+      <p class="center" style="margin:-4px 0 6px"><button class="linkbtn" data-act="zakje">Vorm en kleur aanpassen</button></p>
+      ${archived ? `<p class="center">${stars(b.beoordeling || 0, 'rate')}</p>` : ''}
+      <div class="tags">${flags.map(f => `<span class="pill">${esc(f)}</span>`).join('')}</div>
+      <p>${freshness(b)}</p>
+      ${!b.brand_datum && !archived ? `<p class="small muted">Geen branddatum bekend. <a href="#/bonen/${b.id}/bewerk">Vul hem in</a> als je hem weet.</p>` : ''}
+      ${b.smaaknotities?.length ? `<h3>Smaak</h3><p class="quote" style="font-size:20px">${esc(b.smaaknotities.join(' · '))}</p>` : ''}
+      ${b.beschrijving ? `<p>${esc(b.beschrijving)}</p>` : ''}
+      ${b.weetje ? `<div class="card"><p class="eyebrow">Lo sapevi?</p><p style="margin:0">${esc(b.weetje)}</p></div>` : ''}
+      ${rec ? `<div class="card"><p class="eyebrow">${icon('star').replace('class="ic ', 'style="width:13px;height:13px;vertical-align:-2px" class="ic ')} Perfetto op ${esc(m.model || 'je machine')}</p><p class="small" style="margin:0">${esc(Object.entries(rec.waarden).map(([k, v]) => `${k} ${v}`).join(' · '))} <span class="muted">(${fmtDate(rec.datum)})</span></p></div>` : ''}
+      ${archived && b.notitie ? `<div class="card"><p class="eyebrow">Jouw notitie</p><p style="margin:0">${esc(b.notitie)}</p></div>` : ''}
+      <div class="btnrow">${archived ? `<button class="btn primary" data-act="rebuy">${icon('bag')} Opnieuw gekocht</button>` : `${state.actief.bonen === b.id ? '<span class="btn ghost">' + icon('check') + ' In gebruik</span>' : `<button class="btn primary" data-act="use">${icon('cup')} Gebruik nu</button>`}<button class="btn ghost" data-act="finish">Op! Naar L'Archivio</button>`}</div>
+      ${kv.length ? `<h3>Dettagli</h3><dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+      ${b.fotos?.length ? `<h3>Foto's</h3><div class="photos">${b.fotos.map(f => `<img src="${f}" alt="Foto van de zak" style="border-radius:14px;aspect-ratio:4/3;object-fit:cover;width:100%">`).join('')}</div>` : ''}
+      ${b.bronnen?.length ? `<h3>Bronnen</h3><ul class="small src">${b.bronnen.map(x => `<li>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titel)}</a>` : esc(x.titel)}${x.soort ? ` <span class="muted">(${esc(x.soort)})</span>` : ''}</li>`).join('')}</ul>` : ''}
+      <div class="btnrow" style="margin-top:24px"><a class="btn ghost" href="#/bonen/${b.id}/bewerk">${icon('edit')} Bewerken</a><button class="btn ghost" data-act="delete" style="color:var(--red);border-color:var(--red)">${icon('trash')} Verwijderen</button></div>`,
+    mount(root) {
+      root.onclick = async e => {
+        const t = e.target.closest('[data-act]'); if (!t) return;
+        const a = t.dataset.act;
+        if (a === 'back') back(archived ? '/archivio' : '/dispensa');
+        if (a === 'use') { const restored = setActiveBean(b.id); commit(); toast(restored ? 'In gebruik. Je Perfetto-instellingen zijn teruggezet.' : 'Deze bonen staan nu naast je machine'); }
+        if (a === 'rate') { b.beoordeling = Number(t.dataset.n); commit(); }
+        if (a === 'finish') finishSheet(b);
+        if (a === 'zakje') zakjeSheet(b);
+        if (a === 'rebuy') {
+          const copy = { ...structuredClone(b), id: uid(), status: 'voorraad', beoordeling: null, notitie: '', op_datum: null, brand_datum: '', toegevoegd: new Date().toISOString(), herkocht_van: b.id };
+          state.bonen.push(copy); state.tellers.herkocht++;
+          if (!activeBean()) setActiveBean(copy.id);
+          commit({ rerender: false }); go(`/bonen/${copy.id}/bewerk`); toast('Weer in La Dispensa. Vul de nieuwe branddatum in.');
+        }
+        if (a === 'delete') {
+          if (await confirmDialog(`${b.naam || 'Deze bonen'} verwijderen? Dit kan niet ongedaan worden.`, 'Verwijderen')) {
+            state.bonen = state.bonen.filter(x => x.id !== b.id);
+            if (state.actief.bonen === b.id) state.actief.bonen = null;
+            commit({ rerender: false }); go(archived ? '/archivio' : '/dispensa'); toast('Verwijderd');
+          }
+        }
+      };
+    },
+  };
+}
+
+function finishSheet(b) {
+  let n = 0;
+  const html = () => `<h2>Op! Hoe was ${esc(b.naam || 'deze koffie')}?</h2><p class="muted small">Zo vind je je favorieten later terug in L'Archivio.</p>
+    <p class="center">${stars(n, 'r')}</p>
+    <label class="f"><span>Notitie (optioneel)</span><input type="text" data-note placeholder="bijv. heerlijk als cappuccino"></label>
+    <div class="btnrow"><button class="btn ghost" data-close>Annuleer</button><button class="btn primary" data-ok>Naar L'Archivio</button></div>`;
+  sheet(html(), {
+    onMount: (el, close) => {
+      el.onclick = e => {
+        const s = e.target.closest('[data-act="r"]');
+        if (s) { n = Number(s.dataset.n); const note = el.querySelector('[data-note]').value; el.innerHTML = '<div class="grab"></div>' + html(); el.querySelector('[data-note]').value = note; }
+        if (e.target.closest('[data-ok]')) {
+          b.status = 'archief'; b.beoordeling = n || null; b.notitie = el.querySelector('[data-note]').value.trim(); b.op_datum = new Date().toISOString();
+          if (state.actief.bonen === b.id) state.actief.bonen = state.bonen.find(x => x.status === 'voorraad' && x.id !== b.id)?.id || null;
+          close(); commit({ rerender: false }); go('/archivio'); toast('Bewaard in L\'Archivio');
+        }
+      };
+    },
+  });
+}
+
+export function beanForm(id) {
+  const existing = id && getBean(id);
+  const b = existing || { naam: '', brander: '', brander_land: '', land: '', regio: '', proces: '', varieteit: '', branding: '', brand_datum: '', smaaknotities: [], fotos: [] };
+  const field = (k, l, type = 'text', extra = '') => `<label class="f"><span>${l}</span><input type="${type}" name="${k}" value="${esc(b[k] ?? '')}" ${extra}></label>`;
+  return {
+    html: `<button class="back" data-act="back">${icon('back')} Terug</button>
+      <h1 class="title">${existing ? 'Bonen bewerken' : 'Nuovi chicchi'}</h1><p class="subtitle">${existing ? '' : 'Vul in wat op de zak staat.'}</p>
+      <form data-form>
+      ${field('naam', 'Naam')}${field('brander', 'Brander')}${field('brander_land', 'Land van de brander', 'text', 'placeholder="bijv. Nederland"')}
+      ${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}
+      <div class="grid2">${field('land', 'Herkomst (land)')}${field('regio', 'Regio')}</div>
+      <div class="grid2">${field('proces', 'Verwerking')}${field('varieteit', 'Variëteit')}</div>
+      <label class="f"><span>Branding</span><select name="branding">${['', 'licht', 'medium', 'donker'].map(v => `<option value="${v}" ${b.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
+      <label class="f"><span>Smaaknotities (met komma's)</span><input type="text" name="smaaknotities" value="${esc((b.smaaknotities || []).join(', '))}" placeholder="bijv. chocolade, noten"></label>
+      <label class="f"><span>Weetje of beschrijving</span><input type="text" name="beschrijving" value="${esc(b.beschrijving || '')}"></label>
+      ${[['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij']].map(([k, l]) => `<label class="check"><input type="checkbox" name="${k}" ${b[k] ? 'checked' : ''}> ${l}</label>`).join('')}
+      ${existing ? '' : `<label class="photoslot" style="aspect-ratio:3/1;margin-top:10px">${icon('camera')}<span>Foto van de zak (optioneel)</span><input type="file" accept="image/*" capture="environment" name="foto"></label>`}
+      <div class="btnrow"><button class="btn primary block" type="submit">${icon('check')} Opslaan</button></div></form>`,
+    mount(root) {
+      let foto = null;
+      root.onclick = e => { if (e.target.closest('[data-act="back"]')) back('/dispensa'); };
+      root.onchange = async e => { if (e.target.name === 'foto' && e.target.files[0]) { foto = await shrinkPhoto(e.target.files[0]); e.target.parentElement.insertAdjacentHTML('afterbegin', `<img src="${foto}" alt="">`); } };
+      root.querySelector('[data-form]').onsubmit = async e => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const target = existing || { id: uid(), status: 'voorraad', toegevoegd: new Date().toISOString(), fotos: [], bronnen: [] };
+        for (const k of ['naam', 'brander', 'brander_land', 'land', 'regio', 'proces', 'varieteit', 'branding', 'brand_datum', 'beschrijving']) target[k] = (f.get(k) || '').trim();
+        target.smaaknotities = (f.get('smaaknotities') || '').split(',').map(s => s.trim()).filter(Boolean);
+        for (const k of ['single_origin', 'fairtrade', 'biologisch', 'robusta', 'cafeinevrij']) target[k] = f.get(k) === 'on';
+        if (foto) target.fotos = [foto];
+        if (!target.naam && !target.brander) { toast('Vul minstens een naam of brander in.'); return; }
+        if (foto || !target.zakje) await makeZakje(target);
+        if (!existing) { state.bonen.push(target); if (!state.actief.bonen) setActiveBean(target.id); }
+        commit({ rerender: false }); go('/bonen/' + target.id); toast('Opgeslagen');
+      };
+    },
+  };
+}
+
+function zakjeSheet(b) {
+  const z = b.zakje || (b.zakje = { vorm: 'stazak', vormBron: 'standaard', kleuren: null, palet: [] });
+  const render = () => `<h2>Il tuo sacchetto</h2><p class="muted small">${z.fotoKleuren ? 'De kleuren komen uit je foto.' : 'Geen foto: standaardkleuren.'} ${z.vormBron === 'claude' ? 'De vorm herkende Claude.' : z.vormBron === 'foto' ? 'De vorm is geschat uit de foto.' : z.vormBron === 'zelf' ? 'Je koos de vorm zelf.' : ''}</p>
+    <div class="drawing-box">${drawBag(b)}</div>
+    <p class="small muted" style="margin:10px 0 4px">Vorm</p>
+    <div class="bagpick">${Object.entries(BAG_SHAPES).map(([k, n]) => `<button class="${z.vorm === k ? 'on' : ''}" data-vorm="${k}">${drawBag(b, { vorm: k })}${n.split(' ')[0]}</button>`).join('')}</div>
+    ${z.palet?.length ? `<p class="small muted" style="margin:14px 0 4px">Hoofdkleur</p><div class="seg">${z.palet.slice(0, 9).map(c => `<button class="swatch ${z.kleuren?.[0] === c ? 'on' : ''}" style="background:${c}" data-kleur="${c}" aria-label="Kleur ${c}"></button>`).join('')}</div>` : ''}
+    <div class="btnrow">${z.kleuren ? '<button class="btn ghost small" data-wissel>Kleuren wisselen</button>' : ''}${z.fotoKleuren ? '<button class="btn ghost small" data-reset>Terug naar foto</button>' : ''}<button class="btn primary small" data-close>Klaar</button></div>`;
+  sheet(render(), {
+    onMount: (el) => {
+      el.onclick = e => {
+        const t = e.target.closest('button'); if (!t) return;
+        if (t.dataset.vorm) { z.vorm = t.dataset.vorm; z.vormBron = 'zelf'; }
+        else if (t.dataset.kleur) { const k = z.kleuren || ['#D8CDB8', '#F4EDE1', '#8A7F6E']; z.kleuren = [t.dataset.kleur, ...k.slice(1)]; }
+        else if (t.dataset.wissel !== undefined) { const k = z.kleuren; z.kleuren = [k[1] === '#F4EDE1' ? k[2] : k[1], k[0], k[2]]; if (z.kleuren[0] === z.kleuren[2]) z.kleuren = [k[2], k[1], k[0]]; }
+        else if (t.dataset.reset !== undefined) { z.kleuren = [...z.fotoKleuren]; }
+        else return;
+        save(); el.innerHTML = '<div class="grab"></div>' + render();
+      };
+    }, onClose: () => window.dispatchEvent(new Event('hashchange')),
+  });
+}

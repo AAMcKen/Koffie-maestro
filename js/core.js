@@ -1,0 +1,145 @@
+// Gedeelde logica: wijzigingen opslaan, achievements en tips tonen, helpers voor apparaten.
+import { state, save } from './store.js';
+import { evaluate, ACHIEVEMENTS } from './achievements.js';
+import { pendingTip, tipState } from './tips.js';
+import { sheet, sheetOpen, esc } from './ui.js';
+import { drawItem, ITEMS } from './avatar.js';
+import { icon } from './drawings.js';
+import { DEFAULT_MAINTENANCE, machineLabel, PARAMS } from './data/machines.js';
+import { effectiveParams } from './perfeziona.js';
+
+let renderFn = () => {};
+export function setRender(fn) { renderFn = fn; }
+export function go(path) { if (location.hash !== '#' + path) location.hash = path; else renderFn(); }
+let navCount = 0;
+export function bumpNav() { navCount++; }
+export function back(fallback = '/') { if (navCount > 1) history.back(); else go(fallback); }
+
+export function commit({ rerender = true } = {}) {
+  const fresh = evaluate(state);
+  save();
+  if (rerender) renderFn();
+  fresh.forEach(showAchievement);
+  if (!fresh.length) maybeTip();
+}
+export function showAchievement(a) {
+  const it = ITEMS[a.item];
+  sheet(`<div class="center"><p class="eyebrow" style="margin-top:6px">Nuovo traguardo</p><h1 class="title">${esc(a.naam)}</h1><p class="muted">${esc(a.nl)}</p>
+    <div class="itembox" style="${ITEMS[a.item]?.slot === 'achtergrond' ? 'width:112px' : ''}">${drawItem(a.item)}</div>
+    <p>${esc(a.hoe)}</p><p class="muted small">Je kunt nu <b>${esc(it?.naam || '')}</b> gebruiken in Vestiti.</p>
+    <div class="btnrow"><button class="btn ghost" data-close>Later</button><a class="btn primary" href="#/vestiti" data-close>Naar Vestiti</a></div></div>`);
+}
+let tipShownThisSession = false;
+export function maybeTip() {
+  // Hooguit één groene tip per keer dat je de app opent, en nooit midden in scannen of Perfeziona.
+  if (sheetOpen() || tipShownThisSession) return;
+  const r = location.hash.replace('#', '') || '/';
+  if (!['/', '/dispensa', '/archivio', '/barista'].includes(r.split('?')[0]) && !r.startsWith('/bonen/') && !r.startsWith('/apparaat/')) return;
+  const t = pendingTip(state);
+  if (!t) return;
+  const st = tipState(state, t.id);
+  st.getoond = (st.getoond || 0) + 1; st.laatst = new Date().toISOString();
+  if (t.auto) st.gedaan = true;
+  tipShownThisSession = true;
+  save();
+  sheet(`<div class="banner green" style="border:0;padding:0;background:none"><span style="color:var(--green)">${icon('leaf')}</span><div class="grow"><p class="eyebrow" style="color:var(--green)">Consiglio verde</p><h2 style="margin:0 0 4px">${esc(t.vraag)}</h2><p class="muted">${esc(t.kort)}</p></div></div>
+    <div class="btnrow"><button class="btn ghost" data-no>${t.auto ? 'Sluiten' : 'Nee bedankt'}</button><a class="btn primary" href="#/verdi/${t.id}" data-close>Meer info</a></div>`, {
+    onMount: (el, close) => { el.querySelector('[data-no]').onclick = () => { st.uit = true; save(); close(); }; },
+  });
+}
+
+export const devices = (cat) => state.apparaten.filter(a => !cat || a.categorie === cat);
+export const getDevice = (id) => state.apparaten.find(a => a.id === id);
+export const activeMachine = () => getDevice(state.actief.machine);
+export const activeGrinder = () => getDevice(state.actief.molen);
+export const activeFrother = () => getDevice(state.actief.opschuimer);
+export const activeBean = () => state.bonen.find(b => b.id === state.actief.bonen && b.status === 'voorraad');
+export const getBean = (id) => state.bonen.find(b => b.id === id);
+
+export function setActive(device) {
+  state.actief[device.categorie] = device.id;
+}
+export function setActiveBean(id) {
+  if (state.actief.bonen && state.actief.bonen !== id) state.tellers.wissels++;
+  state.actief.bonen = id;
+  // Bewaard recept voor deze machine + bonen? Dan die instellingen terugzetten.
+  const m = activeMachine();
+  const rec = m && state.recepten[`${m.id}|${id}`];
+  if (rec) { m.waarden = { ...m.waarden, ...rec.waarden }; return true; }
+  return false;
+}
+export function newDevice(base) {
+  const type = base.type;
+  const cat = ['molen', 'opschuimer'].includes(type) ? type : 'machine';
+  const mt = DEFAULT_MAINTENANCE[type] || { ontkalken_weken: 0, reinigen_weken: 0, instructies: [] };
+  const onderhoud = { ...mt, ...(base.onderhoud || {}) };
+  if (!onderhoud.instructies?.length) onderhoud.instructies = mt.instructies;
+  const waarden = {};
+  for (const [k, d] of Object.entries(base.params || {})) waarden[k] = d.standaard;
+  return {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), categorie: cat, type, merk: base.merk || '', model: base.model || '', typenummer: base.typenummer || '',
+    params: base.params || {}, look: base.look || {}, melksysteem: base.melksysteem || 'geen', automatisch_uit: base.automatisch_uit ?? null,
+    onderhoud: { ...onderhoud, laatst_ontkalkt: null, laatst_gereinigd: null }, waarden, fotos: base.fotos || [], bronnen: base.bronnen || [], onzeker_over: base.onzeker_over || [],
+    zekerheid: base.zekerheid || '', bron: base.bron || 'bibliotheek', toegevoegd: new Date().toISOString(),
+  };
+}
+export function addDevice(d) {
+  state.apparaten.push(d);
+  if (!state.actief[d.categorie]) state.actief[d.categorie] = d.id;
+}
+export function label(d) { return d ? machineLabel(d) : ''; }
+
+// Korte regel met huidige instellingen, zoals op de mockup: "Maling 12 · 93 °C · 18 g → 36 g"
+export function settingsLine(m) {
+  if (!m) return '';
+  const p = effectiveParams(m, activeGrinder());
+  const vals = { ...(activeGrinder()?.waarden || {}), ...m.waarden };
+  const parts = [];
+  if (p.maling && vals.maling != null) parts.push(`Maling ${vals.maling}`);
+  if (p.temp && vals.temp != null) parts.push(p.temp.soort === 'bereik' ? `${fmtN(vals.temp)} °C` : `temp. ${vals.temp}`);
+  if (p.dosis && vals.dosis != null && p.opbrengst && vals.opbrengst != null) parts.push(`${fmtN(vals.dosis)} g → ${fmtN(vals.opbrengst)} g`);
+  else {
+    if (p.dosis && vals.dosis != null) parts.push(`${fmtN(vals.dosis)} g`);
+    if (p.opbrengst && vals.opbrengst != null) parts.push(`${fmtN(vals.opbrengst)} g espresso`);
+  }
+  if (p.sterkte && vals.sterkte != null) parts.push(`sterkte ${vals.sterkte}`);
+  if (p.volume && vals.volume != null) parts.push(p.volume.soort === 'bereik' ? `${vals.volume} ml` : vals.volume);
+  if (p.capsuletype && vals.capsuletype != null) parts.push(vals.capsuletype);
+  if (p.vuur && vals.vuur != null) parts.push(`vuur ${vals.vuur}`);
+  if (p.zettijd && vals.zettijd != null) parts.push(`${fmtN(vals.zettijd)} ${p.zettijd.eenheid}`);
+  return parts.slice(0, 4).join(' · ');
+}
+export const fmtN = (n) => String(n).replace('.', ',');
+export function maintenanceDue(d) {
+  const out = [];
+  const o = d.onderhoud || {};
+  const check = (key, weeks, last, naam) => {
+    if (!weeks) return;
+    const base = last || d.toegevoegd;
+    const due = new Date(new Date(base).getTime() + weeks * 7 * 864e5);
+    out.push({ key, naam, due, overdue: due <= new Date(), last });
+  };
+  check('reinigen', o.reinigen_weken, o.laatst_gereinigd, 'Reinigen');
+  check('ontkalken', o.ontkalken_weken, o.laatst_ontkalkt, 'Ontkalken');
+  return out;
+}
+export const paramLabel = (k, def) => def?.label || PARAMS[k]?.label || k;
+
+// Zakje-icoon maken: kleuren uit de foto (op het toestel), vorm van Claude of geschat uit de foto.
+import { extractPalette, guessShape, pastelHex } from './colors.js';
+export async function makeZakje(bean, { force = false } = {}) {
+  if (bean.zakje?.vormBron === 'zelf' && !force) return bean.zakje;
+  const foto = (bean.fotos || [])[0];
+  const z = { vorm: 'stazak', vormBron: 'standaard', kleuren: null, palet: [] };
+  if (bean.verpakking) { z.vorm = bean.verpakking; z.vormBron = 'claude'; }
+  if (foto) {
+    try {
+      const p = await extractPalette(foto);
+      z.kleuren = p.kleuren; z.fotoKleuren = p.kleuren;
+      z.palet = [...new Set([...p.kleuren, ...p.sterk.map(pastelHex), ...p.sterk])];
+      if (!bean.verpakking) { const g = await guessShape(foto); if (g) { z.vorm = g; z.vormBron = 'foto'; } }
+    } catch {}
+  }
+  bean.zakje = z;
+  return z;
+}
