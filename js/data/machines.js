@@ -30,12 +30,14 @@ export const TYPE_DEFAULTS = {
   frenchpress: { dosis: R(10, 70, 1, 30, 'g'), volume: R(200, 1000, 50, 500, 'ml'), zettijd: R(2, 8, 0.5, 4, 'min'), temp: R(85, 100, 1, 94, '°C') },
   pourover: { dosis: R(10, 40, 0.5, 15, 'g'), volume: R(150, 600, 10, 250, 'ml'), temp: R(85, 100, 1, 94, '°C'), bloei: R(0, 60, 15, 30, 's') },
   aeropress: { dosis: R(10, 22, 0.5, 15, 'g'), volume: R(100, 250, 10, 200, 'ml'), zettijd: R(30, 240, 15, 90, 's'), temp: R(75, 100, 1, 90, '°C') },
+  coldbrew: { dosis: R(40, 200, 5, 100, 'g'), volume: R(400, 2000, 100, 1000, 'ml'), zettijd: R(8, 24, 1, 16, 'uur') },
+  cezve: { dosis: R(5, 14, 0.5, 7, 'g'), volume: R(50, 200, 10, 70, 'ml'), vuur: K(['laag', 'middel', 'hoog'], 'laag') },
   molen: { maling: R(1, 40, 1, 15, '', { fijner: 'lager' }) },
   opschuimer: {},
 };
 // Typen waarbij de maalgraad van een aparte molen komt (als de machine zelf geen molen heeft).
-export const NEEDS_GRINDER = ['piston', 'filter', 'moka', 'frenchpress', 'pourover', 'aeropress'];
-export const GROUNDS_TYPES = ['volautomaat', 'piston', 'filter', 'moka', 'frenchpress', 'pourover', 'aeropress'];
+export const NEEDS_GRINDER = ['piston', 'filter', 'moka', 'frenchpress', 'pourover', 'aeropress', 'coldbrew', 'cezve'];
+export const GROUNDS_TYPES = ['volautomaat', 'piston', 'filter', 'moka', 'frenchpress', 'pourover', 'aeropress', 'coldbrew', 'cezve'];
 export const AUTOMATIC_TYPES = ['volautomaat', 'capsule', 'pad'];
 
 // [merk, model, type, look, param-overschrijvingen, extra]
@@ -111,6 +113,13 @@ const raw = [
   ['Melitta', 'Filterhouder 1x4', 'pourover', {}, {}],
   ['AeroPress', 'Original', 'aeropress', {}, {}],
   ['AeroPress', 'Go', 'aeropress', {}, {}],
+  ['Clever', 'Coffee Dripper', 'pourover', {}, { zettijd: R(1, 5, 0.5, 3, 'min', { uitleg: 'Hoe lang de koffie trekt voordat je hem laat doorlopen.' }) }],
+  ['Hario', 'Switch', 'pourover', {}, { zettijd: R(1, 5, 0.5, 2.5, 'min', { uitleg: 'Hoe lang de klep dicht blijft.' }) }],
+  ['Flair', '58', 'piston', { vorm: 'smal', bediening: 'hendel', manometer: true, melk: 'geen' }, { temp: K(['laag', 'middel', 'hoog'], 'middel', { label: 'Voorverwarmen' }), preinfusie: R(0, 15, 1, 5, 's', { uitleg: 'Even zacht drukken voordat je volle druk geeft.' }), druk: R(3, 10, 0.5, 8, 'bar', { uitleg: 'Hoe hard je de hendel naar beneden duwt (manometer).' }) }],
+  ['Cafelat', 'Robot', 'piston', { vorm: 'smal', bediening: 'hendel', manometer: true, melk: 'geen' }, { preinfusie: R(0, 15, 1, 5, 's'), druk: R(3, 10, 0.5, 8, 'bar', { uitleg: 'Hoe hard je de armen naar beneden duwt (manometer).' }) }],
+  ['Hario', 'Mizudashi (cold brew)', 'coldbrew', {}, {}],
+  ['Toddy', 'Cold Brew System', 'coldbrew', {}, {}],
+  ['Algemeen', 'Cezve (Turkse koffie)', 'cezve', {}, {}],
   // Molens
   ['Baratza', 'Encore', 'molen', {}, { maling: R(1, 40, 1, 15, '', { fijner: 'lager' }) }],
   ['Niche', 'Zero', 'molen', {}, { maling: R(0, 50, 1, 15, '', { fijner: 'lager' }) }],
@@ -133,7 +142,7 @@ export const CATALOG = raw.map(([merk, model, type, look, params, extra = {}], i
   catId: 'c' + i, merk, model, type, look,
   params: { ...TYPE_DEFAULTS[type], ...params },
   melksysteem: look.melk || (type === 'piston' ? 'stoompijp' : 'geen'),
-  automatisch_uit: !['moka', 'frenchpress', 'pourover', 'aeropress', 'molen', 'opschuimer'].includes(type) ? true : null,
+  automatisch_uit: !['moka', 'frenchpress', 'pourover', 'aeropress', 'coldbrew', 'cezve', 'molen', 'opschuimer'].includes(type) ? true : null,
   ...extra,
 }));
 
@@ -149,6 +158,8 @@ export const DEFAULT_MAINTENANCE = {
   frenchpress: { ontkalken_weken: 0, reinigen_weken: 1, instructies: ['Haal het filter af en toe uit elkaar en spoel het.'] },
   pourover: { ontkalken_weken: 0, reinigen_weken: 2, instructies: ['Spoel de dripper en kan.'] },
   aeropress: { ontkalken_weken: 0, reinigen_weken: 2, instructies: ['Spoel na gebruik; de rubberen afdichting niet in de vaatwasser bewaren onder spanning.'] },
+  coldbrew: { ontkalken_weken: 0, reinigen_weken: 2, instructies: ['Spoel de pot en het filter na elke batch; bewaar cold brew afgesloten in de koelkast en drink hem binnen ongeveer een week op.'] },
+  cezve: { ontkalken_weken: 0, reinigen_weken: 1, instructies: ['Spoel de cezve na gebruik met warm water.'] },
   molen: { ontkalken_weken: 0, reinigen_weken: 6, instructies: ['Borstel de maalschijven schoon of gebruik maalreinigingskorrels.'] },
   opschuimer: { ontkalken_weken: 0, reinigen_weken: 1, instructies: ['Spoel na elk gebruik; melkresten bederven snel.'] },
 };

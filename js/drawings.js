@@ -101,6 +101,12 @@ function aeropress() {
   return r(80, 20, 40, 18, 3) + r(76, 38, 48, 90, 4) + l(76, 56, 124, 56) + l(84, 74, 116, 74) + l(84, 92, 116, 92) +
     p('M66 128h68') + p('M74 134h52v8q0 30-8 34h-36q-8-4-8-34z') + p('M126 142a12 12 0 0 1 0 22');
 }
+function coldbrew() {
+  return r(70, 40, 60, 136, 10) + r(76, 26, 48, 14, 4) + r(88, 46, 24, 96, 6) + l(88, 70, 112, 70) + l(88, 94, 112, 94) + l(88, 118, 112, 118) + l(70, 150, 130, 150) + p('M130 60c18 0 18 40 0 44');
+}
+function cezve() {
+  return p('M76 112h48l-6 64h-36z') + p('M74 112q26 -8 52 0') + p('M124 120l52 -34') + p('M128 126l52 -34') + l(80, 140, 120, 140);
+}
 function molen(o) {
   if (o.stijl === 'hand') return r(80, 60, 40, 110, 8) + l(80, 120, 120, 120) + l(100, 60, 100, 40) + l(100, 40, 140, 30) + c(142, 30, 6) + c(100, 40, 4) + l(86, 76, 86, 104);
   return p('M76 22h48l-8 42h-32z') + l(78, 34, 122, 34) + r(68, 64, 64, 96, 8) + c(100, 90, 12) + l(100, 90, 106, 82) +
@@ -122,6 +128,8 @@ export const MACHINE_TYPES = {
   frenchpress: { naam: 'French press', draw: frenchpress, categorie: 'machine' },
   pourover: { naam: 'Pour-over', draw: pourover, categorie: 'machine' },
   aeropress: { naam: 'AeroPress', draw: aeropress, categorie: 'machine' },
+  coldbrew: { naam: 'Cold brew', draw: coldbrew, categorie: 'machine' },
+  cezve: { naam: 'Cezve (Turkse koffie)', draw: cezve, categorie: 'machine' },
   molen: { naam: 'Koffiemolen', draw: molen, categorie: 'molen' },
   opschuimer: { naam: 'Melkopschuimer', draw: opschuimer, categorie: 'opschuimer' },
 };

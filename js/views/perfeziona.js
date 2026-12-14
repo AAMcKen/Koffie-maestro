@@ -6,7 +6,7 @@ import { TASTES, TIPS, GENERAL_TIPS, nextAdvice, effectiveParams } from '../perf
 import { activeMachine, activeBean, activeGrinder, go, commit, label, fmtN, paramLabel } from '../core.js';
 
 const DRINKS = { espresso: 'Espresso', lungo: 'Lungo / koffie', cappuccino: 'Cappuccino', latte: 'Latte / flat white', americano: 'Americano', filter: 'Filterkoffie' };
-const DEFAULT_DRINK = { volautomaat: 'espresso', piston: 'espresso', capsule: 'espresso', pad: 'lungo', filter: 'filter', moka: 'espresso', frenchpress: 'filter', pourover: 'filter', aeropress: 'lungo' };
+const DEFAULT_DRINK = { volautomaat: 'espresso', piston: 'espresso', capsule: 'espresso', pad: 'lungo', filter: 'filter', moka: 'espresso', frenchpress: 'filter', pourover: 'filter', coldbrew: 'filter', cezve: 'espresso', aeropress: 'lungo' };
 let sess = null;
 
 export function perfeziona(params) {
@@ -30,7 +30,7 @@ export function perfeziona(params) {
       <h1 class="title center">Wat zet je?</h1>
       <div class="chips">${Object.entries(DRINKS).map(([k, v]) => `<button class="chip ${k === (DEFAULT_DRINK[m.type]) ? '' : ''}" data-act="drank" data-k="${k}"><b>${v}</b></button>`).join('')}</div>
       ${!Object.keys(P).length ? `<div class="banner warn"><span>${icon('info')}</span><div class="grow small">Er zijn voor deze machine geen instellingen bekend. <a href="#/apparaat/${m.id}">Vul in welke knoppen je machine heeft</a>.</div></div>` : ''}
-      ${!b ? `<p class="small muted center">Tip: kies eerst je bonen in La Dispensa, dan bewaart Perfetto de instellingen per zak.</p>` : ''}`;
+      ${!b ? `<p class="small muted center">Kies eerst je bonen in La Dispensa.</p>` : ''}`;
   } else if (s.stap === 'smaak') {
     body = `<h1 class="title center">${s.rounds ? 'Hoe is hij nu?' : 'Zet een kopje en proef'}</h1><p class="center muted">${s.rounds ? 'Wat valt nog het meest op?' : 'Wat valt het meest op? Kies er één.'}</p>
       <div class="chips">${Object.entries(TASTES).map(([k, t]) => `<button class="chip" data-act="taste" data-k="${k}"><b>${t.label}</b><small>${t.sub}</small></button>`).join('')}</div>
@@ -57,10 +57,10 @@ export function perfeziona(params) {
       <div class="btnrow"><button class="btn ghost" data-act="again">Andere smaak kiezen</button><button class="btn primary" data-act="perfetto">Zo is hij goed genoeg</button></div>`;
   } else if (s.stap === 'klaar') {
     const rec = state.recepten[comboKey];
-    body = `<div class="perfetto center"><h1 class="hello">Perfetto!</h1><p class="quote">“Il caffè perfetto esiste.”</p><p class="quote-nl">De perfecte koffie bestaat.</p>
+    body = `<div class="perfetto center"><h1 class="hello">Perfetto!</h1><p class="quote">“Il caffè perfetto esiste.”</p>
       <div class="card" style="text-align:left;margin-top:22px"><p class="eyebrow">Bewaard voor ${esc(label(m))}${b ? ' + ' + esc(b.naam || 'bonen') : ''}</p>
       ${Object.entries(rec?.waarden || {}).map(([k, v]) => `<div class="param"><span style="width:26px">${icon(PARAMS[k]?.icon || 'check')}</span><span class="lbl"><b>${esc(paramLabel(k, P[k]))}</b></span><span>${esc(P[k]?.soort === 'bereik' ? fmtN(v) + (P[k].eenheid ? ' ' + P[k].eenheid : '') : v)}</span></div>`).join('') || '<p class="small muted">Geen instellingen.</p>'}
-      </div><p class="small muted">Wissel je later van bonen en kies je deze weer, dan zet de app deze instellingen terug.</p>
+      </div>
       <a class="btn primary" href="#/">Terug naar La Postazione</a></div>`;
   }
 

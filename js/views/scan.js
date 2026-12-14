@@ -27,7 +27,7 @@ export function scan(kind, params) {
   if (stap === 1) {
     body = `<p class="muted">Maak twee foto's. Claude leest ze straks voor je uit.</p>
       <div class="photos">${SLOTS[kind].map((s, i) => `<label class="photoslot">${d.fotos[i] ? `<img src="${d.fotos[i]}" alt="${esc(s)}">` : `${icon('camera')}<b>${esc(s)}</b><span class="tiny">${esc(SLOT_HELP[kind][i])}</span>`}<input type="file" accept="image/*" capture="environment" data-slot="${i}" aria-label="${esc(s)} fotograferen"></label>`).join('')}</div>
-      <p class="tiny muted">Tip: tik op een vak om de camera te openen. Kan het niet? Dan kun je ook een foto uit je fotorol kiezen.</p>
+      
       <label class="f"><span>Weet je al iets? (optioneel)</span><input type="text" data-hint value="${esc(d.hint)}" placeholder="${kind === 'apparaat' ? 'bijv. Siemens Surpresso Compact' : 'bijv. gekocht bij brander X'}"></label>
       <div class="btnrow"><button class="btn primary block" data-act="next" ${d.fotos.some(Boolean) ? '' : 'disabled'}>Volgende</button></div>
       <p class="center"><a class="linkbtn" href="${kind === 'apparaat' ? '#/bibliotheek' + (d.fotos.some(Boolean) ? '?scan=1' : '') : '#/bonen-nieuw'}">${kind === 'apparaat' ? 'Liever zonder Claude? Kies uit de bibliotheek' : 'Liever zelf invullen'}</a></p>`;

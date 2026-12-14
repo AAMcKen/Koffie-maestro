@@ -20,7 +20,7 @@ Antwoord in het Nederlands, met eerst één korte zin en daarna PRECIES één JS
   "merk": "",
   "model": "",
   "typenummer": "",
-  "type": "volautomaat | piston | capsule | pad | filter | moka | frenchpress | pourover | aeropress | molen | opschuimer",
+  "type": "volautomaat | piston | capsule | pad | filter | moka | frenchpress | pourover | aeropress | coldbrew | cezve | molen | opschuimer",
   "zekerheid": "hoog | middel | laag",
   "onzeker_over": [],
   "instelbaar": [
@@ -100,7 +100,7 @@ export function parseClaudeAnswer(text) {
 
 export function normalizeMachine(j) {
   const allowed = ['maling', 'sterkte', 'dosis', 'opbrengst', 'volume', 'temp', 'preinfusie', 'druk', 'zettijd', 'bloei', 'capsuletype', 'vuur', 'startwater'];
-  const types = ['volautomaat', 'piston', 'capsule', 'pad', 'filter', 'moka', 'frenchpress', 'pourover', 'aeropress', 'molen', 'opschuimer'];
+  const types = ['volautomaat', 'piston', 'capsule', 'pad', 'filter', 'moka', 'frenchpress', 'pourover', 'aeropress', 'coldbrew', 'cezve', 'molen', 'opschuimer'];
   const params = {};
   for (const p of Array.isArray(j.instelbaar) ? j.instelbaar : []) {
     if (!p || !allowed.includes(p.sleutel)) continue;

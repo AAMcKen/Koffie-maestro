@@ -58,6 +58,48 @@ export const TIPS = [
     ],
     bron: 'Levenscyclusanalyses van koffie (o.a. Humbert et al., 2009) tonen dat teelt en het zetten zelf de grootste posten zijn. Zekerheid: middel.',
   },
+  {
+    id: 'filtro', naam: 'Filtro Giusto', vraag: 'Wat doe je met je papieren filter?', kort: 'Een papieren filter met koffiedik mag gewoon samen op de composthoop of bij het groenafval.',
+    trigger: s => s.apparaten.some(a => ['filter', 'pourover'].includes(a.type)),
+    doe: 'Goed om te weten',
+    info: [
+      ['Papier', 'Ongebleekt papier en koffiedik composteren samen prima. Zo hoeft het filter niet bij het restafval. Kijk wel bij je gemeente wat bij het groenafval mag.'],
+      ['Herbruikbaar?', 'Een stoffen of metalen filter kun je eindeloos gebruiken. Een metalen filter laat wel meer koffieoliën door (cafestol). Die verhogen bij dagelijks gebruik het LDL-cholesterol een beetje. Papier houdt ze bijna helemaal tegen.'],
+      ['Eerlijk gezegd', 'Het filter is maar een klein deel van de milieu-impact van een kop koffie. Composteren is vooral een makkelijke kleine winst.'],
+    ],
+    bron: 'Van Dusseldorp et al. (1991), Arteriosclerosis and Thrombosis: de cholesterolverhogende stof uit gekookte koffie gaat niet door een papieren filter (gecontroleerde studie). Jee et al. (2001), American Journal of Epidemiology: meta-analyse van gerandomiseerde studies; ongefilterde koffie verhoogt het cholesterol meer dan gefilterde. Zekerheid: hoog voor het cholesterol-effect, laag voor de precieze milieuwinst van het filter.',
+  },
+  {
+    id: 'acqua', naam: 'Acqua Giusta', vraag: 'Kook je alleen het water dat je nodig hebt?', kort: 'Een te volle waterkoker verwarmt water dat je niet gebruikt.',
+    trigger: s => s.apparaten.some(a => ['pourover', 'frenchpress', 'aeropress', 'cezve'].includes(a.type)),
+    doe: 'Ik let erop',
+    info: [
+      ['Waarom', 'Bij handmatig zetten kook je vaak een volle waterkoker voor één of twee koppen. Elke liter water opwarmen kost ongeveer een tiende kilowattuur.'],
+      ['Wat te doen', 'Vul de waterkoker tot iets boven wat je nodig hebt. Een extra beetje is handig om het filter en je kopje voor te spoelen.'],
+    ],
+    bron: 'Murray et al. (2016), Strathclyde University: metingen bij huishoudens laten zien dat waterkokers vaak te vol worden gezet en dat daar besparing te halen is. Het stroomverbruik per liter volgt uit natuurkunde: ongeveer 0,1 kWh voor 1 liter van 15 naar 100 °C. Zekerheid: hoog voor het principe, de besparing per huishouden verschilt.',
+  },
+  {
+    id: 'quanto', naam: 'Quanto Basta', vraag: 'Schuim je precies genoeg melk?', kort: 'Melk die overblijft na het opschuimen gaat vaak door de gootsteen.',
+    trigger: s => s.apparaten.some(a => a.type === 'opschuimer' || ['stoompijp', 'karaf', 'automatisch'].includes(a.melksysteem)),
+    doe: 'Ik ga het proberen',
+    info: [
+      ['Waarom', 'Melk heeft van alles in je kopje de grootste klimaatvoetafdruk, ruim meer dan de koffie per kopje. Elke scheut die je weggiet telt dus.'],
+      ['Wat te doen', 'Vul de melkkan of opschuimer tot net onder de tuit of tot het streepje voor één kopje. Opgeschuimde melk die overblijft kun je in de koelkast bewaren voor een volgende keer, maar opnieuw opschuimen lukt daarna minder goed.'],
+    ],
+    bron: 'Poore J. & Nemecek T. (2018), Science 360:987-992: grote meta-analyse van ruim 38.000 boerenbedrijven; zuivel heeft een hoge uitstoot per liter. Zekerheid: hoog voor de vergelijking per liter; hoeveel melk je weggiet verschilt per persoon.',
+  },
+  {
+    id: 'certificato', naam: 'Certificato', vraag: 'Een keurmerk op je zak!', kort: 'Wat zeggen Fairtrade, biologisch en andere keurmerken eigenlijk?',
+    trigger: s => s.bonen.some(b => b.fairtrade || b.biologisch),
+    doe: 'Mooi!', auto: true,
+    info: [
+      ['Wat ze beloven', 'Fairtrade gaat vooral over een minimumprijs en een premie voor coöperaties. Biologisch gaat over teelt zonder kunstmest en chemische bestrijdingsmiddelen. Rainforest Alliance richt zich op natuur en arbeidsomstandigheden.'],
+      ['Eerlijk gezegd', 'Onderzoek naar wat keurmerken echt opleveren voor boeren is gemengd. Gemiddeld krijgen gecertificeerde boeren iets betere prijzen, maar het effect op hun inkomen is vaak klein en verschilt sterk per plek. Een keurmerk is dus een stap, geen garantie.'],
+      ['Wat nog meer helpt', 'Branders die direct bij boeren kopen (direct trade) en open zijn over wat ze betalen, geven je vaak meer informatie dan een logo alleen.'],
+    ],
+    bron: 'Oya C., Schaefer F. & Skalidou D. (2018). The effectiveness of agricultural certification in developing countries: a systematic review. World Development 112:282-312. Systematische review van 43 studies; gemiddeld kleine en wisselende effecten op inkomen. Zekerheid: middel.',
+  },
 ];
 export function tipState(s, id) { return s.tips[id] || (s.tips[id] = { getoond: 0, uit: false, gedaan: false }); }
 // Welke tip moet nu als pop-up verschijnen?

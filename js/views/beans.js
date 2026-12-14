@@ -21,11 +21,10 @@ export function dispensa() {
   const list = state.bonen.filter(b => b.status === 'voorraad');
   return {
     landscape: 'vigneto',
-    html: `<p class="eyebrow">Je voorraad</p><h1 class="title">La Dispensa</h1><p class="subtitle">Alle zakken bonen die je in huis hebt.</p>
+    html: `<p class="eyebrow">Voorraad</p><h1 class="title">La Dispensa</h1>
       ${list.length ? `<div class="grid2">${list.map(b => `<a class="tile" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit">${state.actief.bonen === b.id ? '<span class="pill on badge">in uso</span>' : ''}${drawBag(b)}<div class="name">${esc(b.naam || 'Bonen')}</div><div class="meta">${esc([b.land, b.brander].filter(Boolean).join(' · '))}</div></a>`).join('')}</div>`
         : `<div class="empty">${drawBag({})}<p>Nog geen bonen. Scan je eerste zak!</p></div>`}
-      <div class="btnrow"><a class="btn primary" href="#/scan/bonen">${icon('camera')} Bonen scannen</a><a class="btn ghost" href="#/bonen-nieuw">Zelf invullen</a></div>
-      <p class="tiny muted center">Zak op? Open hem en kies “Op! Naar L'Archivio”.</p>`,
+      <div class="btnrow"><a class="btn primary" href="#/scan/bonen">${icon('camera')} Bonen scannen</a><a class="btn ghost" href="#/bonen-nieuw">Zelf invullen</a></div>`,
   };
 }
 
@@ -35,7 +34,7 @@ export function archivio(params) {
   list = list.sort((a, b) => sort === 'score' ? (b.beoordeling || 0) - (a.beoordeling || 0) : new Date(b.op_datum) - new Date(a.op_datum));
   return {
     landscape: 'borgo',
-    html: `<p class="eyebrow">Wat je al dronk</p><h1 class="title">L'Archivio</h1><p class="subtitle">Op gebruikte bonen met jouw oordeel. Vind je favorieten terug.</p>
+    html: `<p class="eyebrow">Eerder gebruikt</p><h1 class="title">L'Archivio</h1>
       ${list.length ? `<div class="seg"><button class="${sort === 'score' ? 'on' : ''}" data-act="sort" data-s="score">Beste eerst</button><button class="${sort === 'datum' ? 'on' : ''}" data-act="sort" data-s="datum">Nieuwste eerst</button></div>
       <div class="card" style="padding:4px 14px">${list.map(b => `<a class="row" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit"><span class="thumb">${drawBag(b)}</span><span class="grow"><span class="t">${esc(b.naam || 'Bonen')}</span><br>${stars(b.beoordeling || 0)}<br><span class="s">${esc([b.brander, b.land].filter(Boolean).join(' · '))}${b.op_datum ? ' · op ' + fmtDate(b.op_datum) : ''}</span></span>${icon('chev', 'chev')}</a>`).join('')}</div>`
         : `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">${'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>'}</svg><p>L'Archivio is nog leeg. Als een zak op is, zet je hem hier met een beoordeling.</p></div>`}`,
@@ -100,7 +99,7 @@ export function beanPage(id) {
 
 function finishSheet(b) {
   let n = 0;
-  const html = () => `<h2>Op! Hoe was ${esc(b.naam || 'deze koffie')}?</h2><p class="muted small">Zo vind je je favorieten later terug in L'Archivio.</p>
+  const html = () => `<h2>Op! Hoe was ${esc(b.naam || 'deze koffie')}?</h2>
     <p class="center">${stars(n, 'r')}</p>
     <label class="f"><span>Notitie (optioneel)</span><input type="text" data-note placeholder="bijv. heerlijk als cappuccino"></label>
     <div class="btnrow"><button class="btn ghost" data-close>Annuleer</button><button class="btn primary" data-ok>Naar L'Archivio</button></div>`;
@@ -125,7 +124,7 @@ export function beanForm(id) {
   const field = (k, l, type = 'text', extra = '') => `<label class="f"><span>${l}</span><input type="${type}" name="${k}" value="${esc(b[k] ?? '')}" ${extra}></label>`;
   return {
     html: `<button class="back" data-act="back">${icon('back')} Terug</button>
-      <h1 class="title">${existing ? 'Bonen bewerken' : 'Nuovi chicchi'}</h1><p class="subtitle">${existing ? '' : 'Vul in wat op de zak staat.'}</p>
+      <h1 class="title">${existing ? 'Bonen bewerken' : 'Nuovi chicchi'}</h1>
       <form data-form>
       ${field('naam', 'Naam')}${field('brander', 'Brander')}${field('brander_land', 'Land van de brander', 'text', 'placeholder="bijv. Nederland"')}
       ${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}
