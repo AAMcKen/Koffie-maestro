@@ -100,7 +100,7 @@ export function scan(kind, params) {
           let dev;
           const existing = d.voor && getDevice(d.voor);
           if (existing) {
-            Object.assign(existing, { merk: p.merk, model: p.model, typenummer: p.typenummer, type: p.type, params, look: { ...existing.look, ...look }, melksysteem: p.melksysteem, automatisch_uit: p.automatisch_uit, eco_modus: p.eco_modus, capsule_materiaal: p.capsule_materiaal, bronnen: p.bronnen, onzeker_over: p.onzeker_over, zekerheid: p.zekerheid, bron: 'claude' });
+            Object.assign(existing, { merk: p.merk, model: p.model, typenummer: p.typenummer, type: p.type, params, look: { ...existing.look, ...look }, melksysteem: p.melksysteem, automatisch_uit: p.automatisch_uit, eco_modus: p.eco_modus, gemalen_koffie: p.gemalen_koffie, capsule_materiaal: p.capsule_materiaal, bronnen: p.bronnen, onzeker_over: p.onzeker_over, zekerheid: p.zekerheid, bron: 'claude' });
             if (p.onderhoud) existing.onderhoud = { ...existing.onderhoud, ...p.onderhoud };
             existing.fotos = d.fotos.filter(Boolean);
             for (const [k, def] of Object.entries(params)) if (existing.waarden[k] == null) existing.waarden[k] = def.standaard;
@@ -149,14 +149,14 @@ function reviewBean(d) {
   if (!p) return '<p>Er is nog geen antwoord ingelezen.</p>';
   const field = (k, l, type = 'text', extra = '') => `<label class="f"><span>${l}</span><input type="${type}" data-pf="${k}" value="${esc(p[k] ?? '')}" ${extra}></label>`;
   return `<div class="drawing-box">${drawBag(p)}</div>${p.zakje?.vormBron && p.zakje.vormBron !== 'standaard' ? `<p class="center tiny muted">Kleuren uit je foto · vorm: ${esc(BAG_SHAPES[p.zakje.vorm].toLowerCase())} (${p.zakje.vormBron === 'claude' ? 'herkend door Claude' : 'geschat uit de foto'}). Aan te passen bij de bonen.</p>` : ''}${warn(p)}
-    ${!p.brand_datum ? `<div class="banner warn"><span>${icon('cal')}</span><div class="grow small"><b>Geen branddatum gevonden.</b> Staat hij op de zak (soms als stempel)? Vul hem in; dan kan de app zeggen hoe vers je bonen zijn.</div></div>` : ''}
+    ${!p.brand_datum ? `<div class="banner warn"><span>${icon('cal')}</span><div class="grow small"><b>Geen branddatum gevonden.</b>${p.tht_datum ? ' Wel een houdbaarheidsdatum (' + esc(p.tht_datum) + '); dat is iets anders.' : ''} Staat de branddatum op de zak (soms als stempel)? Vul hem in.</div></div>` : ''}
     ${field('naam', 'Naam')}${field('brander', 'Brander')}${field('brander_land', 'Land van de brander')}
-    ${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}
+    <div class="grid2">${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}${field('tht_datum', 'Houdbaar tot', 'date')}</div>
     <div class="grid2">${field('land', 'Herkomst (land)')}${field('regio', 'Regio')}</div>
     <div class="grid2">${field('proces', 'Verwerking')}${field('varieteit', 'Variëteit')}</div>
     <label class="f"><span>Branding</span><select data-pf="branding">${['', 'licht', 'medium', 'donker', 'zeer donker'].map(v => `<option value="${v}" ${p.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
     <p class="small"><b>Smaak:</b> ${esc(p.smaaknotities.join(', ') || '–')}</p>
-    ${[['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij']].map(([k, l]) => `<label class="check"><input type="checkbox" data-pf="${k}" ${p[k] ? 'checked' : ''}> ${l}</label>`).join('')}
+    ${[['gemalen', 'Gemalen koffie (geen hele bonen)'], ['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij']].map(([k, l]) => `<label class="check"><input type="checkbox" data-pf="${k}" ${p[k] ? 'checked' : ''}> ${l}</label>`).join('')}
     <div class="btnrow"><button class="btn primary block" data-act="use-bean">${icon('cup')} Bewaar en gebruik nu</button><button class="btn ghost block" data-act="save-bean">Bewaar in La Dispensa</button></div>
     <p class="center"><button class="linkbtn" data-act="discard">Alleen bekeken, niet bewaren</button></p>`;
 }

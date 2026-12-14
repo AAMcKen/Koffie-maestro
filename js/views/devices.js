@@ -108,7 +108,7 @@ export function devicePage(id) {
     <label class="f"><span>Merk</span><input type="text" data-f="merk" value="${esc(d.merk)}"></label>
     <label class="f"><span>Model</span><input type="text" data-f="model" value="${esc(d.model)}"></label>
     <label class="f"><span>Typenummer</span><input type="text" data-f="typenummer" value="${esc(d.typenummer)}"></label>
-    ${d.categorie === 'machine' ? `<label class="check"><input type="checkbox" data-act="autouit" ${d.automatisch_uit !== false ? 'checked' : ''}> Zet zichzelf automatisch uit</label><label class="check"><input type="checkbox" data-act="eco" ${d.eco_modus ? 'checked' : ''}> Heeft een eco-stand</label>` : ''}
+    ${d.categorie === 'machine' ? `<label class="check"><input type="checkbox" data-act="autouit" ${d.automatisch_uit !== false ? 'checked' : ''}> Zet zichzelf automatisch uit</label><label class="check"><input type="checkbox" data-act="eco" ${d.eco_modus ? 'checked' : ''}> Heeft een eco-stand</label>${d.type === 'volautomaat' ? `<label class="check"><input type="checkbox" data-act="gemalen" ${d.gemalen_koffie ? 'checked' : ''}> Heeft een klep voor gemalen koffie</label>` : ''}` : ''}
     <div class="btnrow" style="margin-top:24px"><button class="btn ghost" data-act="delete" style="color:var(--red);border-color:var(--red)">${icon('trash')} Verwijderen</button></div>`,
     mount(root) {
       root.onclick = async e => {
@@ -159,6 +159,7 @@ export function devicePage(id) {
         if (t.dataset.mt) { d.onderhoud[t.dataset.mt] = Math.max(0, Math.min(52, parseInt(t.value) || 0)); commit(); }
         if (t.dataset.act === 'autouit') { d.automatisch_uit = t.checked; commit(); }
         if (t.dataset.act === 'eco') { d.eco_modus = t.checked; commit(); }
+        if (t.dataset.act === 'gemalen') { d.gemalen_koffie = t.checked; commit(); }
       };
     },
   };

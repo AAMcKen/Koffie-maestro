@@ -1,7 +1,7 @@
 import { state, save, uid, shrinkPhoto } from '../store.js';
 import { esc, toast, confirmDialog, sheet, fmtDate, daysSince, isoDay } from '../ui.js';
 import { icon, drawBag, BAG_SHAPES } from '../drawings.js';
-import { go, back, commit, getBean, setActiveBean, activeMachine, activeBean, makeZakje } from '../core.js';
+import { go, back, commit, getBean, setActiveBean, activeMachine, activeBean, makeZakje, groundInfo } from '../core.js';
 
 const stars = (n, act = '') => `<span class="stars">${[1, 2, 3, 4, 5].map(i => act ? `<button data-act="${act}" data-n="${i}" aria-label="${i} ster${i > 1 ? 'ren' : ''}">${icon('star').replace('<svg', `<svg style="fill:${i <= n ? 'currentColor' : 'none'}"`)}</button>` : icon('star').replace('<svg', `<svg style="width:15px;height:15px;fill:${i <= n ? 'currentColor' : 'none'}"`)).join('')}</span>`;
 
@@ -46,7 +46,7 @@ export function beanPage(id) {
   const b = getBean(id);
   if (!b) return { html: '<p class="empty">Deze bonen bestaan niet (meer).</p><a class="btn" href="#/dispensa">Naar La Dispensa</a>' };
   const archived = b.status === 'archief';
-  const flags = [b.single_origin && 'single origin', b.fairtrade && 'fairtrade', b.biologisch && 'biologisch', b.robusta && 'met robusta', b.cafeinevrij && 'cafeïnevrij', b.rainforest && 'Rainforest Alliance', b.birdfriendly && 'Bird Friendly', b.vierc && '4C', b.keurmerk && !b.fairtrade && !b.biologisch && !b.rainforest && !b.birdfriendly && !b.vierc && 'keurmerk', b.gearomatiseerd && 'gearomatiseerd', b.oploskoffie && 'oploskoffie'].filter(Boolean);
+  const flags = [b.gemalen && 'gemalen', b.single_origin && 'single origin', b.fairtrade && 'fairtrade', b.biologisch && 'biologisch', b.robusta && 'met robusta', b.cafeinevrij && 'cafeïnevrij', b.rainforest && 'Rainforest Alliance', b.birdfriendly && 'Bird Friendly', b.vierc && '4C', b.keurmerk && !b.fairtrade && !b.biologisch && !b.rainforest && !b.birdfriendly && !b.vierc && 'keurmerk', b.gearomatiseerd && 'gearomatiseerd', b.oploskoffie && 'oploskoffie'].filter(Boolean);
   const kv = [['Brander', [b.brander, b.brander_land].filter(Boolean).join(', ')], ['Herkomst', [b.regio, b.land].filter(Boolean).join(', ')], ['Boerderij', b.boerderij], ['Variëteit', b.varieteit], ['Verwerking', b.proces], ['Branding', b.branding], ['Branddatum', b.brand_datum && fmtDate(b.brand_datum)], ['Gewicht', b.gewicht_g && b.gewicht_g + ' g'], ['Arabica', b.arabica_procent != null && b.arabica_procent !== '' ? b.arabica_procent + '%' : ''], ['Geschikt voor', (b.geschikt_voor || []).join(', ')]].filter(([, v]) => v);
   const m = activeMachine();
   const rec = m && state.recepten[`${m.id}|${b.id}`];
@@ -59,6 +59,8 @@ export function beanPage(id) {
       ${archived ? `<p class="center">${stars(b.beoordeling || 0, 'rate')}</p>` : ''}
       <div class="tags">${flags.map(f => `<span class="pill">${esc(f)}</span>`).join('')}</div>
       <p>${freshness(b)}</p>
+      ${groundInfo(b, activeMachine())}
+      ${b.tht_datum ? `<p class="small muted">Houdbaar tot ${fmtDate(b.tht_datum)}${b.brand_datum ? '' : ' (dit is geen branddatum)'}.</p>` : ''}
       ${!b.brand_datum && !archived ? `<p class="small muted">Geen branddatum bekend. <a href="#/bonen/${b.id}/bewerk">Vul hem in</a> als je hem weet.</p>` : ''}
       ${b.smaaknotities?.length ? `<h3>Smaak</h3><p class="quote" style="font-size:20px">${esc(b.smaaknotities.join(' · '))}</p>` : ''}
       ${b.beschrijving ? `<p>${esc(b.beschrijving)}</p>` : ''}
@@ -127,13 +129,13 @@ export function beanForm(id) {
       <h1 class="title">${existing ? 'Bonen bewerken' : 'Nuovi chicchi'}</h1>
       <form data-form>
       ${field('naam', 'Naam')}${field('brander', 'Brander')}${field('brander_land', 'Land van de brander', 'text', 'placeholder="bijv. Nederland"')}
-      ${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}
+      <div class="grid2">${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}${field('tht_datum', 'Houdbaar tot', 'date')}</div>
       <div class="grid2">${field('land', 'Herkomst (land)')}${field('regio', 'Regio')}</div>
       <div class="grid2">${field('proces', 'Verwerking')}${field('varieteit', 'Variëteit')}</div>
       <label class="f"><span>Branding</span><select name="branding">${['', 'licht', 'medium', 'donker', 'zeer donker'].map(v => `<option value="${v}" ${b.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
       <label class="f"><span>Smaaknotities (met komma's)</span><input type="text" name="smaaknotities" value="${esc((b.smaaknotities || []).join(', '))}" placeholder="bijv. chocolade, noten"></label>
       <label class="f"><span>Weetje of beschrijving</span><input type="text" name="beschrijving" value="${esc(b.beschrijving || '')}"></label>
-      ${[['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij'], ['rainforest', 'Rainforest Alliance'], ['birdfriendly', 'Bird Friendly'], ['vierc', '4C'], ['keurmerk', 'Ander keurmerk'], ['gearomatiseerd', 'Gearomatiseerd'], ['oploskoffie', 'Oploskoffie']].map(([k, l]) => `<label class="check"><input type="checkbox" name="${k}" ${b[k] ? 'checked' : ''}> ${l}</label>`).join('')}
+      ${[['gemalen', 'Gemalen koffie'], ['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij'], ['rainforest', 'Rainforest Alliance'], ['birdfriendly', 'Bird Friendly'], ['vierc', '4C'], ['keurmerk', 'Ander keurmerk'], ['gearomatiseerd', 'Gearomatiseerd'], ['oploskoffie', 'Oploskoffie']].map(([k, l]) => `<label class="check"><input type="checkbox" name="${k}" ${b[k] ? 'checked' : ''}> ${l}</label>`).join('')}
       ${existing ? '' : `<label class="photoslot" style="aspect-ratio:3/1;margin-top:10px">${icon('camera')}<span>Foto van de zak (optioneel)</span><input type="file" accept="image/*" capture="environment" name="foto"></label>`}
       <div class="btnrow"><button class="btn primary block" type="submit">${icon('check')} Opslaan</button></div></form>`,
     mount(root) {
@@ -144,9 +146,9 @@ export function beanForm(id) {
         e.preventDefault();
         const f = new FormData(e.target);
         const target = existing || { id: uid(), status: 'voorraad', toegevoegd: new Date().toISOString(), fotos: [], bronnen: [] };
-        for (const k of ['naam', 'brander', 'brander_land', 'land', 'regio', 'proces', 'varieteit', 'branding', 'brand_datum', 'beschrijving']) target[k] = (f.get(k) || '').trim();
+        for (const k of ['naam', 'brander', 'brander_land', 'land', 'regio', 'proces', 'varieteit', 'branding', 'brand_datum', 'tht_datum', 'beschrijving']) target[k] = (f.get(k) || '').trim();
         target.smaaknotities = (f.get('smaaknotities') || '').split(',').map(s => s.trim()).filter(Boolean);
-        for (const k of ['single_origin', 'fairtrade', 'biologisch', 'robusta', 'cafeinevrij', 'rainforest', 'birdfriendly', 'vierc', 'keurmerk', 'gearomatiseerd', 'oploskoffie']) target[k] = f.get(k) === 'on';
+        for (const k of ['gemalen', 'single_origin', 'fairtrade', 'biologisch', 'robusta', 'cafeinevrij', 'rainforest', 'birdfriendly', 'vierc', 'keurmerk', 'gearomatiseerd', 'oploskoffie']) target[k] = f.get(k) === 'on';
         if (foto) target.fotos = [foto];
         if (!target.naam && !target.brander) { toast('Vul minstens een naam of brander in.'); return; }
         if (foto || !target.zakje) await makeZakje(target);

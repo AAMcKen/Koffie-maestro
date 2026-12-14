@@ -84,7 +84,7 @@ export function newDevice(base) {
   for (const [k, d] of Object.entries(base.params || {})) waarden[k] = d.standaard;
   return {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), categorie: cat, type, merk: base.merk || '', model: base.model || '', typenummer: base.typenummer || '',
-    params: base.params || {}, look: base.look || {}, melksysteem: base.melksysteem || 'geen', automatisch_uit: base.automatisch_uit ?? null, eco_modus: base.eco_modus ?? null, capsule_materiaal: base.capsule_materiaal ?? null,
+    params: base.params || {}, look: base.look || {}, melksysteem: base.melksysteem || 'geen', automatisch_uit: base.automatisch_uit ?? null, eco_modus: base.eco_modus ?? null, gemalen_koffie: base.gemalen_koffie ?? null, capsule_materiaal: base.capsule_materiaal ?? null,
     onderhoud: { ...onderhoud, laatst_ontkalkt: null, laatst_gereinigd: null }, waarden, fotos: base.fotos || [], bronnen: base.bronnen || [], onzeker_over: base.onzeker_over || [],
     zekerheid: base.zekerheid || '', bron: base.bron || 'bibliotheek', toegevoegd: new Date().toISOString(),
   };
@@ -98,7 +98,7 @@ export function label(d) { return d ? machineLabel(d) : ''; }
 // Korte regel met huidige instellingen, zoals op de mockup: "Maling 12 · 93 °C · 18 g → 36 g"
 export function settingsLine(m) {
   if (!m) return '';
-  const p = effectiveParams(m, activeGrinder());
+  const p = effectiveParams(m, activeGrinder(), activeBean());
   const vals = { ...(activeGrinder()?.waarden || {}), ...m.waarden };
   const parts = [];
   if (p.maling && vals.maling != null) parts.push(`Maling ${vals.maling}`);
@@ -148,4 +148,25 @@ export async function makeZakje(bean, { force = false } = {}) {
   }
   bean.zakje = z;
   return z;
+}
+
+// Gemalen koffie: waarschuwing bij machines met bonenbak, en korte uitleg (bronnen in docs/keuzes.md).
+export function groundWarning(b, m) {
+  if (!b?.gemalen || !m) return '';
+  if (m.type === 'volautomaat') {
+    if (m.gemalen_koffie === true) return 'Doe gemalen koffie nooit in de bonenbak, maar in de aparte klep voor gemalen koffie (één schepje per kopje, zie je handleiding).';
+    if (m.gemalen_koffie === false) return 'Je volautomaat heeft geen klep voor gemalen koffie. Doe gemalen koffie nooit in de bonenbak: dat kan het maalwerk verstoppen. Zet hem liever met een filter, French press of mokapot.';
+    return 'Doe gemalen koffie nooit in de bonenbak: dat kan het maalwerk verstoppen. Heeft je machine een aparte klep voor gemalen koffie (kijk in de handleiding)? Gebruik die dan.';
+  }
+  if (['capsule', 'pad'].includes(m.type)) return 'Gemalen koffie werkt niet los in een capsule- of padmachine. Met een navulbaar cupje of padhouder kan het soms wel.';
+  return '';
+}
+export function groundInfo(b, m) {
+  if (!b?.gemalen) return '';
+  const warn = groundWarning(b, m);
+  return `${warn ? `<div class="banner warn"><span style="color:var(--red)">${icon('info')}</span><div class="grow small">${esc(warn)}</div></div>` : ''}
+    <div class="card small"><p class="eyebrow">Gemalen koffie</p>
+    <p style="margin:0 0 6px"><b>Versheid:</b> gemalen koffie verliest zijn aroma veel sneller dan hele bonen, omdat er veel meer oppervlak aan de lucht ligt. Gebruik een open pak liefst binnen een week of twee.</p>
+    <p style="margin:0 0 6px"><b>Bewaren:</b> luchtdicht, koel en donker. Zuurstof, warmte, licht en vocht maken koffie sneller oud. De koelkast is geen goed idee (vocht en geurtjes); de vriezer kan wel, in een goed afgesloten bakje.</p>
+    <p style="margin:0"><b>Maling:</b> voorgemalen koffie is meestal gemalen voor filter of de mokapot (middel). Voor espresso is het vaak te grof, voor de French press te fijn. Perfeziona stelt daarom geen andere maalgraad voor.</p></div>`;
 }
