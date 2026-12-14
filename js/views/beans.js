@@ -65,7 +65,7 @@ export function beanPage(id) {
       ${b.weetje ? `<div class="card"><p class="eyebrow">Lo sapevi?</p><p style="margin:0">${esc(b.weetje)}</p></div>` : ''}
       ${rec ? `<div class="card"><p class="eyebrow">${icon('star').replace('class="ic ', 'style="width:13px;height:13px;vertical-align:-2px" class="ic ')} Perfetto op ${esc(m.model || 'je machine')}</p><p class="small" style="margin:0">${esc(Object.entries(rec.waarden).map(([k, v]) => `${k} ${v}`).join(' · '))} <span class="muted">(${fmtDate(rec.datum)})</span></p></div>` : ''}
       ${archived && b.notitie ? `<div class="card"><p class="eyebrow">Jouw notitie</p><p style="margin:0">${esc(b.notitie)}</p></div>` : ''}
-      <div class="btnrow">${archived ? `<button class="btn primary" data-act="rebuy">${icon('bag')} Opnieuw gekocht</button>` : `${state.actief.bonen === b.id ? '<span class="btn ghost">' + icon('check') + ' In gebruik</span>' : `<button class="btn primary" data-act="use">${icon('cup')} Gebruik nu</button>`}<button class="btn ghost" data-act="finish">Op! Naar L'Archivio</button>`}</div>
+      <div class="btnrow">${archived ? `<button class="btn primary" data-act="rebuy">${icon('bag')} Opnieuw gekocht</button>` : `${state.actief.bonen === b.id ? '<span class="btn ghost">' + icon('check') + ' In gebruik</span>' : `<button class="btn primary" data-act="use">${icon('cup')} Gebruik nu</button>`}<button class="btn ghost" data-act="finish">De zak is op</button>`}</div>
       ${kv.length ? `<h3>Dettagli</h3><dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
       ${b.fotos?.length ? `<h3>Foto's</h3><div class="photos">${b.fotos.map(f => `<img src="${f}" alt="Foto van de zak" style="border-radius:14px;aspect-ratio:4/3;object-fit:cover;width:100%">`).join('')}</div>` : ''}
       ${b.bronnen?.length ? `<h3>Bronnen</h3><ul class="small src">${b.bronnen.map(x => `<li>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titel)}</a>` : esc(x.titel)}${x.soort ? ` <span class="muted">(${esc(x.soort)})</span>` : ''}</li>`).join('')}</ul>` : ''}
@@ -99,10 +99,10 @@ export function beanPage(id) {
 
 function finishSheet(b) {
   let n = 0;
-  const html = () => `<h2>Op! Hoe was ${esc(b.naam || 'deze koffie')}?</h2>
+  const html = () => `<h2>Zak op. Hoe was ${esc(b.naam || 'deze koffie')}?</h2>
     <p class="center">${stars(n, 'r')}</p>
     <label class="f"><span>Notitie (optioneel)</span><input type="text" data-note placeholder="bijv. heerlijk als cappuccino"></label>
-    <div class="btnrow"><button class="btn ghost" data-close>Annuleer</button><button class="btn primary" data-ok>Naar L'Archivio</button></div>`;
+    <div class="btnrow"><button class="btn ghost" data-close>Annuleer</button><button class="btn primary" data-ok>Bewaar in L'Archivio</button></div>`;
   sheet(html(), {
     onMount: (el, close) => {
       el.onclick = e => {
