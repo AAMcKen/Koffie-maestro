@@ -1,5 +1,4 @@
 // Dagelijks wisselende begroeting en citaat. Vertalingen in het Nederlands.
-export const GREETINGS = ['Buongiorno!', 'Ciao a tutti!', 'Buongiorno!', 'Salve!', 'Ben arrivato!', 'Ben svegliato!', 'Buongiorno!'];
 export const QUOTES = [
   ['Ogni giorno merita un buon caffè.', 'Elke dag verdient een goede kop koffie.'],
   ['Prima il caffè, poi il resto.', 'Eerst koffie, dan de rest.'],
@@ -17,13 +16,18 @@ export const QUOTES = [
   ['Non c\'è rosa senza spine.', 'Geen roos zonder doornen.'],
 ];
 export function dayIndex(d = new Date()) { return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + d.getFullYear() * 7; }
+// Eén regel per dag: om de drie dagen "Buongiorno, ciao tutti!" (wens Arno), de andere dagen een citaat.
+export const MEME = 'Buongiorno, ciao tutti!';
+export const EXTRA = [
+  'Senza caffè non sono nessuno.', 'Espresso: perché la mattina è difficile.', 'Prima il caffè, poi parliamo.', 'Il caffè non fa domande. Il caffè capisce.',
+  'Un espresso al giorno, e la vita è più bella.', 'Oggi: caffè. Domani: ancora caffè.', 'Ho bisogno di un caffè grande come i miei sogni.',
+  'Calma e caffè.', 'Il mio gruppo sanguigno? Espresso.', 'La moka borbotta, la giornata comincia.', 'Cappuccino dopo pranzo? Mai!',
+];
 export function today(d = new Date()) {
   const i = dayIndex(d);
-  const h = d.getHours();
-  let greeting = GREETINGS[i % GREETINGS.length];
-  if (h >= 18 || h < 4) greeting = i % 2 ? 'Buonasera!' : 'Ciao a tutti!';
-  const [it, nl] = QUOTES[i % QUOTES.length];
-  return { greeting, it, nl };
+  if (i % 3 === 0) return { line: MEME, greeting: true };
+  const all = [...QUOTES.map(q => q[0]), ...EXTRA];
+  return { line: all[(i - Math.floor(i / 3) - 1 + all.length * 10) % all.length], greeting: false };
 }
 const GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];

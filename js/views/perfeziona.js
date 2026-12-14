@@ -14,7 +14,7 @@ export function perfeziona(params) {
   if (!m) return { html: `<button class="back" onclick="history.back()">${icon('back')} Terug</button><h1 class="title">Perfeziona</h1><p>Voeg eerst je machine toe in La Postazione.</p><a class="btn primary" href="#/scan/apparaat">Machine toevoegen</a>` };
   const g = activeGrinder();
   const b = activeBean();
-  const P = effectiveParams(m, g);
+  const P = effectiveParams(m, g, b);
   const values = { ...(P.maling?.bron === 'molen' ? { maling: g.waarden?.maling } : {}), ...m.waarden };
   if (P.maling?.bron === 'molen') values.maling = g.waarden?.maling;
   if (!sess || sess.machine !== m.id || params.get('nieuw') === '1') sess = { machine: m.id, stap: 'drank', drank: null, taste: null, tried: [], last: null, rounds: 0 };

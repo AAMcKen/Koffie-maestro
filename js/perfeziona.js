@@ -39,10 +39,12 @@ export const GENERAL_TIPS = [
   'Hard of sterk gechloreerd water kan de smaak beïnvloeden; gefilterd water kan helpen.',
 ];
 
-export function effectiveParams(machine, grinder) {
+export function effectiveParams(machine, grinder, bean) {
   const out = {};
   for (const [k, def] of Object.entries(machine?.params || {})) out[k] = { ...def, bron: 'machine' };
   if (!out.maling && grinder?.params?.maling) out.maling = { ...grinder.params.maling, bron: 'molen' };
+  // Al gemalen koffie: maalgraad en sterkte (bonen per kopje) kun je dan niet instellen.
+  if (bean?.gemalen) { delete out.maling; delete out.sterkte; }
   return out;
 }
 

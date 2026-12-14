@@ -75,6 +75,7 @@ export const ITEMS = {
   kroon3: { naam: "Corona d'oro", slot: 'hoofd', d: () => [[62, 112, -70], [64, 100, -55], [70, 90, -40], [80, 82, -25], [92, 78, -10], [108, 78, 10], [120, 82, 25], [130, 90, 40], [136, 100, 55], [138, 112, 70]].map(([x, y, a], i) => E(x, y, 9.5, 4.8, i % 2 ? '#D9A54A' : '#E8C26A', `transform="rotate(${a} ${x} ${y})"`)).join('') + C(100, 75, 3.5, '#F4E3A1') },
   maglia: { naam: 'Maglia rosa', slot: 'gezicht', kleding: '#E8879F', d: () => P('M30 250 C34 210 62 192 100 192 C138 192 166 210 170 250Z', '#E8879F') + P('M87 192 L100 210 L113 192Z', '#F4EDE1') + S('M40 228 H62 M138 228 H160', '#F4EDE1', 3) },
   braccia: { naam: 'Braccia forti', slot: 'gezicht', d: (f) => { const skin = FACE_OPTIONS.huid.opties[f?.huid] || '#E8B48C', shade = SHADE[f?.huid] || '#C98F6B'; return P('M20 250 C24 236 30 226 40 222 L58 226 C52 236 48 244 48 250Z', (f?.shirt || FACE_OPTIONS.kleding.opties[f?.kleding] || '#3F5A4A')) + P('M40 224 C36 210 38 196 46 186 C52 180 62 182 64 190 C60 200 58 212 58 226Z', skin) + P('M48 200 C52 194 58 192 62 196 C58 200 54 204 50 210Z', shade) + E(56, 180, 10, 9, skin) + S('M50 176 h12 M50 181 h12', shade, 1.4); } },
+  uccellino: { naam: 'Uccellino', slot: 'gezicht', d: () => `<g transform="translate(40 186)">${E(14, 14, 13, 10, '#3F7C9C')}${C(24, 6, 7, '#3F7C9C')}${P('M30 6 l8 2 l-8 3z', '#E7B04F')}${C(26, 5, 1.6, '#2B2622')}${P('M2 12 C-8 8 -10 18 -2 20Z', '#2F5F7A')}${E(12, 16, 7, 5, '#F2C641')}${S('M10 24 v5 M16 24 v5', '#2B2622', 1.4)}</g>` },
   cowboy: { naam: 'Cappello', slot: 'hoofd', schaduw: true, d: () => `<g transform="rotate(-7 100 96)">${P('M72 98 C72 68 82 60 100 66 C118 60 128 68 128 98Z', '#A06B3B')}${P('M72 88 H128 V97 H72Z', '#3B2A20')}${E(100, 99, 54, 10, '#8A5A30')}${P('M92 66 q8 8 16 0', '#7E5229')}</g>` },
   coppola: { naam: 'Coppola', slot: 'hoofd', schaduw: true, d: () => P('M64 108 C62 84 80 74 102 74 C124 74 140 86 138 104 C116 98 88 98 64 108Z', '#7A6A55') + P('M64 108 C56 108 48 112 46 116 C58 118 70 114 78 108Z', '#5E5242') },
   bandana: { naam: 'Bandana', slot: 'hoofd', schaduw: true, d: () => P('M66 106 C88 94 112 94 134 106 L134 114 C112 104 88 104 66 114Z', '#C8414B') + P('M134 108 l14 -6 l-2 12z M136 112 l10 14 l-12 -4z', '#C8414B') + C(84, 106, 1.6, '#F4EDE1') + C(100, 102, 1.6, '#F4EDE1') + C(116, 104, 1.6, '#F4EDE1') },
@@ -105,12 +106,31 @@ export const ITEMS = {
 };
 export function freeItems() { return Object.keys(ITEMS).filter(k => ITEMS[k].gratis); }
 
-// Baard volgt per gezichtsvorm de rand van het gezicht en loopt via de bakkebaarden door tot in het haar.
-const BEARD = {
-  ovaal: 'M69 112 L74 112 L75 140 C80 152 90 157 100 157 C110 157 120 152 125 140 L126 112 L131 112 C134 128 134 150 128 162 C121 176 110 179 100 179 C90 179 79 176 72 162 C66 150 66 128 69 112Z',
-  rond: 'M65 116 L70 116 L72 142 C78 154 89 158 100 158 C111 158 122 154 128 142 L130 116 L135 116 C138 134 137 152 130 162 C122 172 111 174 100 174 C89 174 78 172 70 162 C63 152 62 134 65 116Z',
-  hoekig: 'M66 112 L72 112 L73 142 C78 153 89 157 100 157 C111 157 122 153 127 142 L128 112 L134 112 L134 154 C134 168 124 176 110 176 L90 176 C76 176 66 168 66 154Z',
-};
+// Baard: buitenrand = precies de rand van het gezicht (iets erbuiten), zodat hij echt aan het hoofd vastzit.
+// Bovenaan lopen bakkebaarden door tot onder het haar; de mond en wangen blijven vrij.
+const F = n => Math.round(n * 10) / 10;
+function beardPath(vorm, top = 114) {
+  const out = [];
+  if (vorm === 'hoekig') {
+    const L = 64.5, R = 135.5, B = 173.5, r = 25;
+    out.push(`M${L} ${top}`, `L${L} ${B - r}`, `Q${L} ${B} ${L + r} ${B}`, `L${R - r} ${B}`, `Q${R} ${B} ${R} ${B - r}`, `L${R} ${top}`);
+  } else {
+    const [cx, cy, rx, ry] = vorm === 'rond' ? [100, 134, 37.5, 38.5] : [100, 132, 33.5, 41.5];
+    const a0 = Math.asin((top - cy) / ry); // negatief: boven het midden
+    const n = 28;
+    for (let i = 0; i <= n; i++) {
+      const t = Math.PI - a0 - (i / n) * (Math.PI - 2 * a0); // van links-boven via de kin naar rechts-boven
+      out.push(`${i ? 'L' : 'M'}${F(cx + rx * Math.cos(t))} ${F(cy + ry * Math.sin(t))}`);
+    }
+  }
+  // binnenrand: bakkebaard 8 breed, dan een zachte boog onder de mond langs
+  const xR = vorm === 'hoekig' ? 135.5 : vorm === 'rond' ? 100 + 37.5 * Math.cos(Math.asin((top - 134) / 38.5)) : 100 + 33.5 * Math.cos(Math.asin((top - 132) / 41.5));
+  const xL = 200 - xR;
+  out.push(`L${F(xR - 8)} ${top + 2}`, `L${F(xR - 9)} 140`, `C${F(xR - 14)} 154 112 159 100 159`, `C88 159 ${F(xL + 14)} 154 ${F(xL + 9)} 140`, `L${F(xL + 8)} ${top + 2}`, 'Z');
+  return out.join(' ');
+}
+const BEARD = { ovaal: beardPath('ovaal'), rond: beardPath('rond'), hoekig: beardPath('hoekig') };
+const BEARD_BALD = { ovaal: beardPath('ovaal', 124), rond: beardPath('rond', 124), hoekig: beardPath('hoekig', 124) };
 function body(f, shirtOverride) {
   const skin = FACE_OPTIONS.huid.opties[f.huid] || FACE_OPTIONS.huid.opties.perzik;
   const shade = SHADE[f.huid] || SHADE.perzik;
@@ -128,7 +148,7 @@ function body(f, shirtOverride) {
   if (f.vorm === 'hoekig') s += `<rect x="66" y="94" width="68" height="78" rx="24" fill="${skin}"/>`;
   else if (f.vorm === 'rond') s += E(100, 134, 36, 37, skin);
   else s += E(100, 132, 32, 40, skin);
-  if (f.baard === 'stoppels') s += P('M70 142 C72 166 86 174 100 174 C114 174 128 166 130 142 C124 156 114 160 100 160 C86 160 76 156 70 142Z', '#1F1712', 'opacity=".28"');
+  if (f.baard === 'stoppels') s += P((f.haar === 'kaal' ? BEARD_BALD : BEARD)[f.vorm] || BEARD.ovaal, '#1F1712', 'opacity=".22"');
   s += C(80, 146, 6, '#E07A5F', 'opacity=".28"') + C(120, 146, 6, '#E07A5F', 'opacity=".28"');
   const closed = (x) => S(`M${x - 6} 129 q6 4 12 0`, '#2B2622');
   const open = (x) => C(x, 129, 3, '#2B2622');
@@ -137,7 +157,7 @@ function body(f, shirtOverride) {
   else s += open(88) + open(112);
   s += S('M84 119 h9 M107 119 h9', f.haar === 'kaal' ? shade : hair, 2.6);
   s += S('M100 132 q-4 9 2 11', shade, 2);
-  if (f.baard === 'baard') s += P(BEARD[f.vorm] || BEARD.ovaal, hair);
+  if (f.baard === 'baard') s += P((f.haar === 'kaal' ? BEARD_BALD : BEARD)[f.vorm] || BEARD.ovaal, hair);
   if (f.uitdrukking === 'neutraal') s += S('M93 153 h14', '#8C3B2E', 2.2);
   else if (f.uitdrukking === 'knipoog') s += S('M93 153 q9 3 15 -3', '#8C3B2E', 2.2);
   else s += S('M92 152 q8 6 16 0', '#8C3B2E', 2.2);

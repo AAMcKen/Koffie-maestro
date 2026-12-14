@@ -114,6 +114,7 @@ function molen(o) {
 }
 function opschuimer(o) {
   if (o.stijl === 'garde') return r(92, 30, 16, 60, 6) + l(100, 90, 100, 150) + c(100, 156, 8) + c(100, 44, 3);
+  if (o.stijl === 'hand') return r(84, 100, 32, 70, 6) + l(100, 100, 100, 40) + c(100, 36, 5) + p('M90 112h20') + l(100, 112, 100, 160) + c(100, 162, 7);
   if (o.stijl === 'kan') return p('M70 70h54l-4 106h-46z') + p('M70 70l-8-8') + p('M124 90c16 0 16 40 -2 44') + l(72, 100, 122, 100);
   return p('M72 64h56v90q0 22-28 22t-28-22z') + r(70, 54, 60, 10, 5) + c(100, 48, 4) + p('M128 84c18 0 18 40 0 44') + l(72, 166, 128, 166) + c(90, 100, 3);
 }
@@ -133,8 +134,10 @@ export const MACHINE_TYPES = {
   molen: { naam: 'Koffiemolen', draw: molen, categorie: 'molen' },
   opschuimer: { naam: 'Melkopschuimer', draw: opschuimer, categorie: 'opschuimer' },
 };
-export function drawMachine(type, look = {}) {
+export function drawMachine(type, look = {}, opts = {}) {
   const t = MACHINE_TYPES[type] || MACHINE_TYPES.volautomaat;
+  // Op het aanrecht: geen eigen grondlijn, en onderkant precies op de rand.
+  if (opts.aanrecht) return svg('0 0 200 180', t.draw(look || {}), `class="draw" preserveAspectRatio="xMidYMax meet"`);
   return svg('0 0 200 200', t.draw(look || {}) + l(36, 184, 164, 184), `class="draw"`);
 }
 
@@ -147,6 +150,7 @@ export function bagShape(bean = {}) {
   return BAG_SHAPES[v] ? v : 'stazak';
 }
 export function drawBag(bean = {}, opts = {}) {
+  if (opts.aanrecht) return drawBag(bean, { ...opts, aanrecht: false }).replace('viewBox="0 0 100 120"', 'viewBox="0 0 100 113" preserveAspectRatio="xMidYMax meet"').replace(/<ellipse cx="50" cy="114"[^>]*\/>/, '');
   const shape = opts.vorm || bagShape(bean);
   const [m, l, d] = opts.kleuren || bean.zakje?.kleuren || DEFAULT_BAG;
   const mark = (x, y) => `<g transform="translate(${x} ${y})"><ellipse rx="5" ry="7" transform="rotate(25)" fill="${d}"/><path d="M-2 -5 q4 5 0 10" transform="rotate(25)" stroke="#F7F3EA" stroke-width="1.2" fill="none"/></g>`;
