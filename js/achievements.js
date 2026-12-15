@@ -39,7 +39,7 @@ export const ACHIEVEMENTS = [
   { id: 'biologico3', naam: 'Biologico Oro', nl: 'Biologisch · goud', hoe: '25 zakken biologische bonen gescand.', item: 'kroon3', goal: 25, val: s => count(all(s), b => b.biologisch), trede: 3 },
   { id: 'purista', naam: 'Purista', nl: 'Single origin-purist', hoe: '5 zakken single origin gescand.', item: 'monocle', goal: 5, val: s => count(all(s), b => b.single_origin) },
   { id: 'oneclick', naam: 'One click warrior', nl: 'Eén druk op de knop', hoe: 'Een volautomaat, capsule- of padmachine als actieve machine.', item: 'cape', goal: 1, val: s => AUTOMATIC_TYPES.includes(activeMachine(s)?.type) ? 1 : 0, sticky: true },
-  { id: 'cowboy', naam: 'Pistol cowboy', nl: 'Pistonheld', hoe: 'Een pistonmachine als actieve machine.', item: 'cowboy', goal: 1, val: s => activeMachine(s)?.type === 'piston' ? 1 : 0, sticky: true },
+  { id: 'cowboy', naam: 'Piston cowboy', nl: 'Pistonheld', hoe: 'Een pistonmachine als actieve machine.', item: 'cowboy', goal: 1, val: s => activeMachine(s)?.type === 'piston' ? 1 : 0, sticky: true },
   { id: 'moka', naam: 'Moka Maestro', nl: 'Meester van de mokapot', hoe: 'Een mokapot toegevoegd aan je postazione.', item: 'mokapot', goal: 1, val: s => count(s.apparaten, a => a.type === 'moka') },
   { id: 'sacrilegio', naam: 'Sacrilegio!', nl: 'Heiligschennis', hoe: 'Een cappuccino geperfectioneerd na 12:00 uur. Een Italiaan zou huilen.', item: 'corna', goal: 1, val: s => s.tellers.sacrilegio },
   { id: 'nonno', naam: 'Il Nonno', nl: 'Opa weet het', hoe: '10 zakken bonen in L\'Archivio.', item: 'coppola', goal: 10, val: s => count(all(s), b => b.status === 'archief') },

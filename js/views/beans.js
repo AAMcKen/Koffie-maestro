@@ -37,7 +37,7 @@ export function archivio(params) {
   let list = state.bonen.filter(b => b.status === 'archief');
   list = list.sort((a, b) => sort === 'score' ? (b.beoordeling || 0) - (a.beoordeling || 0) : new Date(b.op_datum) - new Date(a.op_datum));
   return {
-    landscape: 'borgo',
+    landscape: 'lago',
     html: `<p class="eyebrow">Eerder gebruikt</p><h1 class="title">L'Archivio</h1>
       ${list.length ? `<div class="seg"><button class="${sort === 'score' ? 'on' : ''}" data-act="sort" data-s="score">Beste eerst</button><button class="${sort === 'datum' ? 'on' : ''}" data-act="sort" data-s="datum">Nieuwste eerst</button></div>
       <div class="card" style="padding:4px 14px">${list.map(b => `<a class="row" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit"><span class="thumb">${drawBag(b)}</span><span class="grow"><span class="t">${esc(b.naam || 'Bonen')}</span><br>${stars(b.beoordeling || 0)}<br><span class="s">${esc([b.brander, b.land].filter(Boolean).join(' · '))}${b.op_datum ? ' · op ' + fmtDate(b.op_datum) : ''}</span></span>${icon('chev', 'chev')}</a>`).join('')}</div>`
