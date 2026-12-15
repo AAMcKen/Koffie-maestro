@@ -225,3 +225,41 @@ nav.tabs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
 h1.hello.line{font-size:36px;line-height:1.15;margin:12px 0 6px}
 .counter{width:fit-content;max-width:100%;margin:34px auto 0}
 .counter .setrow{margin:0;padding:0 14px}
+
+/* Versie 1.4: toonbank als zwarte streep */
+.toonbank-wrap{display:flex;justify-content:center;margin:40px -14px 0}
+.toonbank{position:relative;width:max-content}
+.toonbank .row5{display:flex;align-items:flex-end;justify-content:center;padding:0 12px}
+.toonbank .it{position:relative;display:block;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.toonbank .it svg{display:block;width:100%;height:100%}
+.toonbank .it.m{height:206px;width:214px;z-index:1}
+.toonbank .it.x{margin-left:-92px;z-index:2}
+.toonbank .it.x + .it.x{margin-left:-40px;z-index:3}
+.toonbank .it.molen{height:150px;width:116px}
+.toonbank .it.opschuimer{height:116px;width:108px}
+.toonbank .it.x svg>path:first-child,.toonbank .it.x svg rect{fill:var(--bg)}
+.toonbank .it.bg{height:160px;width:146px;margin-left:-44px;z-index:4}
+.toonbank .it.m + .it.bg{margin-left:-30px}
+.toonbank.leeg .it.bg{margin-left:-10px}
+.toonbank .pilewrap{width:62px;height:42px;margin-left:-48px;z-index:5;cursor:default}
+.toonbank .empty svg{opacity:.35}
+.toonbank .streep{height:2.5px;background:var(--ink);border-radius:2px}
+.toonbank .dots{position:relative;height:0}
+.toonbank .dot{position:absolute;top:-17px;z-index:6;width:34px;height:34px;border-radius:50%;background:var(--card);border:1.8px solid var(--ink);display:flex;align-items:center;justify-content:center;color:var(--ink);box-shadow:0 2px 5px rgba(0,0,0,.08);padding:0;cursor:pointer;text-decoration:none}
+.toonbank .dot .ic{width:19px;height:19px}
+.toonbank .dot.small{width:26px;height:26px;top:-13px;border-width:1.5px}
+.toonbank .dot.small .ic{width:14px;height:14px}
+.actbar{display:flex;gap:10px;margin:2px 0 16px}.actbar .btn{flex:1}
+.beanhero{display:flex;align-items:flex-end;justify-content:center;margin:6px 0 4px}
+.beanhero svg.bag{width:124px;height:148px}
+.beanhero svg.pile{width:62px;height:42px;margin-left:-42px;position:relative;z-index:2;margin-bottom:6px}
+.tags.center{text-align:center}
+.mapcard{padding:12px}.mapcard svg{display:block;width:100%;height:auto;border-radius:10px}.mapcard.nomap [data-map]{display:none}.mapcard.nomap p{margin-top:0!important}
+.kv2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.kv2 small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.kv2 b{font-weight:500}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.notes span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13.5px;background:var(--card)}
+.price{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.price b{font:italic 500 30px var(--serif)}
+.tierbar{display:flex;gap:4px;margin:8px 0 16px}
+.tierbar .seg{position:relative;flex:1;height:7px;border-radius:4px;background:var(--hair);overflow:visible}
+.tierbar .seg i{display:block;height:100%;border-radius:4px;background:var(--ink)}
+.tierbar .seg.t1 i{background:#B0773E}.tierbar .seg.t2 i{background:#9FA6AD}.tierbar .seg.t3 i{background:#D9A54A}
+.tierbar .seg em{position:absolute;right:0;top:9px;font-style:normal;font-size:10.5px;color:var(--muted)}

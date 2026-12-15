@@ -4,6 +4,8 @@ import { drawMachine, icon, MACHINE_TYPES } from '../drawings.js';
 import { CATALOG, GENERIC, PARAMS, NEEDS_GRINDER } from '../data/machines.js';
 import { getDevice, label, go, back, commit, setActive, newDevice, addDevice, maintenanceDue, paramLabel, fmtN, activeGrinder } from '../core.js';
 import { scanDraft, clearScan } from './scan.js';
+import { actionBar } from './menus.js';
+import { TYPE_INFO } from '../data/types.js';
 
 const LOOK_OPTIONS = {
   vorm: { label: 'Vorm', types: ['volautomaat', 'piston', 'capsule'], opties: { smal: 'Smal', compact: 'Compact', '': 'Normaal', breed: 'Breed', vertuo: 'Rond (Vertuo)' } },
@@ -18,10 +20,13 @@ export function library(params) {
   const q = (params.get('q') || '').toLowerCase();
   const cat = params.get('cat') || '';
   const fromScan = params.get('scan') === '1';
+  const zelf = params.get('zelf') === '1';
   const items = CATALOG.filter(c => (!cat || c.type === cat) && (!q || `${c.merk} ${c.model}`.toLowerCase().includes(q)));
   const chips = [['', 'Alles'], ...Object.entries(MACHINE_TYPES).map(([k, v]) => [k, v.naam])];
   return {
-    html: `<button class="back" data-act="back">${icon('back')} Terug</button>
+    html: zelf ? `<button class="back" data-act="back">${icon('back')} Terug</button>
+      <p class="eyebrow">Zelf invullen</p><h1 class="title">Che cos'è?</h1>
+      <div class="grid2">${GENERIC.map(g => `<button class="tile" data-act="pick" data-id="${g.catId}">${drawMachine(g.type, {})}<div class="name">${esc(MACHINE_TYPES[g.type].naam)}</div></button>`).join('')}</div>` : `<button class="back" data-act="back">${icon('back')} Terug</button>
       <p class="eyebrow">Bibliotheek</p><h1 class="title">La Biblioteca</h1>
       <label class="f"><span>Zoek op merk of model</span><input type="text" id="q" value="${esc(q)}" placeholder="bijv. Siemens, Sage, V60" autocomplete="off"></label>
       <div class="seg" role="group" aria-label="Soort">${chips.map(([k, v]) => `<button class="${k === cat ? 'on' : ''}" data-act="cat" data-k="${k}">${esc(v)}</button>`).join('')}</div>
@@ -31,7 +36,7 @@ export function library(params) {
       <p class="tiny muted" style="margin-top:18px">Gegevens per model zijn een indicatie. Scan met Claude voor jouw exacte typenummer.</p>`,
     mount(root) {
       const qi = root.querySelector('#q');
-      let t; qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { const p = new URLSearchParams(params); p.set('q', qi.value); history.replaceState(null, '', '#/bibliotheek?' + p); window.dispatchEvent(new Event('hashchange')); }, 250); };
+      let t; if (qi) qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { const p = new URLSearchParams(params); p.set('q', qi.value); history.replaceState(null, '', '#/bibliotheek?' + p); window.dispatchEvent(new Event('hashchange')); }, 250); };
       root.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         if (b.dataset.act === 'back') back();
@@ -46,7 +51,7 @@ export function library(params) {
           toast(c.generic ? 'Toegevoegd. Vul merk en model in als je wilt.' : `${label(d)} toegevoegd`);
         }
       };
-      requestAnimationFrame(() => { if (q) { qi.focus(); qi.setSelectionRange(q.length, q.length); } });
+      requestAnimationFrame(() => { if (q && qi) { qi.focus(); qi.setSelectionRange(q.length, q.length); } });
     },
   };
 }
@@ -75,6 +80,7 @@ export function devicePage(id) {
   const tasks = maintenanceDue(d);
   return {
     html: `<button class="back" data-act="back">${icon('back')} Terug</button>
+    ${actionBar(d.categorie)}
     <p class="eyebrow">${esc(MACHINE_TYPES[d.type]?.naam || '')}</p>
     <h1 class="title">${esc(label(d))}</h1>
     ${d.typenummer ? `<p class="subtitle">Typenummer ${esc(d.typenummer)}</p>` : '<p class="subtitle"></p>'}
@@ -109,6 +115,7 @@ export function devicePage(id) {
     <label class="f"><span>Model</span><input type="text" data-f="model" value="${esc(d.model)}"></label>
     <label class="f"><span>Typenummer</span><input type="text" data-f="typenummer" value="${esc(d.typenummer)}"></label>
     ${d.categorie === 'machine' ? `<label class="check"><input type="checkbox" data-act="autouit" ${d.automatisch_uit !== false ? 'checked' : ''}> Zet zichzelf automatisch uit</label><label class="check"><input type="checkbox" data-act="eco" ${d.eco_modus ? 'checked' : ''}> Heeft een eco-stand</label>${d.type === 'volautomaat' ? `<label class="check"><input type="checkbox" data-act="gemalen" ${d.gemalen_koffie ? 'checked' : ''}> Heeft een klep voor gemalen koffie</label>` : ''}` : ''}
+    ${TYPE_INFO[d.type] ? `<div class="card" style="margin-top:22px"><p class="eyebrow">${esc(MACHINE_TYPES[d.type]?.naam || '')}</p><p class="small" style="margin:0">${esc(TYPE_INFO[d.type].tekst)}</p></div>` : ''}
     <div class="btnrow" style="margin-top:24px"><button class="btn ghost" data-act="delete" style="color:var(--red);border-color:var(--red)">${icon('trash')} Verwijderen</button></div>`,
     mount(root) {
       root.onclick = async e => {

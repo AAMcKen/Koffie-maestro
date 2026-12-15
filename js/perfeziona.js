@@ -121,3 +121,52 @@ export function nextAdvice(taste, params, values, tried = []) {
   return null;
 }
 export function rulesFor(taste) { return (RULES[taste] || []).map(([k, d]) => `${k}:${d}`); }
+
+// Startinstelling voor deze bonen op dit apparaat, vóór het finetunen.
+// Vuistregels (expert-consensus, geen harde wetenschap): lichte branding = fijner, heter, iets langere verhouding;
+// donkere branding = grover, minder heet, kortere verhouding (SCA: zettemperatuur 90–96 °C; espresso ongeveer 1:2).
+const GRIND_POS = { piston: 0.2, volautomaat: 0.5, moka: 0.35, aeropress: 0.45, filter: 0.6, pourover: 0.55, frenchpress: 0.85, coldbrew: 0.9, cezve: 0.02 };
+const ESPRESSO_TYPES = ['piston', 'volautomaat', 'capsule', 'pad'];
+export function startAdvice(params, bean, type, drank) {
+  const roast = bean?.branding || 'medium';
+  const r = roast === 'licht' ? -1 : roast === 'donker' || roast === 'zeer donker' ? 1 : 0;
+  const out = [];
+  const pick = (def, idx) => def.opties[Math.max(0, Math.min(def.opties.length - 1, idx))];
+  const clamp = (def, v) => Math.round(Math.min(def.max, Math.max(def.min, Math.round(v / (def.stap || 1)) * (def.stap || 1))) * 100) / 100;
+  const roastWord = { '-1': 'lichte', 0: 'middelmatige', 1: 'donkere' }[r];
+  for (const [k, def] of Object.entries(params)) {
+    let to = null, why = '';
+    if (k === 'maling' && def.soort === 'bereik') {
+      const f = Math.max(0, Math.min(1, (GRIND_POS[type] ?? 0.5) + r * 0.2));
+      const v = def.fijner === 'hoger' ? def.max - f * (def.max - def.min) : def.min + f * (def.max - def.min);
+      to = clamp(def, v); why = `Startpunt voor ${type === 'piston' ? 'espresso' : 'dit apparaat'}${r ? `, ${r < 0 ? 'iets fijner' : 'iets grover'} voor een ${roastWord} branding` : ''}.`;
+    } else if (k === 'temp') {
+      if (def.soort === 'keuze') to = pick(def, r < 0 ? def.opties.length - 1 : r > 0 ? 0 : Math.floor(def.opties.length / 2));
+      else to = clamp(def, r < 0 ? 95 : r > 0 ? 90 : 93);
+      why = r < 0 ? 'Lichte branding: heter water haalt meer zoetheid eruit.' : r > 0 ? 'Donkere branding: iets koeler water voorkomt bitterheid.' : 'Gemiddelde temperatuur voor een middelmatige branding.';
+    } else if (k === 'sterkte' && def.soort === 'keuze') {
+      const n = def.opties.length; to = pick(def, ['espresso', 'cappuccino', 'latte'].includes(drank) ? n - 1 - (r > 0 ? 1 : 0) : Math.floor(n / 2));
+      why = ['cappuccino', 'latte'].includes(drank) ? 'Met melk mag de koffie krachtiger.' : 'Een goed startpunt voor deze drank.';
+    } else if (k === 'volume' && def.soort === 'bereik' && ESPRESSO_TYPES.includes(type)) {
+      to = clamp(def, drank === 'lungo' ? 110 : 40); why = drank === 'lungo' ? 'Een lungo is ongeveer 110 ml.' : 'Een espresso is ongeveer 25 tot 40 ml.';
+    } else if (k === 'dosis' && def.soort === 'bereik' && type === 'piston') {
+      to = clamp(def, 18); why = 'Een dubbele espresso: ongeveer 18 gram.';
+    } else if (k === 'opbrengst' && def.soort === 'bereik') {
+      to = clamp(def, 18 * (r < 0 ? 2.3 : r > 0 ? 1.6 : 2));
+      why = `Verhouding ongeveer 1:${r < 0 ? '2,3' : r > 0 ? '1,6' : '2'} voor een ${roastWord} branding.`;
+    } else if (k === 'preinfusie' && def.soort === 'keuze') {
+      to = pick(def, r < 0 ? def.opties.length - 1 : 1); why = 'Voorbevochtigen helpt een gelijkmatige extractie.';
+    } else if (k === 'zettijd' && def.soort === 'bereik') {
+      const t = { frenchpress: 4, aeropress: 2, coldbrew: 16, pourover: 3, filter: 5 }[type];
+      if (t != null) { to = clamp(def, def.eenheid === 's' ? t * 60 : t); why = type === 'coldbrew' ? 'Cold brew trekt 12 tot 24 uur; 16 is een goed midden.' : 'Een gangbare trektijd voor dit apparaat.'; }
+    } else if (k === 'bloei' && def.soort === 'bereik') {
+      to = clamp(def, r < 0 ? 45 : 30); why = 'Eerst 30 tot 45 seconden laten bloeien.';
+    } else if (k === 'vuur' && def.soort === 'keuze') {
+      to = pick(def, Math.floor((def.opties.length - 1) / 2)); why = 'Middelmatig vuur: dan kookt de koffie niet.';
+    } else if (k === 'startwater' && def.soort === 'keuze') {
+      to = def.opties.includes('heet') ? 'heet' : def.opties.at(-1); why = 'Met heet water verbrandt de koffie minder.';
+    }
+    if (to !== null && to !== undefined) out.push({ key: k, to, why, bron: def.bron });
+  }
+  return out;
+}

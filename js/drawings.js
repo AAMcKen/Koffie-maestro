@@ -163,6 +163,13 @@ export function drawBag(bean = {}, opts = {}) {
   return `<svg viewBox="0 0 100 120" aria-hidden="true" class="bag">${s}</svg>`;
 }
 
+// Stapeltje naast de zak: hele bonen of een hoopje gemalen koffie, zwart-wit.
+const PILE_BEANS = [[10, 33, 70], [22, 34, -20], [34, 34, 40], [46, 33, -60], [16, 24, -35], [28, 24, 15], [40, 25, -80], [23, 15, 55], [35, 16, -10]];
+export function drawPile(gemalen = false) {
+  if (gemalen) return `<svg viewBox="0 0 60 40" aria-hidden="true" class="pile"><path d="M4 39.2 C10 24 20 12 30 12 C40 12 50 24 56 39.2Z" fill="#faf7f1" stroke="#26221e" stroke-width="1.4"/>${[[20, 30], [30, 22], [38, 32], [26, 36], [44, 36], [34, 28], [16, 36], [30, 17], [24, 26], [40, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#26221e"/>`).join('')}</svg>`;
+  return `<svg viewBox="0 0 60 40" aria-hidden="true" class="pile">${PILE_BEANS.map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="6" ry="8.4" fill="#faf7f1" stroke="#26221e" stroke-width="1.4"/><path d="M-1.4 -6 q4.2 6 0 12" stroke="#26221e" stroke-width="1.3" fill="none"/></g>`).join('')}</svg>`;
+}
+
 // Kleine iconen
 const ICONS = {
   postazione: r(5, 4, 14, 16, 2) + r(8, 7, 8, 3) + l(10, 13, 10, 16) + l(14, 13, 14, 16),

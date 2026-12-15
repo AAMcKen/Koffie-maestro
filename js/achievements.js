@@ -59,6 +59,7 @@ export const ACHIEVEMENTS = [
   { id: 'spegni', naam: 'Spegni!', nl: 'Zet hem uit!', hoe: 'Groene tip: machine uitzetten na gebruik.', item: 'slaapmuts', goal: 1, val: s => tipDone(s, 'spegni'), groen: true },
   { id: 'fungo', naam: 'Fungo', nl: 'Paddenstoel', hoe: 'Groene tip: iets nuttigs met koffiedik.', item: 'fungo', goal: 1, val: s => tipDone(s, 'fungo'), groen: true },
   { id: 'eroelocale', naam: 'Eroe Locale', nl: 'Lokale held', hoe: 'Bonen van een Nederlandse brander gescand.', item: 'molen', goal: 1, val: s => count(all(s), b => /nederland|netherlands|holland/i.test(b.brander_land || '')), groen: true },
+  { id: 'senzausa', naam: 'Senza Usa e Getta', nl: 'Zonder wegwerp', hoe: 'Je actieve machine zet koffie zonder wegwerp per kopje: geen capsules of pads.', item: 'tazzaverde', goal: 1, val: s => { const m = activeMachine(s); return m && !['capsule', 'pad'].includes(m.type) ? 1 : 0; }, groen: true },
   { id: 'filtro', naam: 'Filtro Giusto', nl: 'Goed gefilterd', hoe: 'Groene tip: je papieren filter composteren.', item: 'dripper', goal: 1, val: s => tipDone(s, 'filtro'), groen: true },
   { id: 'eco', naam: 'Modalità Eco', nl: 'Zuinig aan', hoe: 'Groene tip: de eco-stand van je machine aanzetten.', item: 'spina', goal: 1, val: s => tipDone(s, 'eco'), groen: true },
   { id: 'riciclo', naam: 'Riciclo', nl: 'Recycler', hoe: 'Groene tip: aluminium cupjes inleveren.', item: 'riciclo', goal: 1, val: s => tipDone(s, 'riciclo'), groen: true },

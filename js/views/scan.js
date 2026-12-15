@@ -25,12 +25,14 @@ export function scan(kind, params) {
   const prompt = () => (kind === 'apparaat' ? machinePrompt(d.hint) : beanPrompt(d.hint));
   let body = '';
   if (stap === 1) {
+    const hintBox = `<label class="f"><span>Weet je al iets? (optioneel)</span><input type="text" data-hint value="${esc(d.hint)}" placeholder="${kind === 'apparaat' ? 'bijv. Siemens Surpresso Compact' : 'bijv. gekocht bij brander X'}" autocomplete="off"></label>`;
     body = `<p class="muted">Maak twee foto's. Claude leest ze straks voor je uit.</p>
       <div class="photos">${SLOTS[kind].map((s, i) => `<label class="photoslot">${d.fotos[i] ? `<img src="${d.fotos[i]}" alt="${esc(s)}">` : `${icon('camera')}<b>${esc(s)}</b><span class="tiny">${esc(SLOT_HELP[kind][i])}</span>`}<input type="file" accept="image/*" capture="environment" data-slot="${i}" aria-label="${esc(s)} fotograferen"></label>`).join('')}</div>
       
-      <label class="f"><span>Weet je al iets? (optioneel)</span><input type="text" data-hint value="${esc(d.hint)}" placeholder="${kind === 'apparaat' ? 'bijv. Siemens Surpresso Compact' : 'bijv. gekocht bij brander X'}"></label>
+      ${hintBox}
       <div class="btnrow"><button class="btn primary block" data-act="next" ${d.fotos.some(Boolean) ? '' : 'disabled'}>Volgende</button></div>
-      <p class="center"><a class="linkbtn" href="${kind === 'apparaat' ? '#/bibliotheek' + (d.fotos.some(Boolean) ? '?scan=1' : '') : '#/bonen-nieuw'}">${kind === 'apparaat' ? 'Liever zonder Claude? Kies uit de bibliotheek' : 'Liever zelf invullen'}</a></p>`;
+      <p class="small muted center" style="margin:22px 0 8px">Of zonder Claude</p>
+      <div class="btnrow">${kind === 'apparaat' ? `<a class="btn ghost block" href="#/bibliotheek${d.fotos.some(Boolean) ? '?scan=1' : ''}">${icon('postazione')} Uit de bibliotheek</a><a class="btn ghost block" href="#/bibliotheek?zelf=1${d.fotos.some(Boolean) ? '&scan=1' : ''}">${icon('edit')} Zelf invullen</a>` : `<a class="btn ghost block" href="#/bonen-nieuw">${icon('edit')} Zelf invullen</a>`}</div>`;
   } else if (stap === 2) {
     const canShare = !!navigator.canShare;
     body = `<p>Nu vraag je het aan <b>je eigen Claude</b>. Zo heeft de app geen account of sleutel nodig.</p>
@@ -55,14 +57,18 @@ export function scan(kind, params) {
       root.onchange = async e => {
         const t = e.target;
         if (t.dataset.slot !== undefined && t.files?.[0]) {
-          try { d.fotos[Number(t.dataset.slot)] = await shrinkPhoto(t.files[0]); save(); window.dispatchEvent(new Event('hashchange')); }
+          const file = t.files[0], slot = Number(t.dataset.slot);
+          // Kleinere foto's: minder rekenwerk bij Claude. Het typeplaatje en de achterkant (kleine tekst) iets scherper.
+          try { d.fotos[slot] = await shrinkPhoto(file, slot === 0 ? 800 : 1000, 0.72); save(); window.dispatchEvent(new Event('hashchange')); }
           catch (err) { toast(err.message); }
         }
         if (t.dataset.hint !== undefined) { d.hint = t.value; save(); }
         if (t.dataset.answer !== undefined) { d.antwoord = t.value; save(); }
         if (t.dataset.pf) { d.parsed[t.dataset.pf] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? (t.value === '' ? null : Number(t.value)) : t.value; save(); if (t.dataset.pf === 'type') window.dispatchEvent(new Event('hashchange')); }
       };
-      root.oninput = e => { if (e.target.dataset.answer !== undefined) { d.antwoord = e.target.value; save(); } };
+      root.oninput = e => {
+        if (e.target.dataset.answer !== undefined) { d.antwoord = e.target.value; save(); }
+      };
       root.onclick = async e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const a = b.dataset.act;
@@ -154,6 +160,7 @@ function reviewBean(d) {
     <div class="grid2">${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}${field('tht_datum', 'Houdbaar tot', 'date')}</div>
     <div class="grid2">${field('land', 'Herkomst (land)')}${field('regio', 'Regio')}</div>
     <div class="grid2">${field('proces', 'Verwerking')}${field('varieteit', 'Variëteit')}</div>
+    <div class="grid2">${field('prijs', 'Prijs (€)' + (p.prijs_bron === 'schatting' ? ', geschat' : ''), 'number', 'step="0.01" min="0" inputmode="decimal"')}${field('prijs_gewicht_g', 'Voor (gram)', 'number', 'min="1" inputmode="numeric"')}</div>
     <label class="f"><span>Branding</span><select data-pf="branding">${['', 'licht', 'medium', 'donker', 'zeer donker'].map(v => `<option value="${v}" ${p.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
     <p class="small"><b>Smaak:</b> ${esc(p.smaaknotities.join(', ') || '–')}</p>
     ${[['gemalen', 'Gemalen koffie (geen hele bonen)'], ['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij']].map(([k, l]) => `<label class="check"><input type="checkbox" data-pf="${k}" ${p[k] ? 'checked' : ''}> ${l}</label>`).join('')}

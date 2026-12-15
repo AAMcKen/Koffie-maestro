@@ -5,7 +5,8 @@ import { unlockedItems } from './achievements.js';
 import { home } from './views/home.js';
 import { library, devicePage } from './views/devices.js';
 import { scan } from './views/scan.js';
-import { frotherSheet } from './views/devices.js';
+import { extrasSheet } from './views/menus.js';
+import { idealeBonen } from './views/ideaal.js';
 import { dispensa, archivio, beanPage, beanForm } from './views/beans.js';
 import { perfeziona } from './views/perfeziona.js';
 import { barista, gezicht, vestiti, successi, verdi, verdiDetail, impostazioni } from './views/barista.js';
@@ -37,6 +38,7 @@ function route() {
     case 'bonen': v = seg[2] === 'bewerk' ? beanForm(seg[1]) : beanPage(seg[1]); tab = 'dispensa'; break;
     case 'bonen-nieuw': v = beanForm(); tab = 'dispensa'; break;
     case 'perfeziona': v = perfeziona(params); break;
+    case 'ideale-bonen': v = idealeBonen(params); tab = 'dispensa'; break;
     default: v = home();
   }
   return { v, tab };
@@ -66,12 +68,12 @@ export function fitSvgs(root) {
 new MutationObserver(() => fitSvgs(document.body)).observe(document.body, { childList: true, subtree: true });
 
 function plusSheet() {
-  sheet(`<h2>Aggiungi</h2><p class="muted small">Wat wil je toevoegen?</p>
-    <a class="row" href="#/scan/bonen" data-close style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${icon('bag')}</span><span class="grow"><span class="t">Bonen scannen</span><br><span class="s">Foto van voor- en achterkant van de zak</span></span>${icon('chev', 'chev')}</a>
-    <a class="row" href="#/scan/apparaat" data-close style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${icon('camera')}</span><span class="grow"><span class="t">Apparaat scannen</span><br><span class="s">Machine, molen of melkopschuimer</span></span>${icon('chev', 'chev')}</a>
-    <a class="row" href="#/bibliotheek" data-close style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${icon('postazione')}</span><span class="grow"><span class="t">Uit de bibliotheek</span><br><span class="s">Kies je apparaat zonder te scannen</span></span>${icon('chev', 'chev')}</a>
-    <a class="row" href="#/" data-frother style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${drawMachine('opschuimer', {})}</span><span class="grow"><span class="t">Melkopschuimer</span><br><span class="s">Kies alleen het soort, zonder scan</span></span>${icon('chev', 'chev')}</a>
-    <a class="row" href="#/bonen-nieuw" data-close style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${icon('edit')}</span><span class="grow"><span class="t">Bonen zelf invullen</span><br><span class="s">Zonder foto's of Claude</span></span>${icon('chev', 'chev')}</a>`, { onMount: (el, close) => { el.querySelector('[data-frother]').onclick = e => { e.preventDefault(); close(); setTimeout(frotherSheet, 150); }; } });
+  const row = (href, ic, t, sub, extra = '') => `<a class="row" href="${href}" ${extra || 'data-close'} style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${ic}</span><span class="grow"><span class="t">${t}</span><br><span class="s">${sub}</span></span>${icon('chev', 'chev')}</a>`;
+  sheet(`<h2>Aggiungi</h2>
+    ${row('#/scan/bonen', icon('bag'), 'Bonen', 'Scannen of zelf invullen')}
+    ${row('#/scan/apparaat', drawMachine('volautomaat', {}), 'Machine', 'Scannen, uit de bibliotheek of zelf invullen')}
+    ${row('#/', drawMachine('opschuimer', {}), 'Toevoeging', 'Melkopschuimer, molen of iets anders', 'data-extras')}
+    ${row('#/ideale-bonen', icon('star'), 'Ideale bonen', 'Waar let je op bij je volgende zak?')}`, { onMount: (el, close) => { el.querySelector('[data-extras]').onclick = e => { e.preventDefault(); close(); setTimeout(extrasSheet, 150); }; } });
 }
 
 async function boot() {
