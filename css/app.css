@@ -268,3 +268,4 @@ h1.hello.line{font-size:36px;line-height:1.15;margin:12px 0 6px}
 .marchio .mpts{font-size:13px;color:var(--muted);white-space:nowrap}
 .marchio .mrow{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--muted)}
 .mdots{display:inline-flex;gap:3px;margin-right:10px}.mdots i{width:9px;height:9px;border-radius:50%;display:block}
+.banner .bclose{flex:none;border:0;background:none;font-size:22px;line-height:1;color:var(--muted);padding:0 2px;cursor:pointer;margin-top:-2px}

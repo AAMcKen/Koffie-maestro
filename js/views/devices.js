@@ -87,7 +87,7 @@ export function devicePage(id) {
     ${d.typenummer ? `<p class="subtitle">Typenummer ${esc(d.typenummer)}</p>` : '<p class="subtitle"></p>'}
     <div class="drawing-box">${drawMachine(d.type, d.look)}</div>
     <div class="btnrow">${isActive ? '<span class="btn ghost" aria-disabled="true">' + icon('check') + ' In gebruik</span>' : `<button class="btn primary" data-act="activate">Gebruik deze</button>`}<button class="btn ghost" data-act="look">${icon('edit')} Tekening aanpassen</button></div>
-    ${d.onzeker_over?.length ? `<div class="banner warn"><span>${icon('info')}</span><div class="grow small"><b>Claude twijfelde over:</b> ${esc(d.onzeker_over.join('; '))}. Controleer dit even.</div></div>` : ''}
+    ${d.onzeker_over?.length && !d.twijfel_weg ? `<div class="banner warn"><span>${icon('info')}</span><div class="grow small"><b>Claude twijfelde over:</b> ${esc(d.onzeker_over.join('; '))}. Controleer dit even.</div><button class="bclose" data-act="twijfel-weg" aria-label="Wegklikken">×</button></div>` : ''}
     ${d.bron === 'bibliotheek' ? `<p class="tiny muted">Gegevens uit de bibliotheek (indicatie). <a href="#/scan/apparaat?voor=${d.id}">Scan met Claude</a> voor jouw exacte model.</p>` : ''}
 
     ${d.categorie !== 'opschuimer' ? `<h2>Le impostazioni <span class="muted small">· instellingen</span></h2>
@@ -125,6 +125,7 @@ export function devicePage(id) {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const a = b.dataset.act;
         if (a === 'back') back();
+        if (a === 'twijfel-weg') { d.twijfel_weg = true; commit(); }
         if (a === 'activate') { setActive(d); commit(); toast('Staat nu in je postazione'); }
         if (a === 'inc' || a === 'dec') {
           const owner = b.dataset.owner === 'grinder' ? grinder : d;

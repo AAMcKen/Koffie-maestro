@@ -125,3 +125,4 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 - **I marchi** (#/marchi, via Il Barista, Consigli verdi en de bonenpagina): per keurmerk wat het regelt, oordeel van de Keurmerkenwijzer van Milieu Centraal (vernieuwd september 2025), wat onderzoek zegt, en de punten.
 - **Keurmerkpunten nieuw**: per zak beste natuurkeurmerk + beste boerenkeurmerk (js/data/marchi.js). Natuur: Bird Friendly 3; biologisch, Demeter, Rainforest Alliance 2; 4C 1. Boer: Fairtrade, Fair for Life, Fair Trade USA 2; Rainforest Alliance 1. Onbekend logo 1. Drempels Certificato daardoor 8/25/60 (was 6/20/50). Al behaalde traguardi blijven staan.
 - Scan herkent nu ook Demeter, Fair for Life en Fair Trade USA.
+- **"Claude twijfelde over" wegklikken**: kruisje rechts in de melding op de apparaatpagina; blijft weg (d.twijfel_weg).
