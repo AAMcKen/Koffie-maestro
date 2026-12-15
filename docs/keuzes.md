@@ -131,3 +131,4 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 ## Versie 1.7
 
 - **I marchi**: begint met uitleg dat keurmerken verschillen (natuur of boer, echt keurmerk of logo, kies een topkeurmerk). Jouw punten staan lager op de pagina (Arno: de uitleg is belangrijker dan de punten).
+- **Reuzeblaadje op de bonenpagina** (versie 1.6): icoontjes hadden geen standaardmaat, dus een los icoon in een tekstlink werd schermbreed. Nu hebben alle icoontjes standaard de tekstgrootte; overal elders bleef de maat gelijk (nagemeten op 12 pagina's).
