@@ -87,7 +87,7 @@ export function devicePage(id) {
     ${d.typenummer ? `<p class="subtitle">Typenummer ${esc(d.typenummer)}</p>` : '<p class="subtitle"></p>'}
     <div class="drawing-box">${drawMachine(d.type, d.look)}</div>
     <div class="btnrow">${isActive ? '<span class="btn ghost" aria-disabled="true">' + icon('check') + ' In gebruik</span>' : `<button class="btn primary" data-act="activate">Gebruik deze</button>`}<button class="btn ghost" data-act="look">${icon('edit')} Tekening aanpassen</button></div>
-    ${d.onzeker_over?.length ? `<div class="banner warn"><span>${icon('info')}</span><div class="grow small"><b>Claude twijfelde over:</b> ${esc(d.onzeker_over.join('; '))}. Controleer dit even.</div></div>` : ''}
+    ${d.onzeker_over?.length && !d.twijfel_weg ? `<div class="banner warn"><span>${icon('info')}</span><div class="grow small"><b>Claude twijfelde over:</b> ${esc(d.onzeker_over.join('; '))}. Controleer dit even.</div><button class="bclose" data-act="twijfel-weg" aria-label="Wegklikken">×</button></div>` : ''}
     ${d.bron === 'bibliotheek' ? `<p class="tiny muted">Gegevens uit de bibliotheek (indicatie). <a href="#/scan/apparaat?voor=${d.id}">Scan met Claude</a> voor jouw exacte model.</p>` : ''}
 
     ${d.categorie !== 'opschuimer' ? `<h2>Le impostazioni <span class="muted small">· instellingen</span></h2>
@@ -104,6 +104,7 @@ export function devicePage(id) {
         <label class="f" style="margin:0"><span>Reinigen elke (weken)</span><input type="number" min="0" max="52" inputmode="numeric" data-mt="reinigen_weken" value="${esc(d.onderhoud?.reinigen_weken ?? 0)}"></label>
         <label class="f" style="margin:0"><span>Ontkalken elke (weken)</span><input type="number" min="0" max="52" inputmode="numeric" data-mt="ontkalken_weken" value="${esc(d.onderhoud?.ontkalken_weken ?? 0)}"></label>
       </div>
+      ${d.onderhoud?.handleiding?.url ? `<p class="small" style="margin:12px 0 0">${icon('book')} <a href="${esc(d.onderhoud.handleiding.url)}" target="_blank" rel="noopener">${esc(d.onderhoud.handleiding.titel)}</a></p>` : ''}
       ${['reinigen', 'ontkalken'].filter(k => stepsFor(d, k)).map(k => `<a class="btn block ${k === 'reinigen' ? 'primary' : 'ghost'}" style="margin-top:12px" href="#/onderhoud/${d.id}/${k}">${icon('check')} Start ${k === 'reinigen' ? 'reinigingsprogramma' : 'ontkalkprogramma'}</a>`).join('')}
       ${tasks.length ? `<button class="btn block ghost" style="margin-top:12px" data-act="ics">${icon('cal')} Zet in agenda</button>` : ''}
       ${d.onderhoud?.instructies?.length ? `<h3>Zo doe je het</h3><ol class="small" style="padding-left:18px;margin:0">${d.onderhoud.instructies.map(i => `<li style="margin:4px 0">${esc(i)}</li>`).join('')}</ol>` : ''}
@@ -124,6 +125,7 @@ export function devicePage(id) {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const a = b.dataset.act;
         if (a === 'back') back();
+        if (a === 'twijfel-weg') { d.twijfel_weg = true; commit(); }
         if (a === 'activate') { setActive(d); commit(); toast('Staat nu in je postazione'); }
         if (a === 'inc' || a === 'dec') {
           const owner = b.dataset.owner === 'grinder' ? grinder : d;

@@ -1,6 +1,6 @@
 import { state, save } from '../store.js';
 import { esc, sheet, toast } from '../ui.js';
-import { drawMachine, drawBag, drawPile, icon } from '../drawings.js';
+import { drawMachine, drawBag, icon } from '../drawings.js';
 import { GEAR_ICON, addDeviceSheet, addBeanSheet, extrasSheet } from './menus.js';
 import { today, italianDate } from '../data/quotes.js';
 import { activeMachine, activeBean, activeGrinder, activeFrother, label, maintenanceDue, go, groundWarning } from '../core.js';
@@ -30,11 +30,11 @@ export function home() {
     m ? `<a class="it m" href="#/apparaat/${m.id}" aria-label="${esc(label(m))}">${drawMachine(m.type, m.look, { aanrecht: true })}</a>`
       : `<button class="it m empty" data-act="add-machine" aria-label="Machine toevoegen">${drawMachine('volautomaat', {}, { aanrecht: true })}</button>`,
     ...(m ? [g, fr].filter(Boolean).map(d => `<a class="it x ${d.categorie}" href="#/apparaat/${d.id}" aria-label="${esc(label(d))}">${drawMachine(d.type, d.look, { aanrecht: true })}</a>`) : []),
-    b ? `<a class="it bg" href="#/bonen/${b.id}" aria-label="${esc(b.naam || 'Bonen')}">${drawBag(b, { aanrecht: true })}</a><span class="it pilewrap">${drawPile(!!b.gemalen)}</span>`
+    b ? `<a class="it bg" href="#/bonen/${b.id}" aria-label="${esc(b.naam || 'Bonen')}">${drawBag(b, { aanrecht: true })}</a>`
       : `<button class="it bg empty" data-act="add-bean" aria-label="Bonen toevoegen">${drawBag({}, { aanrecht: true })}</button>`,
   ];
   const dots = `<div class="dots">
-    ${m ? `<a class="dot" data-for="m" href="#/apparaat/${m.id}" aria-label="Machine: instellingen, toevoegen of wisselen">${GEAR_ICON}</a><button class="dot small" data-for="p" data-act="extras" aria-label="Melkopschuimer, molen of iets anders toevoegen">${icon('plus')}</button>`
+    ${m ? `<a class="dot" data-for="m" href="#/apparaat/${m.id}" aria-label="Machine: instellingen, toevoegen of wisselen">${GEAR_ICON}</a>${fr ? '' : `<button class="dot small" data-for="p" data-act="extras" aria-label="Melkopschuimer, molen of iets anders toevoegen">${icon('plus')}</button>`}`
       : `<button class="dot" data-for="m" data-act="add-machine" aria-label="Machine toevoegen">${icon('plus')}</button>`}
     ${b ? `<a class="dot" data-for="b" href="#/bonen/${b.id}" aria-label="Bonen: info, toevoegen of wisselen">${GEAR_ICON}</a>` : `<button class="dot" data-for="b" data-act="add-bean" aria-label="Bonen toevoegen">${icon('plus')}</button>`}
   </div>`;

@@ -180,6 +180,7 @@ const ICONS = {
   chev: p('M9 5l7 7-7 7'),
   back: p('M15 5l-7 7 7 7'),
   camera: p('M4 8h3l2-3h6l2 3h3v11H4z') + c(12, 13, 3.5),
+  book: p('M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z M20 5.5C20 4.7 19.3 4 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z'),
   copy: r(8, 8, 12, 12, 2) + p('M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'),
   share: p('M12 3v12') + p('M7 8l5-5 5 5') + p('M5 13v7h14v-7'),
   check: p('M5 12l5 5 9-10'),
@@ -222,32 +223,84 @@ export function icon(name, cls = '') { return svg('0 0 24 24', ICONS[name] || IC
 
 // Geschilderd Italiaans landschap (zelfde olieverfstijl als de avatar-achtergronden); per tab een andere variant.
 // Zachte, lichte kleuren zodat tekst erboven goed leesbaar blijft.
+// Achtergrondlandschappen per tabblad. Elk een eigen Italiaans landschap en eigen licht, in dezelfde eenvoudige olieverfstijl.
+const SKIES = {
+  colline: ['#F6D9B8', '#EFC39A', '#F7E3C2', 690, 150, 34], // Toscane, gouden uur
+  vigneto: ['#F3D3CF', '#E9B7B4', '#F6DCCB', 210, 132, 26], // Langhe, roze schemer
+  lago: ['#D9DDEA', '#C6CBE0', '#F1DCCB', 640, 104, 20], // Comomeer, blauw uur met maan
+  borgo: ['#F4D6C4', '#E8BFA4', '#F5E0C6', 250, 120, 30], // Umbrisch heuveldorp, avondzon
+  costa: ['#DCE7E8', '#F0D9BE', '#F6E6CB', 700, 120, 28],
+};
 export function landscape(kind = 'colline') {
   const P = (d, f, o = 1) => `<path d="${d}" fill="${f}"${o < 1 ? ` opacity="${o}"` : ''}/>`;
-  const cypress = (x, y, h = 34) => P(`M${x} ${y}c-7-${h * 0.35} -4-${h * 0.8} 0-${h}c4 ${h * 0.2} 7 ${h * 0.65} 0 ${h}z`, '#66734A');
-  const pine = (x, y) => P(`M${x - 1.5} ${y}h3v-30h-3z`, '#6B5A44') + P(`M${x - 26} ${y - 30}c6-12 40-14 52 0c-12 6-40 6-52 0z`, '#7A8752');
-  const house = (x, y) => P(`M${x} ${y}h30v-16h-30z`, '#F1E1C6') + P(`M${x - 3} ${y - 16}l18-9 18 9z`, '#C98466') + P(`M${x + 6} ${y - 10}h5v6h-5z M${x + 19} ${y - 10}h5v6h-5z`, '#8E6A4E');
-  const sky = `<rect width="900" height="400" fill="url(#lsky)"/>` + `<circle cx="690" cy="118" r="26" fill="#F8E7C4" opacity=".8"/>`;
-  let far = P('M0 150 C110 118 230 140 340 124 S560 100 700 126 S860 116 900 126 V400 H0Z', '#E3D3B3');
-  let mid = P('M0 196 C150 166 270 192 430 172 S710 150 900 182 V400 H0Z', '#C3C893');
-  let near = P('M0 250 C190 222 330 256 510 236 S770 218 900 244 V400 H0Z', '#D6B47E');
-  let front = P('M0 300 C220 284 560 312 900 292 V400 H0Z', '#BFC795');
-  let extra = cypress(140, 182, 40) + cypress(318, 178, 44) + cypress(332, 182, 34) + cypress(600, 166, 42) + cypress(614, 170, 32) + house(430, 176) + cypress(478, 180, 28) + cypress(540, 246, 34) + pine(380, 170) + cypress(760, 166, 40);
+  const cypress = (x, y, h = 34, c = '#66734A') => P(`M${x} ${y}c-7-${h * 0.35} -4-${h * 0.8} 0-${h}c4 ${h * 0.2} 7 ${h * 0.65} 0 ${h}z`, c);
+  const pine = (x, y, c = '#7A8752') => P(`M${x - 1.5} ${y}h3v-30h-3z`, '#6B5A44') + P(`M${x - 26} ${y - 30}c6-12 40-14 52 0c-12 6-40 6-52 0z`, c);
+  const house = (x, y, wall = '#F1E1C6', roof = '#C98466') => P(`M${x} ${y}h30v-16h-30z`, wall) + P(`M${x - 3} ${y - 16}l18-9 18 9z`, roof) + P(`M${x + 6} ${y - 10}h5v6h-5z M${x + 19} ${y - 10}h5v6h-5z`, '#8E6A4E');
+  const [top, midc, low, sx, sy, sr] = SKIES[kind] || SKIES.colline;
+  const sun = kind === 'lago' ? `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#FBF3E4" opacity=".9"/><circle cx="${sx + 8}" cy="${sy - 4}" r="${sr}" fill="${midc}" opacity=".95"/>`
+    : `<circle cx="${sx}" cy="${sy}" r="${sr * 1.9}" fill="#FBE9CC" opacity=".35"/><circle cx="${sx}" cy="${sy}" r="${sr}" fill="#FBEBCB" opacity=".9"/>`;
+  const clouds = `<path d="M${sx - 220} ${sy + 30}c40-10 90-8 140 0c-40 8-100 8-140 0z M${sx + 60} ${sy + 44}c30-8 80-8 120 0c-36 7-86 7-120 0z" fill="#FFF6EA" opacity=".55"/>`;
+  const sky = `<rect width="900" height="400" fill="url(#lsky)"/>${sun}${clouds}`;
+  let far, mid, near, front, extra;
   if (kind === 'vigneto') {
-    near = '';
-    extra = P('M0 240 C190 216 330 246 510 228 S770 210 900 236 V400 H0Z', '#CBCF9C') + Array.from({ length: 10 }, (_, i) => `<path d="M${-60 + i * 100} 400 Q${160 + i * 64} 290 ${300 + i * 36} 236" stroke="#9AA56E" stroke-width="5" fill="none" opacity=".75"/>`).join('') + cypress(330, 176, 42) + cypress(344, 180, 32) + house(520, 160) + pine(600, 158);
+    // Langhe: glooiende wijngaarden in rijen, dorpje met toren op de heuveltop, roze lucht
+    far = P('M0 158 C140 120 260 150 380 128 S600 112 720 140 S860 126 900 134 V400 H0Z', '#E4C9C0');
+    mid = P('M0 200 C120 170 250 186 380 166 S640 172 900 186 V400 H0Z', '#C9C49A');
+    near = P('M0 262 C200 236 380 268 560 246 S800 236 900 252 V400 H0Z', '#B9BE88');
+    front = P('M0 318 C240 300 520 330 900 308 V400 H0Z', '#D9C6A0');
+    extra = Array.from({ length: 9 }, (_, i) => `<path d="M${-40 + i * 110} 400 C${60 + i * 96} 320 ${200 + i * 70} 250 ${300 + i * 50} 196" stroke="#8F9A62" stroke-width="4" fill="none" opacity=".55"/>`).join('')
+      + P('M360 166h22v-30h-22z M386 166h40v-18h-40z M430 166h26v-22h-26z', '#EAD3BC') + P('M360 136l11-8 11 8z M384 148l22-10 22 10z M428 144l15-9 15 9z', '#C47F6A')
+      + P('M366 136h10v-26h-10z', '#E2C6A9') + P('M364 110l7-10 7 10z', '#B9705C') + cypress(470, 168, 30) + cypress(482, 170, 24) + pine(700, 182, '#8A8F5A');
+  } else if (kind === 'lago') {
+    // Comomeer: blauwe bergen, stil water met weerspiegeling, villa met cipressen, bootje
+    far = P('M0 170 L90 110 L170 150 L260 84 L360 140 L450 96 L560 150 L650 92 L760 140 L840 104 L900 130 V400 H0Z', '#B9BCD3');
+    mid = P('M0 196 C80 160 170 176 250 150 S420 168 520 160 S760 150 900 172 V400 H0Z', '#9FAFB4');
+    near = P('M0 214 H900 V400 H0Z', '#BFD0D6') + `<path d="M60 240h160 M330 262h200 M600 236h130 M140 290h140 M520 300h180" stroke="#E6EEF0" stroke-width="3.5" opacity=".8"/>`
+      + `<path d="M${640 - 6} 220 v60" stroke="#FBF3E4" stroke-width="8" opacity=".35"/>`;
+    front = P('M0 330 C160 312 280 322 400 336 S700 322 900 314 V400 H0Z', '#C8C79E');
+    extra = P('M270 214 C300 186 380 174 480 182 L510 214Z', '#B0B58A') + P('M330 196h64v-22h-64z', '#F3E3D3') + P('M326 174l36-14 36 14z', '#C98466') + P('M338 190h8v-9h-8z M356 190h8v-9h-8z M374 190h8v-9h-8z', '#9C7B66')
+      + cypress(310, 210, 40, '#5E6E52') + cypress(412, 206, 46, '#5E6E52') + cypress(426, 208, 34, '#5E6E52')
+      + P('M500 262c20 8 60 8 80 0l-8 8h-64z', '#7E5E48') + `<path d="M540 262v-24" stroke="#7E5E48" stroke-width="2"/>` + P('M542 240l18 18h-18z', '#F4EBDC')
+      + pine(820, 330, '#7E8A58') + cypress(60, 334, 36, '#66734A');
+    return wrap(sky + far + mid + near + extra + front);
   } else if (kind === 'borgo') {
-    extra = P('M300 168h34v-36l16-12 16 12v36h22v-58h14v58h44v-26l20-14 20 14v26h34v34H300z', '#E8D2B4') + P('M300 168h236v8H300z', '#D3B48F') + P('M372 110h14v-8h-14z M480 128l20-14 20 14z M334 132l16-12 16 12z', '#C98466') + cypress(290, 180, 42) + cypress(276, 184, 32) + cypress(560, 176, 36);
+    // Umbrisch heuveldorp op een heuvel, met muren en een toren, olijfbomen ervoor
+    far = P('M0 160 C120 130 260 150 380 136 S620 122 900 146 V400 H0Z', '#E6CDB6');
+    mid = P('M0 220 C120 200 200 160 330 150 S520 160 600 196 S800 214 900 206 V400 H0Z', '#C7C08F');
+    near = P('M0 270 C200 252 360 276 540 258 S800 248 900 262 V400 H0Z', '#D3B27E');
+    front = P('M0 318 C220 304 560 330 900 308 V400 H0Z', '#BFC795');
+    extra = P('M290 160h34v-30l16-12 16 12v30h22v-56h14v56h44v-24l20-14 20 14v24h34v24H290z', '#EBD3B4') + P('M286 184h250v8H286z', '#D3B48F')
+      + P('M362 104h14v-8h-14z M470 122l20-14 20 14z M324 130l16-12 16 12z', '#C98466') + cypress(270, 186, 42) + cypress(256, 190, 32) + cypress(560, 196, 36)
+      + [120, 210, 640, 730, 820].map((x, i) => P(`M${x - 2} ${292 - i % 2 * 6}h4v-14h-4z`, '#6B5A44') + P(`M${x - 22} ${280 - i % 2 * 6}c6-14 38-14 44 0c-10 8-34 8-44 0z`, '#9BA27A')).join('');
   } else if (kind === 'costa') {
+    far = P('M0 150 C110 118 230 140 340 124 S560 100 700 126 S860 116 900 126 V400 H0Z', '#E3D3B3');
     mid = P('M0 200 H900 V400 H0Z', '#B5CDD0');
     near = P('M0 236 H900 V400 H0Z', '#9DBDC3') + `<path d="M80 262h120 M420 284h160 M680 256h110" stroke="#D8E6E4" stroke-width="4" opacity=".8"/>`;
     front = P('M0 320 C200 304 360 326 520 312 S780 300 900 316 V400 H0Z', '#E6D4AE');
     extra = P('M470 200 C520 150 640 116 900 110 V200Z', '#D7C49B') + house(540, 182) + house(590, 160) + house(640, 146) + house(700, 136) + cypress(510, 198, 30) + pine(360, 196);
+  } else {
+    // Toscane: gouden uur, slingerweg met cipressenlaan naar een boerderij
+    far = P('M0 150 C110 118 230 140 340 124 S560 100 700 126 S860 116 900 126 V400 H0Z', '#EBD0AE');
+    mid = P('M0 196 C150 166 270 192 430 172 S710 150 900 182 V400 H0Z', '#C9C68E');
+    near = P('M0 250 C190 222 330 256 510 236 S770 218 900 244 V400 H0Z', '#DDB57A');
+    front = P('M0 300 C220 284 560 312 900 292 V400 H0Z', '#BFC795');
+    // Weg in perspectief: breed vooraan, rustige S-bocht, smal bij de boerderij op de heuvel
+    const pt = t => { const u = 1 - t; const y = 177 + (404 - 177) * (u * u * 0.45 + u * 0.55); const x = 489 + Math.sin(t * Math.PI * 1.4) * 80 * u; return [x, y, u]; };
+    const ts = Array.from({ length: 25 }, (_, i) => i / 24);
+    const L = ts.map(t => { const [x, y, u] = pt(t); return [x - (3 + 44 * u), y]; }), R = ts.map(t => { const [x, y, u] = pt(t); return [x + (3 + 44 * u), y]; }).reverse();
+    const road = P('M' + [...L, ...R].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L') + 'Z', '#EEDCB8', .92);
+    const side = [[0.04, -1], [0.1, 1], [0.2, -1], [0.28, 1], [0.38, -1], [0.46, 1], [0.56, -1], [0.64, 1], [0.74, -1], [0.82, 1]];
+    const laan = side.map(([t, sd]) => { const [x, y, u] = pt(t); return cypress(x + sd * (9 + 62 * u), y, 14 + 42 * u, '#5F6C45'); }).join('');
+    extra = road + house(474, 176) + laan + cypress(140, 182, 40) + cypress(154, 186, 30) + pine(260, 176) + cypress(720, 166, 40) + cypress(734, 170, 30) + house(780, 160, '#EFDCC0');
+    return wrap(sky + far + mid + near + front + extra);
   }
-  return `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
-    <linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4efe6" stop-opacity="0"/><stop offset=".5" stop-color="#F2E2C4" stop-opacity=".7"/><stop offset="1" stop-color="#EFD9B4"/></linearGradient>
+  return wrap(sky + far + mid + extra + near + front);
+  function wrap(inner) {
+    return `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+    <linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}" stop-opacity="0"/><stop offset=".45" stop-color="${midc}" stop-opacity=".65"/><stop offset="1" stop-color="${low}"/></linearGradient>
     <linearGradient id="lfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity="1"/></linearGradient>
     <mask id="lmask"><rect width="900" height="400" fill="url(#lfade)"/></mask>
     <filter id="oilL" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.03 0.08" numOctaves="3" seed="9" result="b"/><feDiffuseLighting in="b" surfaceScale="1.4" lighting-color="#FFFFFF" result="l"><feDistantLight azimuth="235" elevation="60"/></feDiffuseLighting><feComposite in="d" in2="l" operator="arithmetic" k1="0.45" k2="0.6" k3="0" k4="0" result="p"/><feComposite in="p" in2="d" operator="in"/></filter>
-  </defs><g mask="url(#lmask)" opacity=".85"><g filter="url(#oilL)">${sky}${far}${mid}${extra}${near}${front}</g></g></svg>`;
+  </defs><g mask="url(#lmask)" opacity=".88"><g filter="url(#oilL)">${inner}</g></g></svg>`;
+  }
 }

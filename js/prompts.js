@@ -6,7 +6,7 @@ export function machinePrompt(hint = '') {
 
 Doe dit, zo zuinig mogelijk:
 1. Lees eerst de foto's. Merk, model en typenummer staan meestal op het typeplaatje.
-2. Zoek alleen online wat niet op de foto's staat: welke instellingen de gebruiker op DIT model zelf kan aanpassen (met bereik, bijvoorbeeld maalgraad 1 tot 13, en of lager fijner is), en hoe vaak ontkalken en reinigen. Zet bij "reinigen_stappen" en "ontkalken_stappen" het reinigings- en ontkalkingsprogramma uit de handleiding van dit model, stap voor stap, één korte handeling per stap (bijvoorbeeld welke knop of welk menu, hoeveel water, welke tablet). Staat het niet in de handleiding, laat die velden dan weg.
+2. Zoek alleen online wat niet op de foto's staat: welke instellingen de gebruiker op DIT model zelf kan aanpassen (met bereik, bijvoorbeeld maalgraad 1 tot 13, en of lager fijner is), en hoe vaak ontkalken en reinigen. Zet bij "reinigen_stappen" en "ontkalken_stappen" het reinigings- en ontkalkingsprogramma uit de handleiding van dit model, stap voor stap, één korte handeling per stap. Noem per stap precies welke knop je indrukt (en hoe lang), welk lampje, symbool of welke melding je ziet, hoeveel water en welke tablet of ontkalker, en hoe lang je wacht. Staat het niet in de handleiding, laat die velden dan weg.
 3. Begin bij de handleiding of website van de fabrikant. Controleer met één onafhankelijke bron (bijvoorbeeld Consumentenbond, Which?, Stiftung Warentest of een gespecialiseerde koffiesite) alleen als de fabrikant iets onduidelijk laat. Hooguit 3 bronnen; noem ze bij "bronnen".
 4. Niet zeker? Zet het in "onzeker_over" en verzin niets. Weet je een veld niet, laat het dan weg.
 
@@ -47,10 +47,10 @@ Doe dit, zo zuinig mogelijk:
 1. Lees eerst alles wat op de zak staat: naam, brander, herkomst (land, regio, boerderij), variëteit, verwerking, branding, smaaknotities, keurmerken, gewicht en vooral de BRANDDATUM.
 2. Zoek alleen online wat niet op de zak staat en nog niet bekend is. Begin bij de website van de brander; een onafhankelijke bron alleen als dat nodig is. Hooguit 3 bronnen; noem ze bij "bronnen". Staat alles al op de zak, zoek dan niets op.
 3. "verpakking": stazak (staat rechtop, onderaan breder), blokbodem (rechthoekig, platte bodem), papier (papieren zak met ventiel en omgevouwen bovenkant), blik of capsuledoos.
-4. "weetje": één korte, leuke zin over de herkomst of de boon. "prijs_eur" en "prijs_gewicht_g": de prijs van deze zak (staat hij niet op de zak, kijk dan alleen op de site van de brander of een grote winkel). Vind je alleen een prijsrange of een vergelijkbaar product, neem dan het gemiddelde en zet "prijs_bron": "schatting"; anders "gevonden". Niets gevonden: laat de prijsvelden weg.
+4. "huismerk_van": alleen invullen als dit een huismerk van een supermarkt is (bijvoorbeeld Bellarom = Lidl); anders weglaten. "weetje": één korte, leuke zin over de herkomst of de boon. "prijs_eur" en "prijs_gewicht_g": de prijs van deze zak (staat hij niet op de zak, kijk dan alleen op de site van de brander of een grote winkel). Vind je alleen een prijsrange of een vergelijkbaar product, neem dan het gemiddelde en zet "prijs_bron": "schatting"; anders "gevonden". Niets gevonden: laat de prijsvelden weg.
 5. Niet zeker of staat het niet op de zak? Laat het veld weg of zet null, en zet het in "onzeker_over". Verzin niets.
 6. "brand_datum" is ALLEEN een datum die expliciet de branddatum is ("gebrand op", "roasted on", "tostado el", "torrefatto il"). Een houdbaarheidsdatum ("THT", "ten minste houdbaar tot", "best before", "vence", "consumir antes de", "da consumarsi entro") hoort bij "tht_datum". Een lotnummer ("lot", "lote", "L:") is nooit een datum.
-7. "gemalen" is true bij gemalen koffie ("gemalen", "ground", "molido", "macinato"). "keurmerk" is true bij elk keurmerk; zet daarnaast "rainforest" (Rainforest Alliance of UTZ), "bird_friendly" (Smithsonian Bird Friendly) en "vierc" (4C) op true als dat keurmerk op de zak staat. "gearomatiseerd" bij toegevoegd aroma, "oploskoffie" bij instant.
+7. "gemalen" is true bij gemalen koffie ("gemalen", "ground", "molido", "macinato"). "keurmerk" is true bij elk keurmerk; zet daarnaast "rainforest" (Rainforest Alliance of UTZ), "bird_friendly" (Smithsonian Bird Friendly), "demeter", "fair_for_life", "fairtrade_usa" (Fair Trade Certified) en "vierc" (4C) op true als dat keurmerk op de zak staat. "gearomatiseerd" bij toegevoegd aroma, "oploskoffie" bij instant.
 
 Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Geen uitleg, inleiding of samenvatting; die laat de app zelf zien. Tekst in de velden in het Nederlands. Formaat:
 
@@ -59,6 +59,7 @@ Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Ko
   "soort": "bonen",
   "naam": "",
   "brander": "",
+  "huismerk_van": "",
   "brander_land": "",
   "land": "",
   "regio": "",
@@ -80,6 +81,9 @@ Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Ko
   "keurmerk": false,
   "rainforest": false,
   "bird_friendly": false,
+  "demeter": false,
+  "fair_for_life": false,
+  "fairtrade_usa": false,
   "vierc": false,
   "gearomatiseerd": false,
   "oploskoffie": false,
@@ -98,6 +102,37 @@ Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Ko
 }
 
 // Haal het JSON-blok uit een (geplakt) Claude-antwoord. Verdraagt slimme aanhalingstekens en komma's aan het eind.
+// Alleen de reinigings- en ontkalkstappen uit de handleiding, voor een apparaat dat al bekend is.
+export function handleidingPrompt(d) {
+  const naam = [d.merk, d.model].filter(Boolean).join(' ') || 'mijn koffieapparaat';
+  return `Je helpt mij met mijn koffie-app "Koffie Maestro". Zoek de handleiding van: ${naam}${d.typenummer ? ` (typenummer ${d.typenummer})` : ''}.
+
+Doe dit, zo zuinig mogelijk:
+1. Zoek de officiële handleiding van dit model, bij voorkeur op de site van de fabrikant (pdf). Lukt dat niet, dan een betrouwbare handleidingensite. Hooguit 3 bronnen.
+2. Haal er alleen het reinigingsprogramma en het ontkalkingsprogramma uit, stap voor stap, één korte handeling per stap, in het Nederlands.
+3. Noem per stap precies: welke knop je indrukt (en hoe lang), welk lampje, symbool of welke melding je ziet of moet afwachten, hoeveel water en welke tablet of ontkalker, en hoe lang je wacht.
+4. Verzin niets. Vind je de handleiding niet, of staat een programma er niet in, laat die stappen dan leeg en zet "gevonden" op false.
+
+Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Formaat:
+
+\`\`\`json
+{
+  "soort": "handleiding",
+  "gevonden": true,
+  "reinigen_stappen": ["..."],
+  "ontkalken_stappen": ["..."],
+  "handleiding": {"titel": "", "url": ""}
+}
+\`\`\``;
+}
+export function normalizeHandleiding(j) {
+  const arr = v => Array.isArray(v) ? v.map(String).map(x => x.trim()).filter(Boolean) : [];
+  const h = j.handleiding && typeof j.handleiding === 'object' ? j.handleiding : {};
+  const reinigen_stappen = arr(j.reinigen_stappen), ontkalken_stappen = arr(j.ontkalken_stappen);
+  return { gevonden: j.gevonden !== false && (reinigen_stappen.length > 0 || ontkalken_stappen.length > 0), reinigen_stappen, ontkalken_stappen,
+    handleiding: h.url || h.titel ? { titel: String(h.titel || 'Handleiding'), url: /^https?:\/\//.test(h.url || '') ? h.url : '' } : null };
+}
+
 export function parseClaudeAnswer(text) {
   if (!text || !text.trim()) throw new Error('Er is nog niets geplakt.');
   let t = text.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/ /g, ' ');
@@ -143,12 +178,13 @@ export function normalizeBean(j) {
   let date = isDate(j.brand_datum) ? j.brand_datum : '';
   if (date && (date === tht || new Date(date) > new Date(Date.now() + 864e5))) date = '';
   return {
+    winkel: j.huismerk_van ? String(j.huismerk_van) : '',
     naam: j.naam || '', brander: j.brander || '', brander_land: j.brander_land || '', land: j.land || '', regio: j.regio || '', boerderij: j.boerderij || '',
     varieteit: j.varieteit || j['variëteit'] || '', proces: j.proces || '', branding: ['licht', 'medium', 'donker', 'zeer donker'].includes(j.branding) ? j.branding : '',
     brand_datum: date, tht_datum: tht, gemalen: bool(j.gemalen), gewicht_g: Number(j.gewicht_g) || null, smaaknotities: Array.isArray(j.smaaknotities) ? j.smaaknotities.map(String) : [],
     arabica_procent: isFinite(j.arabica_procent) && j.arabica_procent !== null ? Number(j.arabica_procent) : null,
     robusta: bool(j.robusta) || (isFinite(j.arabica_procent) && j.arabica_procent !== null && Number(j.arabica_procent) < 100),
-    single_origin: bool(j.single_origin), fairtrade: bool(j.fairtrade), biologisch: bool(j.biologisch), cafeinevrij: bool(j.cafeinevrij), keurmerk: bool(j.keurmerk) || bool(j.fairtrade) || bool(j.biologisch) || bool(j.rainforest) || bool(j.bird_friendly) || bool(j.vierc), rainforest: bool(j.rainforest), birdfriendly: bool(j.bird_friendly), vierc: bool(j.vierc), gearomatiseerd: bool(j.gearomatiseerd), oploskoffie: bool(j.oploskoffie),
+    single_origin: bool(j.single_origin), fairtrade: bool(j.fairtrade), biologisch: bool(j.biologisch), cafeinevrij: bool(j.cafeinevrij), keurmerk: bool(j.keurmerk) || bool(j.fairtrade) || bool(j.biologisch) || bool(j.rainforest) || bool(j.bird_friendly) || bool(j.vierc) || bool(j.demeter) || bool(j.fair_for_life) || bool(j.fairtrade_usa), rainforest: bool(j.rainforest), birdfriendly: bool(j.bird_friendly), vierc: bool(j.vierc), demeter: bool(j.demeter), fairforlife: bool(j.fair_for_life), fairtradeusa: bool(j.fairtrade_usa), gearomatiseerd: bool(j.gearomatiseerd), oploskoffie: bool(j.oploskoffie),
     geschikt_voor: Array.isArray(j.geschikt_voor) ? j.geschikt_voor.map(String) : [], beschrijving: j.beschrijving || '', weetje: j.weetje || '',
     verpakking: ({ zak: 'stazak', blok: 'blokbodem', rol: 'papier', doos: 'capsuledoos' })[j.verpakking] || (['stazak', 'blokbodem', 'papier', 'blik', 'capsuledoos'].includes(j.verpakking) ? j.verpakking : ''),
     ...(() => { const pr = parseFloat(String(j.prijs_eur ?? '').replace(',', '.')); const ok = isFinite(pr) && pr > 0; return { prijs: ok ? Math.round(pr * 100) / 100 : null, prijs_gewicht_g: ok ? Number(j.prijs_gewicht_g) || Number(j.gewicht_g) || null : null, prijs_bron: ok ? (j.prijs_bron === 'schatting' ? 'schatting' : 'gevonden') : '' }; })(),

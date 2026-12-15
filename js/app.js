@@ -7,7 +7,8 @@ import { library, devicePage } from './views/devices.js';
 import { scan } from './views/scan.js';
 import { extrasSheet } from './views/menus.js';
 import { idealeBonen } from './views/ideaal.js';
-import { onderhoudFlow } from './views/onderhoud.js';
+import { onderhoudFlow, handleidingPage } from './views/onderhoud.js';
+import { marchi } from './views/marchi.js';
 import { showWhatsNew } from './views/nieuw.js';
 import { dispensa, archivio, beanPage, beanForm } from './views/beans.js';
 import { perfeziona } from './views/perfeziona.js';
@@ -40,6 +41,8 @@ function route() {
     case 'bonen': v = seg[2] === 'bewerk' ? beanForm(seg[1]) : beanPage(seg[1]); tab = 'dispensa'; break;
     case 'bonen-nieuw': v = beanForm(); tab = 'dispensa'; break;
     case 'perfeziona': v = perfeziona(params); break;
+    case 'marchi': v = marchi(); tab = 'barista'; break;
+    case 'handleiding': v = handleidingPage(seg[1], params); break;
     case 'onderhoud': v = onderhoudFlow(seg[1], seg[2] === 'ontkalken' ? 'ontkalken' : 'reinigen', params); break;
     case 'ideale-bonen': v = idealeBonen(params); tab = 'dispensa'; break;
     default: v = home();

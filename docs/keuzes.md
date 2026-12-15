@@ -109,3 +109,21 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
   - Zonder handleidingstappen gebruikt de app algemene stappen per soort apparaat (js/data/schoonmaak.js), met de melding dat de handleiding voorgaat.
   - Al gescande apparaten hebben nog geen handleidingstappen; opnieuw scannen haalt ze op.
 - **Novità**: na een update zie je één keer een kort lijstje van wat nieuw is. Nieuwe gebruikers zonder apparaten of bonen krijgen het niet. Het venster komt vóór tips en traguardi.
+
+## Versie 1.6
+
+- **Vestiti op de iPhone**: de vakjes waren vierkant vastgezet; een naam van twee regels maakte ze hoger, en Safari schoof het volgende raster eroverheen. Nu groeien de vakjes mee en blijven drie kolommen binnen het scherm.
+- **Piston cowboy**: naam aangepast op verzoek van Arno.
+- **Achtergronden per tabblad**: elk een eigen landschap en eigen licht.
+  - La Postazione: Toscane in het gouden uur, weg in perspectief met cipressenlaan naar de boerderij.
+  - La Dispensa: wijngaarden van de Langhe in roze schemer, dorpje met toren.
+  - L'Archivio: Comomeer in het blauwe uur, villa met cipressen, zeilbootje, maan.
+  - Bonenpagina (gearchiveerd): Umbrisch heuveldorp met olijfbomen.
+- **Stappen uit de handleiding**: bij algemene stappen staat "Haal stappen uit de handleiding". De app geeft een korte vraag met merk, model en typenummer; Claude zoekt alleen de handleiding en geeft per stap knop, lampje/melding, hoeveelheid en wachttijd. Werkt ook voor apparaten uit de bibliotheek. Vindt Claude niets, dan blijven de algemene stappen staan. De link naar de handleiding staat bij Manutenzione. Dezelfde detaileis zit nu ook in de gewone scanvraag.
+- **Plusjes op de toonbank**: groot plusje alleen waar machine of bonen ontbreken, anders alleen het tandwiel. Het kleine plusje naast de machine verdwijnt zodra er een melkopschuimer is (molen of extra kan dan via het tandwiel of de grote plus onderin).
+- **Lidl fan**: traguardo voor bonen van de Lidl, herkend aan merk/brander/naam (Lidl, Bellarom, Fairglobe) of het nieuwe scanveld "huismerk_van". Beloning: Borsa della spesa (blauwe boodschappentas met geel, in de hand), zonder logo.
+- **I marchi** (#/marchi, via Il Barista, Consigli verdi en de bonenpagina): per keurmerk wat het regelt, oordeel van de Keurmerkenwijzer van Milieu Centraal (vernieuwd september 2025), wat onderzoek zegt, en de punten.
+- **Keurmerkpunten nieuw**: per zak beste natuurkeurmerk + beste boerenkeurmerk (js/data/marchi.js). Natuur: Bird Friendly 3; biologisch, Demeter, Rainforest Alliance 2; 4C 1. Boer: Fairtrade, Fair for Life, Fair Trade USA 2; Rainforest Alliance 1. Onbekend logo 1. Drempels Certificato daardoor 8/25/60 (was 6/20/50). Al behaalde traguardi blijven staan.
+- Scan herkent nu ook Demeter, Fair for Life en Fair Trade USA.
+- **"Claude twijfelde over" wegklikken**: kruisje rechts in de melding op de apparaatpagina; blijft weg (d.twijfel_weg).
+- **Bonenstapeltje weg** (Arno vond het lelijk): geen stapeltje bonen of gemalen koffie meer naast de zak, op de toonbank en op de bonenpagina.
