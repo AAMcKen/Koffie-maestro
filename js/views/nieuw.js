@@ -1,0 +1,23 @@
+// Eenmalig na een update: kort overzicht van wat nieuw is.
+import { sheet, sheetOpen, esc } from '../ui.js';
+import { state, save } from '../store.js';
+
+export const APP_VERSION = '1.5';
+const NIEUW = {
+  '1.5': ['Verwijderen van apparaten en bonen werkt weer.', 'Reinigen en ontkalken stap voor stap, met de stappen uit je handleiding als die bekend zijn.', 'Na een update zie je voortaan één keer wat er nieuw is.'],
+};
+const num = v => (v || '0').split('.').map(Number).reduce((a, n) => a * 1000 + n, 0);
+
+export function showWhatsNew() {
+  const seen = state.ui.gezienVersie;
+  const hasData = state.apparaten.length || state.bonen.length;
+  if (seen === APP_VERSION) return false;
+  state.ui.gezienVersie = APP_VERSION; save();
+  if (!hasData || sheetOpen()) return false;
+  const items = Object.entries(NIEUW).filter(([v]) => num(v) > num(seen)).flatMap(([, l]) => l);
+  if (!items.length) return false;
+  sheet(`<p class="eyebrow center">Versie ${APP_VERSION}</p><h2 class="title center" style="margin-top:0">Novità</h2>
+    <ul class="small" style="padding-left:18px">${items.map(i => `<li style="margin:6px 0">${esc(i)}</li>`).join('')}</ul>
+    <button class="btn block primary" data-ok>Andiamo!</button>`, { onMount: (el, close) => { el.querySelector('[data-ok]').onclick = close; } });
+  return true;
+}
