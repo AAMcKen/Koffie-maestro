@@ -119,3 +119,4 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
   - La Dispensa: wijngaarden van de Langhe in roze schemer, dorpje met toren.
   - L'Archivio: Comomeer in het blauwe uur, villa met cipressen, zeilbootje, maan.
   - Bonenpagina (gearchiveerd): Umbrisch heuveldorp met olijfbomen.
+- **Stappen uit de handleiding**: bij algemene stappen staat "Haal stappen uit de handleiding". De app geeft een korte vraag met merk, model en typenummer; Claude zoekt alleen de handleiding en geeft per stap knop, lampje/melding, hoeveelheid en wachttijd. Werkt ook voor apparaten uit de bibliotheek. Vindt Claude niets, dan blijven de algemene stappen staan. De link naar de handleiding staat bij Manutenzione. Dezelfde detaileis zit nu ook in de gewone scanvraag.

@@ -4,7 +4,7 @@ import { state, save } from '../store.js';
 
 export const APP_VERSION = '1.6';
 const NIEUW = {
-  '1.6': ['Elk tabblad heeft een eigen Italiaans landschap: Toscane, de Langhe en het Comomeer.', 'Vestiti staat weer netjes op de iPhone.', 'Pistol cowboy heet nu Piston cowboy.'],
+  '1.6': ['Reinigen en ontkalken: haal met één vraag aan Claude de stappen uit je handleiding, met knoppen en lampjes. Werkt ook voor apparaten uit de bibliotheek.', 'Elk tabblad heeft een eigen Italiaans landschap: Toscane, de Langhe en het Comomeer.', 'Vestiti staat weer netjes op de iPhone.', 'Pistol cowboy heet nu Piston cowboy.'],
   '1.5': ['Verwijderen van apparaten en bonen werkt weer.', 'Reinigen en ontkalken stap voor stap, met de stappen uit je handleiding als die bekend zijn.', 'Na een update zie je voortaan één keer wat er nieuw is.'],
 };
 const num = v => (v || '0').split('.').map(Number).reduce((a, n) => a * 1000 + n, 0);

@@ -104,6 +104,7 @@ export function devicePage(id) {
         <label class="f" style="margin:0"><span>Reinigen elke (weken)</span><input type="number" min="0" max="52" inputmode="numeric" data-mt="reinigen_weken" value="${esc(d.onderhoud?.reinigen_weken ?? 0)}"></label>
         <label class="f" style="margin:0"><span>Ontkalken elke (weken)</span><input type="number" min="0" max="52" inputmode="numeric" data-mt="ontkalken_weken" value="${esc(d.onderhoud?.ontkalken_weken ?? 0)}"></label>
       </div>
+      ${d.onderhoud?.handleiding?.url ? `<p class="small" style="margin:12px 0 0">${icon('book')} <a href="${esc(d.onderhoud.handleiding.url)}" target="_blank" rel="noopener">${esc(d.onderhoud.handleiding.titel)}</a></p>` : ''}
       ${['reinigen', 'ontkalken'].filter(k => stepsFor(d, k)).map(k => `<a class="btn block ${k === 'reinigen' ? 'primary' : 'ghost'}" style="margin-top:12px" href="#/onderhoud/${d.id}/${k}">${icon('check')} Start ${k === 'reinigen' ? 'reinigingsprogramma' : 'ontkalkprogramma'}</a>`).join('')}
       ${tasks.length ? `<button class="btn block ghost" style="margin-top:12px" data-act="ics">${icon('cal')} Zet in agenda</button>` : ''}
       ${d.onderhoud?.instructies?.length ? `<h3>Zo doe je het</h3><ol class="small" style="padding-left:18px;margin:0">${d.onderhoud.instructies.map(i => `<li style="margin:4px 0">${esc(i)}</li>`).join('')}</ol>` : ''}
