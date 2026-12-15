@@ -7,9 +7,9 @@ const count = (arr, f) => arr.filter(f).length;
 const activeMachine = s => s.apparaten.find(a => a.id === s.actief.machine);
 const uniq = (arr) => new Set(arr.filter(Boolean).map(x => x.trim().toLowerCase())).size;
 const tipDone = (s, id) => s.tips[id]?.gedaan ? 1 : 0;
-// Punten per zak naar betrouwbaarheid van het keurmerk (zie docs/keuzes.md en de tip Certificato):
-// Bird Friendly 3; biologisch, Fairtrade, Rainforest Alliance 2; 4C of een ander keurmerk 1. Per zak telt het hoogste.
-export const certPoints = b => Math.max(b.birdfriendly ? 3 : 0, (b.biologisch || b.fairtrade || b.rainforest) ? 2 : 0, (b.vierc || b.keurmerk) ? 1 : 0);
+// Punten per zak naar betrouwbaarheid van het keurmerk: zie js/data/marchi.js en de pagina I marchi.
+import { certPoints, CERT_GOALS } from './data/marchi.js';
+export { certPoints };
 const certTotal = s => all(s).reduce((t, b) => t + certPoints(b), 0);
 // Werelddelen voor Il Sommelier (koffielanden).
 const CONTINENT = [
@@ -64,9 +64,9 @@ export const ACHIEVEMENTS = [
   { id: 'eco', naam: 'Modalità Eco', nl: 'Zuinig aan', hoe: 'Groene tip: de eco-stand van je machine aanzetten.', item: 'spina', goal: 1, val: s => tipDone(s, 'eco'), groen: true },
   { id: 'riciclo', naam: 'Riciclo', nl: 'Recycler', hoe: 'Groene tip: aluminium cupjes inleveren.', item: 'riciclo', goal: 1, val: s => tipDone(s, 'riciclo'), groen: true },
   { id: 'quanto', naam: 'Quanto Basta', nl: 'Precies genoeg melk', hoe: 'Groene tip: niet meer melk opschuimen dan je nodig hebt.', item: 'lattiera', goal: 1, val: s => tipDone(s, 'quanto'), groen: true },
-  { id: 'certificato', naam: 'Certificato', nl: 'Met keurmerk · brons', hoe: '6 keurmerkpunten. Betrouwbaardere keurmerken geven meer punten: Bird Friendly 3; biologisch, Fairtrade en Rainforest Alliance 2; 4C of ander keurmerk 1.', item: 'piantagione', goal: 6, val: certTotal, groen: true, trede: 1 },
-  { id: 'certificato2', naam: 'Certificato Argento', nl: 'Met keurmerk · zilver', hoe: '20 keurmerkpunten.', item: 'piantagione2', goal: 20, val: certTotal, groen: true, trede: 2 },
-  { id: 'certificato3', naam: 'Certificato Oro', nl: 'Met keurmerk · goud', hoe: '50 keurmerkpunten.', item: 'piantagione3', goal: 50, val: certTotal, groen: true, trede: 3 },
+  { id: 'certificato', naam: 'Certificato', nl: 'Met keurmerk · brons', hoe: `${CERT_GOALS[0]} keurmerkpunten. Per zak: beste natuurkeurmerk plus beste boerenkeurmerk. Zie I marchi.`, item: 'piantagione', goal: CERT_GOALS[0], val: certTotal, groen: true, trede: 1 },
+  { id: 'certificato2', naam: 'Certificato Argento', nl: 'Met keurmerk · zilver', hoe: `${CERT_GOALS[1]} keurmerkpunten.`, item: 'piantagione2', goal: CERT_GOALS[1], val: certTotal, groen: true, trede: 2 },
+  { id: 'certificato3', naam: 'Certificato Oro', nl: 'Met keurmerk · goud', hoe: `${CERT_GOALS[2]} keurmerkpunten.`, item: 'piantagione3', goal: CERT_GOALS[2], val: certTotal, groen: true, trede: 3 },
   { id: 'uccelli', naam: 'Amico degli Uccelli', nl: 'Vogelvriend', hoe: 'Een zak met het Smithsonian Bird Friendly-keurmerk gescand, het strengste keurmerk voor natuur op de plantage.', item: 'uccellino', goal: 1, val: s => count(all(s), b => b.birdfriendly), groen: true },
   { id: 'eroeverde', naam: 'Eroe Verde', nl: 'Groene held', hoe: '4 andere groene achievements behaald.', item: 'verde', goal: 4, val: s => ['cialda', 'lattev', 'spegni', 'fungo', 'eroelocale', 'biologico', 'commercio', 'certificato', 'uccelli', 'filtro', 'eco', 'riciclo', 'quanto'].filter(id => s.behaald[id]).length, groen: true },
   // altijd beschikbaar

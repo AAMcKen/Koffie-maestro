@@ -54,6 +54,7 @@ export function barista() {
       <p class="center"><a class="linkbtn" href="#/successi">Alle ${visible.length} traguardi (${done.length} behaald)</a></p>
       <div class="card" style="padding:4px 14px;margin-top:18px">
         <a class="row" href="#/verdi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('leaf')}</span><span class="grow"><span class="t">Consigli verdi</span><span class="s">${greenDone} van ${TIPS.length} groene tips</span></span>${icon('chev', 'chev')}</a>
+        <a class="row" href="#/marchi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('check')}</span><span class="grow"><span class="t">I marchi</span><span class="s">Welke keurmerken het betrouwbaarst zijn</span></span>${icon('chev', 'chev')}</a>
         <a class="row" href="#/impostazioni" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${icon('gear')}</span><span class="grow"><span class="t">Impostazioni</span><span class="s">Back-up</span></span>${icon('chev', 'chev')}</a>
       </div>`,
   };
@@ -145,6 +146,7 @@ export function verdi() {
   return {
     landscape: 'none',
     html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow" style="color:var(--green)">Groene tips</p><h1 class="title">Consigli verdi</h1>
+      <a class="row" href="#/marchi" style="text-decoration:none;color:inherit"><span class="grow"><span class="t">I marchi</span><br><span class="s">Welke keurmerken het betrouwbaarst zijn</span></span>${icon('chev', 'chev')}</a>
       ${TIPS.map(t => { const st = state.tips[t.id] || {}; return `<a class="row" href="#/verdi/${t.id}" style="text-decoration:none;color:inherit"><span class="medal2 ${st.gedaan ? '' : 'locked'}" style="margin-right:4px">${medal(ACHIEVEMENTS.find(a => a.id === t.id))}</span><span class="grow"><span class="t">${esc(t.naam)}</span><br><span class="s">${esc(t.vraag)}</span></span>${st.gedaan ? '<span class="pill green">fatto</span>' : ''}${icon('chev', 'chev')}</a>`; }).join('')}`,
     mount(root) { root.onclick = e => { if (e.target.closest('[data-act="back"]')) go('/barista'); }; },
   };

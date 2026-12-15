@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { certPoints } from '../js/data/marchi.js';
+assert.equal(certPoints({}), 0);
+assert.equal(certPoints({ keurmerk: true }), 1);
+assert.equal(certPoints({ vierc: true, keurmerk: true }), 1);
+assert.equal(certPoints({ biologisch: true }), 2);
+assert.equal(certPoints({ fairtrade: true }), 2);
+assert.equal(certPoints({ biologisch: true, fairtrade: true }), 4);
+assert.equal(certPoints({ rainforest: true }), 3);
+assert.equal(certPoints({ birdfriendly: true, biologisch: true }), 3);
+assert.equal(certPoints({ birdfriendly: true, fairtrade: true }), 5);
+console.log('marchi: alle tests geslaagd');
