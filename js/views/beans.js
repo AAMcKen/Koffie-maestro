@@ -1,7 +1,7 @@
 import { certPoints } from '../data/marchi.js';
 import { state, save, uid, shrinkPhoto } from '../store.js';
 import { esc, toast, confirmDialog, sheet, fmtDate, daysSince, isoDay } from '../ui.js';
-import { icon, drawBag, drawPile, BAG_SHAPES } from '../drawings.js';
+import { icon, drawBag, BAG_SHAPES } from '../drawings.js';
 import { actionBar } from './menus.js';
 import { SOORT_INFO, VARIETEIT_INFO, PROCES_INFO, lookup, prijsPerKop } from '../data/types.js';
 import { loadMap, originMap } from '../map.js';
@@ -64,7 +64,7 @@ export function beanPage(id) {
     landscape: archived ? 'borgo' : 'vigneto',
     html: `<button class="back" data-act="back">${icon('back')} Terug</button>
       ${archived ? '' : actionBar('bonen')}
-      <div class="beanhero">${drawBag(b)}${drawPile(!!b.gemalen)}</div>
+      <div class="beanhero">${drawBag(b)}</div>
       <p class="center" style="margin:-2px 0 4px"><button class="linkbtn" data-act="zakje">Vorm en kleur aanpassen</button></p>
       <p class="eyebrow center">${esc([b.brander, archived ? "L'Archivio" : state.actief.bonen === b.id ? 'in uso' : 'La Dispensa'].filter(Boolean).join(' · '))}</p>
       <h1 class="title center">${esc(b.naam || 'Bonen')}</h1>

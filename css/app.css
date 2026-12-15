@@ -242,7 +242,6 @@ h1.hello.line{font-size:36px;line-height:1.15;margin:12px 0 6px}
 .toonbank .it.bg{height:160px;width:146px;margin-left:-44px;z-index:4}
 .toonbank .it.m + .it.bg{margin-left:-30px}
 .toonbank.leeg .it.bg{margin-left:-10px}
-.toonbank .pilewrap{width:62px;height:42px;margin-left:-48px;z-index:5;cursor:default}
 .toonbank .empty svg{opacity:.35}
 .toonbank .streep{height:2.5px;background:var(--ink);border-radius:2px}
 .toonbank .dots{position:relative;height:0}
@@ -253,7 +252,6 @@ h1.hello.line{font-size:36px;line-height:1.15;margin:12px 0 6px}
 .actbar{display:flex;gap:10px;margin:2px 0 16px}.actbar .btn{flex:1}
 .beanhero{display:flex;align-items:flex-end;justify-content:center;margin:6px 0 4px}
 .beanhero svg.bag{width:124px;height:148px}
-.beanhero svg.pile{width:62px;height:42px;margin-left:-42px;position:relative;z-index:2;margin-bottom:6px}
 .tags.center{text-align:center}
 .mapcard{padding:12px}.mapcard svg{display:block;width:100%;height:auto;border-radius:10px}.mapcard.nomap [data-map]{display:none}.mapcard.nomap p{margin-top:0!important}
 .kv2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.kv2 small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.kv2 b{font-weight:500}

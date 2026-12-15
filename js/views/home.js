@@ -1,6 +1,6 @@
 import { state, save } from '../store.js';
 import { esc, sheet, toast } from '../ui.js';
-import { drawMachine, drawBag, drawPile, icon } from '../drawings.js';
+import { drawMachine, drawBag, icon } from '../drawings.js';
 import { GEAR_ICON, addDeviceSheet, addBeanSheet, extrasSheet } from './menus.js';
 import { today, italianDate } from '../data/quotes.js';
 import { activeMachine, activeBean, activeGrinder, activeFrother, label, maintenanceDue, go, groundWarning } from '../core.js';
@@ -30,7 +30,7 @@ export function home() {
     m ? `<a class="it m" href="#/apparaat/${m.id}" aria-label="${esc(label(m))}">${drawMachine(m.type, m.look, { aanrecht: true })}</a>`
       : `<button class="it m empty" data-act="add-machine" aria-label="Machine toevoegen">${drawMachine('volautomaat', {}, { aanrecht: true })}</button>`,
     ...(m ? [g, fr].filter(Boolean).map(d => `<a class="it x ${d.categorie}" href="#/apparaat/${d.id}" aria-label="${esc(label(d))}">${drawMachine(d.type, d.look, { aanrecht: true })}</a>`) : []),
-    b ? `<a class="it bg" href="#/bonen/${b.id}" aria-label="${esc(b.naam || 'Bonen')}">${drawBag(b, { aanrecht: true })}</a><span class="it pilewrap">${drawPile(!!b.gemalen)}</span>`
+    b ? `<a class="it bg" href="#/bonen/${b.id}" aria-label="${esc(b.naam || 'Bonen')}">${drawBag(b, { aanrecht: true })}</a>`
       : `<button class="it bg empty" data-act="add-bean" aria-label="Bonen toevoegen">${drawBag({}, { aanrecht: true })}</button>`,
   ];
   const dots = `<div class="dots">
