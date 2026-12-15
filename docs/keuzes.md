@@ -109,3 +109,13 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
   - Zonder handleidingstappen gebruikt de app algemene stappen per soort apparaat (js/data/schoonmaak.js), met de melding dat de handleiding voorgaat.
   - Al gescande apparaten hebben nog geen handleidingstappen; opnieuw scannen haalt ze op.
 - **Novità**: na een update zie je één keer een kort lijstje van wat nieuw is. Nieuwe gebruikers zonder apparaten of bonen krijgen het niet. Het venster komt vóór tips en traguardi.
+
+## Versie 1.6
+
+- **Vestiti op de iPhone**: de vakjes waren vierkant vastgezet; een naam van twee regels maakte ze hoger, en Safari schoof het volgende raster eroverheen. Nu groeien de vakjes mee en blijven drie kolommen binnen het scherm.
+- **Piston cowboy**: naam aangepast op verzoek van Arno.
+- **Achtergronden per tabblad**: elk een eigen landschap en eigen licht.
+  - La Postazione: Toscane in het gouden uur, weg in perspectief met cipressenlaan naar de boerderij.
+  - La Dispensa: wijngaarden van de Langhe in roze schemer, dorpje met toren.
+  - L'Archivio: Comomeer in het blauwe uur, villa met cipressen, zeilbootje, maan.
+  - Bonenpagina (gearchiveerd): Umbrisch heuveldorp met olijfbomen.
