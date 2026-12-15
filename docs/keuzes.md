@@ -127,3 +127,7 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 - Scan herkent nu ook Demeter, Fair for Life en Fair Trade USA.
 - **"Claude twijfelde over" wegklikken**: kruisje rechts in de melding op de apparaatpagina; blijft weg (d.twijfel_weg).
 - **Bonenstapeltje weg** (Arno vond het lelijk): geen stapeltje bonen of gemalen koffie meer naast de zak, op de toonbank en op de bonenpagina.
+
+## Versie 1.7
+
+- **I marchi**: begint met uitleg dat keurmerken verschillen (natuur of boer, echt keurmerk of logo, kies een topkeurmerk). Jouw punten staan lager op de pagina (Arno: de uitleg is belangrijker dan de punten).
