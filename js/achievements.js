@@ -9,6 +9,7 @@ const uniq = (arr) => new Set(arr.filter(Boolean).map(x => x.trim().toLowerCase(
 const tipDone = (s, id) => s.tips[id]?.gedaan ? 1 : 0;
 // Punten per zak naar betrouwbaarheid van het keurmerk: zie js/data/marchi.js en de pagina I marchi.
 import { certPoints, CERT_GOALS } from './data/marchi.js';
+import { TIPS } from './tips.js';
 export { certPoints };
 const certTotal = s => all(s).reduce((t, b) => t + certPoints(b), 0);
 // Werelddelen voor Il Sommelier (koffielanden).
@@ -82,6 +83,13 @@ export const ACHIEVEMENTS = [
   { id: 'lidlfan', naam: 'Lidl fan', nl: 'Fan van de Lidl', hoe: 'Bonen van de Lidl gescand (ook huismerken als Bellarom en Fairglobe).', item: 'spesa', goal: 1, val: s => count(all(s), b => /\b(lidl|bellarom|fairglobe)\b/i.test([b.brander, b.merk, b.naam, b.winkel].filter(Boolean).join(' '))) },
   { id: 'carbonaro', naam: 'Carbonaro', nl: 'De kolenbrander', hoe: 'Een zeer donkere branding gescand.', item: 'fuliggine', goal: 1, val: s => count(all(s), b => b.branding === 'zeer donker') },
   { id: 'poligamo', naam: 'Poligamo', nl: 'Veelwijverij', hoe: '3 of meer verschillende zetmethodes in je postazione.', item: 'anelli', goal: 3, val: brewTypes },
+  // Cornici: grotere mijlpalen
+  { id: 'dispensiere', naam: 'Il Dispensiere', nl: 'De voorraadmeester', hoe: '25 zakken bonen gescand.', item: 'ulivo', goal: 25, val: s => s.bonen.length },
+  { id: 'scultore', naam: 'Lo Scultore', nl: 'De beeldhouwer', hoe: '10 keer "Perfetto!" in Perfeziona.', item: 'marmo', goal: 10, val: s => s.tellers.perfetto },
+  { id: 'mosaico', naam: 'Il Mosaico', nl: 'Het mozaïek', hoe: 'Bonen uit 10 verschillende landen.', item: 'mosaico', goal: 10, val: s => uniq(all(s).map(b => b.land)) },
+  { id: 'laureato', naam: 'Laureato Verde', nl: 'Groen afgestudeerd', hoe: 'Alle groene tips die voor jou gelden afgerond met "D\'accordo!" (minstens 4).', item: 'alloro', goal: 1, val: s => { const rel = TIPS.filter(t => { try { return t.trigger(s); } catch { return false; } }); return rel.length >= 4 && rel.every(t => s.tips[t.id]?.gedaan) ? 1 : 0; }, groen: true },
+  { id: 'splendente', naam: 'Splendente', nl: 'Stralend schoon', hoe: '10 keer een reinigings- of ontkalkprogramma helemaal doorlopen.', item: 'maiolica', goal: 10, val: s => s.tellers.programma || 0 },
+  { id: 'tuttoincasa', naam: 'Tutto in Casa', nl: 'Alles in huis', hoe: 'Een machine, een molen én een melkopschuimer in je postazione.', item: 'rame', goal: 1, val: s => ['machine', 'molen', 'opschuimer'].every(c => s.apparaten.some(a => a.categorie === c)) ? 1 : 0 },
   { id: 'maestro', naam: 'Il Maestro', nl: 'De meester', hoe: 'Alle andere traguardi behaald.', item: 'cornice', goal: 1, val: s => ACHIEVEMENTS.filter(a => !a.hidden && a.id !== 'maestro' && s.behaald[a.id]).length },
   { id: 'base', naam: 'Benvenuto', nl: 'Welkom', hoe: 'Gewoon de app openen.', item: 'foglie', goal: 1, val: () => 1, hidden: true },
 ];

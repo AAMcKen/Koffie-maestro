@@ -132,3 +132,11 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 
 - **I marchi**: begint met uitleg dat keurmerken verschillen (natuur of boer, echt keurmerk of logo, kies een topkeurmerk). Jouw punten staan lager op de pagina (Arno: de uitleg is belangrijker dan de punten).
 - **Reuzeblaadje op de bonenpagina** (versie 1.6): icoontjes hadden geen standaardmaat, dus een los icoon in een tekstlink werd schermbreed. Nu hebben alle icoontjes standaard de tekstgrootte; overal elders bleef de maat gelijk (nagemeten op 12 pagina's).
+- **Zes nieuwe cornici** (Arno akkoord), elk met een eigen traguardo voor een grotere mijlpaal:
+  - Legno d'ulivo: Il Dispensiere, 25 zakken gescand.
+  - Marmo di Carrara: Lo Scultore, 10 keer "Perfetto!".
+  - Mosaico: Il Mosaico, bonen uit 10 landen.
+  - Alloro: Laureato Verde, alle groene tips die voor jou gelden afgerond (minstens 4). "Alle tips" zou voor de meeste mensen onhaalbaar zijn, want sommige tips gelden alleen voor bepaalde machines.
+  - Maiolica: Splendente, 10 keer een reinigings- of ontkalkprogramma tot het eind doorlopen (nieuwe teller tellers.programma; afvinken zonder programma telt niet).
+  - Rame: Tutto in Casa, machine, molen en melkopschuimer in je postazione.
+  - Il Maestro (Cornice d'oro) vraagt nu ook deze zes.
