@@ -100,3 +100,12 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 - Nieuw groen traguardo **Senza Usa e Getta**: actieve machine zonder capsules of pads. Beloning: Tazza verde (in de hand). Telt bewust niet mee voor Eroe Verde, omdat je hem vaak meteen hebt.
 - Brons, zilver en goud van hetzelfde traguardo staan als één regel met één balk in drie stukken.
 - Nieuwe traguardi verschijnen één voor één, nooit over een ander venster heen.
+
+## Versie 1.5
+
+- **Verwijderen werkte niet**: het bevestigvenster gaf eerst "nee" door bij het sluiten en pas daarna "ja". Nu telt de knop die je indrukt. Dit gold ook voor "Alles wissen" en "Back-up terugzetten".
+- **Reinigingsprogramma**: op de apparaatpagina staan knoppen "Start reinigingsprogramma" en "Start ontkalkprogramma". Je loopt één stap per scherm door (Vorige / Volgende / Klaar). Bij Klaar wordt de datum afgevinkt.
+  - De scan vraagt Claude nu om de stappen uit de handleiding (`reinigen_stappen`, `ontkalken_stappen`). Staan die er niet in, dan laat Claude ze weg.
+  - Zonder handleidingstappen gebruikt de app algemene stappen per soort apparaat (js/data/schoonmaak.js), met de melding dat de handleiding voorgaat.
+  - Al gescande apparaten hebben nog geen handleidingstappen; opnieuw scannen haalt ze op.
+- **Novità**: na een update zie je één keer een kort lijstje van wat nieuw is. Nieuwe gebruikers zonder apparaten of bonen krijgen het niet. Het venster komt vóór tips en traguardi.

@@ -7,6 +7,8 @@ import { library, devicePage } from './views/devices.js';
 import { scan } from './views/scan.js';
 import { extrasSheet } from './views/menus.js';
 import { idealeBonen } from './views/ideaal.js';
+import { onderhoudFlow } from './views/onderhoud.js';
+import { showWhatsNew } from './views/nieuw.js';
 import { dispensa, archivio, beanPage, beanForm } from './views/beans.js';
 import { perfeziona } from './views/perfeziona.js';
 import { barista, gezicht, vestiti, successi, verdi, verdiDetail, impostazioni } from './views/barista.js';
@@ -38,6 +40,7 @@ function route() {
     case 'bonen': v = seg[2] === 'bewerk' ? beanForm(seg[1]) : beanPage(seg[1]); tab = 'dispensa'; break;
     case 'bonen-nieuw': v = beanForm(); tab = 'dispensa'; break;
     case 'perfeziona': v = perfeziona(params); break;
+    case 'onderhoud': v = onderhoudFlow(seg[1], seg[2] === 'ontkalken' ? 'ontkalken' : 'reinigen', params); break;
     case 'ideale-bonen': v = idealeBonen(params); tab = 'dispensa'; break;
     default: v = home();
   }
@@ -88,6 +91,7 @@ async function boot() {
   window.addEventListener('hashchange', () => { bumpNav(); render(); });
   bumpNav();
   render();
+  showWhatsNew(); // eerst, zodat tips en traguardi erachter wachten
   commit({ rerender: false });
   // Oudere bonen zonder zakje-icoon alsnog een icoon geven
   const todo = state.bonen.filter(b => !b.zakje);

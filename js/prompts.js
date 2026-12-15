@@ -6,7 +6,7 @@ export function machinePrompt(hint = '') {
 
 Doe dit, zo zuinig mogelijk:
 1. Lees eerst de foto's. Merk, model en typenummer staan meestal op het typeplaatje.
-2. Zoek alleen online wat niet op de foto's staat: welke instellingen de gebruiker op DIT model zelf kan aanpassen (met bereik, bijvoorbeeld maalgraad 1 tot 13, en of lager fijner is), en hoe vaak ontkalken en reinigen, met korte instructies.
+2. Zoek alleen online wat niet op de foto's staat: welke instellingen de gebruiker op DIT model zelf kan aanpassen (met bereik, bijvoorbeeld maalgraad 1 tot 13, en of lager fijner is), en hoe vaak ontkalken en reinigen. Zet bij "reinigen_stappen" en "ontkalken_stappen" het reinigings- en ontkalkingsprogramma uit de handleiding van dit model, stap voor stap, één korte handeling per stap (bijvoorbeeld welke knop of welk menu, hoeveel water, welke tablet). Staat het niet in de handleiding, laat die velden dan weg.
 3. Begin bij de handleiding of website van de fabrikant. Controleer met één onafhankelijke bron (bijvoorbeeld Consumentenbond, Which?, Stiftung Warentest of een gespecialiseerde koffiesite) alleen als de fabrikant iets onduidelijk laat. Hooguit 3 bronnen; noem ze bij "bronnen".
 4. Niet zeker? Zet het in "onzeker_over" en verzin niets. Weet je een veld niet, laat het dan weg.
 
@@ -32,7 +32,7 @@ Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Ko
   "eco_modus": false,
   "capsule_materiaal": "aluminium | plastic | papier | geen",
   "tekening": {"vorm": "smal | compact | breed | vertuo", "bediening": "scherm | touch | knoppen | draaiknop", "bonenbak": false, "manometer": false, "stijl": ""},
-  "onderhoud": {"ontkalken_weken": 8, "reinigen_weken": 2, "instructies": ["..."]},
+  "onderhoud": {"ontkalken_weken": 8, "reinigen_weken": 2, "instructies": ["..."], "reinigen_stappen": ["..."], "ontkalken_stappen": ["..."]},
   "bronnen": [{"titel": "", "url": "", "soort": "fabrikant | onafhankelijk"}]
 }
 \`\`\`
@@ -128,7 +128,7 @@ export function normalizeMachine(j) {
     merk: j.merk || '', model: j.model || '', typenummer: j.typenummer || '', type,
     params, melksysteem: j.melksysteem || 'geen', automatisch_uit: j.automatisch_uit ?? null, eco_modus: j.eco_modus === true, gemalen_koffie: typeof j.gemalen_koffie === 'boolean' ? j.gemalen_koffie : null, capsule_materiaal: ['aluminium', 'plastic', 'papier'].includes(j.capsule_materiaal) ? j.capsule_materiaal : null,
     look: { vorm: tk.vorm || '', bediening: tk.bediening || '', bonenbak: !!tk.bonenbak, manometer: tk.manometer, stijl: tk.stijl || '', melk: ['karaf', 'stoompijp', 'automatisch'].includes(j.melksysteem) ? j.melksysteem : undefined },
-    onderhoud: j.onderhoud && typeof j.onderhoud === 'object' ? { ontkalken_weken: Number(j.onderhoud.ontkalken_weken) || 0, reinigen_weken: Number(j.onderhoud.reinigen_weken) || 0, instructies: Array.isArray(j.onderhoud.instructies) ? j.onderhoud.instructies.map(String) : [] } : null,
+    onderhoud: j.onderhoud && typeof j.onderhoud === 'object' ? { ontkalken_weken: Number(j.onderhoud.ontkalken_weken) || 0, reinigen_weken: Number(j.onderhoud.reinigen_weken) || 0, instructies: Array.isArray(j.onderhoud.instructies) ? j.onderhoud.instructies.map(String) : [], ...(Array.isArray(j.onderhoud.reinigen_stappen) && j.onderhoud.reinigen_stappen.length ? { reinigen_stappen: j.onderhoud.reinigen_stappen.map(String) } : {}), ...(Array.isArray(j.onderhoud.ontkalken_stappen) && j.onderhoud.ontkalken_stappen.length ? { ontkalken_stappen: j.onderhoud.ontkalken_stappen.map(String) } : {}) } : null,
     ...(() => { const pr = parseFloat(String(j.prijs_eur ?? '').replace(',', '.')); const ok = isFinite(pr) && pr > 0; return { prijs: ok ? Math.round(pr * 100) / 100 : null, prijs_gewicht_g: ok ? Number(j.prijs_gewicht_g) || Number(j.gewicht_g) || null : null, prijs_bron: ok ? (j.prijs_bron === 'schatting' ? 'schatting' : 'gevonden') : '' }; })(),
     zekerheid: j.zekerheid || '', onzeker_over: Array.isArray(j.onzeker_over) ? j.onzeker_over.map(String) : [],
     bronnen: Array.isArray(j.bronnen) ? j.bronnen.filter(b => b && (b.url || b.titel)).map(b => ({ titel: String(b.titel || b.url), url: /^https?:\/\//.test(b.url || '') ? b.url : '', soort: b.soort || '' })) : [],

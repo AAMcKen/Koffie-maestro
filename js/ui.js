@@ -22,7 +22,7 @@ export function sheet(html, { onMount, dialog = false, onClose } = {}) {
 export const sheetOpen = () => !!document.querySelector('.scrim');
 export function confirmDialog(text, yes = 'Ja', no = 'Annuleer') {
   return new Promise(res => sheet(`<p style="font-size:17px;margin:8px 0 18px">${esc(text)}</p><div class="btnrow"><button class="btn ghost" data-no>${esc(no)}</button><button class="btn primary" data-yes>${esc(yes)}</button></div>`, {
-    dialog: true, onMount: (el, close) => { el.querySelector('[data-yes]').onclick = () => { close(); res(true); }; el.querySelector('[data-no]').onclick = () => { close(); res(false); }; }, onClose: () => res(false),
+    dialog: true, onMount: (el, close) => { el.querySelector('[data-yes]').onclick = () => { res(true); close(); }; el.querySelector('[data-no]').onclick = () => { res(false); close(); }; }, onClose: () => res(false),
   }));
 }
 export function download(blob, name) {
