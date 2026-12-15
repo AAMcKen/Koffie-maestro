@@ -34,7 +34,7 @@ export function home() {
       : `<button class="it bg empty" data-act="add-bean" aria-label="Bonen toevoegen">${drawBag({}, { aanrecht: true })}</button>`,
   ];
   const dots = `<div class="dots">
-    ${m ? `<a class="dot" data-for="m" href="#/apparaat/${m.id}" aria-label="Machine: instellingen, toevoegen of wisselen">${GEAR_ICON}</a><button class="dot small" data-for="p" data-act="extras" aria-label="Melkopschuimer, molen of iets anders toevoegen">${icon('plus')}</button>`
+    ${m ? `<a class="dot" data-for="m" href="#/apparaat/${m.id}" aria-label="Machine: instellingen, toevoegen of wisselen">${GEAR_ICON}</a>${fr ? '' : `<button class="dot small" data-for="p" data-act="extras" aria-label="Melkopschuimer, molen of iets anders toevoegen">${icon('plus')}</button>`}`
       : `<button class="dot" data-for="m" data-act="add-machine" aria-label="Machine toevoegen">${icon('plus')}</button>`}
     ${b ? `<a class="dot" data-for="b" href="#/bonen/${b.id}" aria-label="Bonen: info, toevoegen of wisselen">${GEAR_ICON}</a>` : `<button class="dot" data-for="b" data-act="add-bean" aria-label="Bonen toevoegen">${icon('plus')}</button>`}
   </div>`;
