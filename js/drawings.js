@@ -283,8 +283,13 @@ export function landscape(kind = 'colline') {
     mid = P('M0 196 C150 166 270 192 430 172 S710 150 900 182 V400 H0Z', '#C9C68E');
     near = P('M0 250 C190 222 330 256 510 236 S770 218 900 244 V400 H0Z', '#DDB57A');
     front = P('M0 300 C220 284 560 312 900 292 V400 H0Z', '#BFC795');
-    const road = `<path d="M330 400 C360 340 520 320 470 280 S420 220 470 186" stroke="#EEDCB8" stroke-width="10" fill="none" opacity=".9"/>`;
-    const laan = [[468, 186, 22], [486, 196, 24], [452, 210, 26], [500, 222, 28], [440, 238, 30], [510, 262, 34], [430, 276, 36], [520, 300, 40]].map(([x, y, h]) => cypress(x, y, h, '#5F6C45')).join('');
+    // Weg in perspectief: breed vooraan, rustige S-bocht, smal bij de boerderij op de heuvel
+    const pt = t => { const u = 1 - t; const y = 177 + (404 - 177) * (u * u * 0.45 + u * 0.55); const x = 489 + Math.sin(t * Math.PI * 1.4) * 80 * u; return [x, y, u]; };
+    const ts = Array.from({ length: 25 }, (_, i) => i / 24);
+    const L = ts.map(t => { const [x, y, u] = pt(t); return [x - (3 + 44 * u), y]; }), R = ts.map(t => { const [x, y, u] = pt(t); return [x + (3 + 44 * u), y]; }).reverse();
+    const road = P('M' + [...L, ...R].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L') + 'Z', '#EEDCB8', .92);
+    const side = [[0.04, -1], [0.1, 1], [0.2, -1], [0.28, 1], [0.38, -1], [0.46, 1], [0.56, -1], [0.64, 1], [0.74, -1], [0.82, 1]];
+    const laan = side.map(([t, sd]) => { const [x, y, u] = pt(t); return cypress(x + sd * (9 + 62 * u), y, 14 + 42 * u, '#5F6C45'); }).join('');
     extra = road + house(474, 176) + laan + cypress(140, 182, 40) + cypress(154, 186, 30) + pine(260, 176) + cypress(720, 166, 40) + cypress(734, 170, 30) + house(780, 160, '#EFDCC0');
     return wrap(sky + far + mid + near + front + extra);
   }
