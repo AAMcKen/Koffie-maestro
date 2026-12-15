@@ -67,12 +67,36 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 - De bonenscan onderscheidt nu branddatum, houdbaarheidsdatum (THT) en lotnummer. Een "branddatum" in de toekomst of gelijk aan de THT wordt genegeerd, zodat Archeologo niet onterecht wordt gehaald.
 - Op de beginpagina opent een tik op de bonen een keuzelijst met je zakken in La Dispensa; tik om te wisselen.
 
-## Versie 1.4: zuiniger scannen (minder rekenwerk bij Claude)
-- **Apparaat: eerst de eigen bibliotheek.** Bovenaan de scan staat "Merk en model". Tijdens het typen toont de app passende modellen uit de bibliotheek (81 apparaten); kies je er een, dan is er geen vraag aan Claude nodig. Let op: bibliotheekgegevens zijn een indicatie per model; voor het exacte typenummer kun je later alsnog scannen.
-- **Bonen: eerst de barcode.** De app zoekt op het toestel zelf een barcode (EAN/UPC) in de foto's. Chrome op Android heeft daar een ingebouwde lezer voor (BarcodeDetector); Safari op iPhone niet (caniuse.com/mdn-api_barcodedetector), daarom zit er een lezer in de app: zxing-wasm 3.1.9 (MIT-licentie, js/vendor/zxing). Die wordt alleen geladen als hij nodig is (ongeveer 1 MB, één keer).
-  - Eerst kijkt de app of je dezelfde zak al eens had (in La Dispensa of L'Archivio). Dan is niets meer nodig.
-  - Anders vraagt de app het product op bij Open Food Facts (gratis open database, geen sleutel nodig; data onder ODbL, daarom staat "Bron: Open Food Facts" erbij en komt het als bron bij de bonen). Er wordt alleen het barcodenummer verstuurd, niets over de gebruiker. Limiet volgens hun documentatie: 15 opvragingen per minuut, ruim genoeg.
-  - Gevonden: kies "Zonder Claude verder" (branddatum vul je zelf in), of "Volgende": dan staat in de vraag aan Claude wat al bekend is en zoekt Claude alleen de rest.
-  - Niet getest tegen de echte Open Food Facts-server vanuit de bouwomgeving (die mag daar niet naartoe); wel met een nagebootst antwoord. Lukt het niet (offline, onbekend product), dan gaat alles gewoon via Claude zoals eerst.
-- **Kleinere foto's.** Voorkant 800 pixels (was 1000), typeplaatje/achterkant 1000 pixels (kleine tekst), JPEG-kwaliteit 0,72. Claude rekent beeld ongeveer naar het aantal pixels, dus de voorkantfoto kost zo ongeveer een derde minder.
-- **Zuiniger vragen.** Claude leest eerst de foto's en zoekt alleen online wat ontbreekt; bij apparaten eerst de handleiding van de fabrikant, een onafhankelijke bron alleen bij twijfel; hooguit 3 bronnen. Antwoord alleen het JSON-blok, zonder inleiding; onbekende velden mogen wegblijven. Afweging: minder bronnen betekent iets minder controle; daarom blijft de regel "niet zeker → onzeker_over, niets verzinnen".
+## Versie 1.4
+### Scannen: zuinig, met gewone foto's
+- Een eerdere proef met barcode lezen en Open Food Facts is op verzoek van Arno weer weggehaald: te veel stappen en niet altijd betrouwbaar. Scannen gaat weer met twee foto's.
+- **Kleinere foto's.** Voorkant 800 pixels (was 1000), typeplaatje/achterkant 1000 pixels (kleine tekst), JPEG-kwaliteit 0,72. Claude rekent beeld ongeveer naar het aantal pixels, dus de voorkantfoto kost ongeveer een derde minder.
+- **Zuiniger vraag.** Claude leest eerst de foto's en zoekt alleen online wat ontbreekt; bij apparaten eerst de handleiding van de fabrikant, een onafhankelijke bron alleen bij twijfel; hooguit 3 bronnen. Afweging: minder bronnen is iets minder controle; daarom blijft de regel "niet zeker → onzeker_over, niets verzinnen".
+- **Kort antwoord.** Claude antwoordt alleen met de regel "Kopieer dit naar Koffie Maestro:" en het JSON-blok. Uitleg en tips laat de app zelf zien.
+- **Prijs.** Claude zoekt de prijs van de zak op (site van de brander of een grote winkel). Alleen een range of vergelijkbaar product: gemiddelde, gemarkeerd als schatting. Niets gevonden: zelf invullen op de bonenpagina.
+
+### Voorblad en menu's
+- Toonbank = zwarte streep. Onder machine en zak een rondje met tandwieltje (zonder apparaat of bonen: een plusje). Klein plusje naast de machine voor melkopschuimer, molen of iets anders. De knop "Wijzig" is weg.
+- Tandwieltje en tik op de machine openen de apparaatpagina; die heeft bovenaan "Toevoegen" en "Wissel". Hetzelfde voor de bonen.
+- Melkopschuimer en molen staan half vóór de machine (gezellige toonbank). Past het niet in de breedte, dan schaalt de toonbank mee.
+- Naast de zak een zwart-wit stapeltje bonen, of een hoopje gemalen koffie.
+- Groot plusmenu: Bonen, Machine, Toevoeging, Ideale bonen. Bij scannen staan "Uit de bibliotheek" en "Zelf invullen" als alternatief.
+- Andere zak in uso kiezen: de app vraagt of de vorige op is. Ja: beoordelen en naar L'Archivio.
+- Herinnering op het voorblad als er 30 dagen geen back-up is gemaakt (weg te tikken, komt na 14 dagen terug).
+
+### Bonenpagina
+- Kaartje van het land van herkomst: Natural Earth 1:110m (publiek domein) via world-atlas 2.0.2 (ISC-licentie). 59 koffielanden; de stip staat in het midden van het land, niet op de exacte regio (die weten we niet nauwkeurig genoeg).
+- "Il chicco": soort, variëteit, verwerking, branding, smaak en korte uitleg uit een ingebouwde lijst van bekende variëteiten en verwerkingen.
+- Prijs per kopje = prijs / gewicht × gram per kopje. Gram per kopje: de dosis-instelling van de machine als die er is, anders een gemiddelde per soort apparaat (volautomaat 9 g, piston 18 g dubbel, capsule 5,5 g, pad 7 g, filter 9 g per 150 ml volgens de SCA-richtlijn van ongeveer 55 g/L, French press/pour-over/AeroPress 15 g, mokapot 7 g, cold brew 20 g, cezve 7 g). Dat is een schatting en staat er zo bij.
+
+### Perfeziona: eerst een startinstelling
+- Na het kiezen van de drank stelt de app een startinstelling voor, op basis van de branding van de bonen, het soort apparaat en de drank. Vuistregels (expert-consensus, geen harde wetenschap): lichte branding fijner en heter, donkere branding grover en minder heet; espresso ongeveer 1:2 (licht 1:2,3, donker 1:1,6); zettemperatuur binnen 90–96 °C (SCA). Is er al een Perfetto-instelling voor deze combinatie, dan wordt die voorgesteld.
+- Alleen instellingen die de machine heeft. Daarna gewoon finetunen.
+
+### Ideale bonen
+- Advies zonder internet of Claude: branding, maling (hele bonen of gemalen en hoe fijn), soort, herkomst en verwerking, versheid en keurmerk, op basis van je machine, je smaak (4 keuzes) en of je melk gebruikt. Volautomaat: geen olieachtige of gearomatiseerde bonen (staat in handleidingen van volautomaten).
+
+### Traguardi
+- Nieuw groen traguardo **Senza Usa e Getta**: actieve machine zonder capsules of pads. Beloning: Tazza verde (in de hand). Telt bewust niet mee voor Eroe Verde, omdat je hem vaak meteen hebt.
+- Brons, zilver en goud van hetzelfde traguardo staan als één regel met één balk in drie stukken.
+- Nieuwe traguardi verschijnen één voor één, nooit over een ander venster heen.

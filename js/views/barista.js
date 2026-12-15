@@ -9,7 +9,7 @@ import { go, back, commit } from '../core.js';
 const face = () => state.avatar.gezicht || DEFAULT_FACE;
 const dressed = () => state.avatar.aangekleed;
 
-const MEDAL = { apprendista: '#B5573A', giro: '#E8879F', uccelli: '#3F7C9C', sommelier: '#7A3B4E', manoferma: '#8C3B2E', collezionista50: '#7B5A3A', eresia: '#9E2B25', solubile: '#7FB7D6', archeologo: '#B08A56', carbonaro: '#2B2622', poligamo: '#D9A54A', maestro: '#D9A54A', romano: '#C8414B', filtro: '#B08A56', eco: '#6F8F45', riciclo: '#4E6E8E', quanto: '#86A85A', certificato: '#5E7A3A', costiera: '#3F7C9C', veneziano: '#2F5F7A', primo: '#D9A54A', commercio: '#7E8450', biologico: '#5E7A3A', purista: '#D9A54A', oneclick: '#2F5F7A', cowboy: '#B5573A', moka: '#8A8275', sacrilegio: '#9E2B25', nonno: '#7A6A55', mammamia: '#C9827C', casanova: '#C8414B', criceto: '#B08A56', infedele: '#2B2622', fedele: '#C9827C', robusta: '#8C3B2E', viaggiatore: '#3F7C9C', collezionista: '#7B5A3A', pulito: '#6FA3B5', perfezionista: '#D9A54A', cialda: '#5E7A3A', lattev: '#86A85A', spegni: '#4E6E8E', fungo: '#6F7A40', eroelocale: '#3F7C9C', eroeverde: '#5E7A3A' };
+const MEDAL = { apprendista: '#B5573A', giro: '#E8879F', uccelli: '#3F7C9C', sommelier: '#7A3B4E', manoferma: '#8C3B2E', collezionista50: '#7B5A3A', eresia: '#9E2B25', solubile: '#7FB7D6', archeologo: '#B08A56', carbonaro: '#2B2622', poligamo: '#D9A54A', maestro: '#D9A54A', romano: '#C8414B', filtro: '#B08A56', eco: '#6F8F45', riciclo: '#4E6E8E', quanto: '#86A85A', certificato: '#5E7A3A', costiera: '#3F7C9C', veneziano: '#2F5F7A', primo: '#D9A54A', commercio: '#7E8450', biologico: '#5E7A3A', purista: '#D9A54A', oneclick: '#2F5F7A', cowboy: '#B5573A', moka: '#8A8275', sacrilegio: '#9E2B25', nonno: '#7A6A55', mammamia: '#C9827C', casanova: '#C8414B', criceto: '#B08A56', infedele: '#2B2622', fedele: '#C9827C', robusta: '#8C3B2E', viaggiatore: '#3F7C9C', collezionista: '#7B5A3A', pulito: '#6FA3B5', perfezionista: '#D9A54A', cialda: '#5E7A3A', senzausa: '#7FA36F', lattev: '#86A85A', spegni: '#4E6E8E', fungo: '#6F7A40', eroelocale: '#3F7C9C', eroeverde: '#5E7A3A' };
 const LEVELS = ['Principiante', 'Apprendista', 'Appassionato', 'Intenditore', 'Esperto', 'Maestro', 'Gran Maestro'];
 export function medal(a, done) {
   return `<span class="disc" style="background:${a.trede ? ['#B0773E', '#9FA6AD', '#D9A54A'][a.trede - 1] : MEDAL[a.id] || '#8A8275'}">${drawMedalItem(a.item)}</span>`;
@@ -23,11 +23,25 @@ function drawMedalItem(key) {
 const drawItemInner = (key) => drawItem(key).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
 export function avatarName() { return state.avatar.naam || SCENE_NAMES[dressed().achtergrond] || 'Il Barista'; }
 
+// Brons, zilver en goud van hetzelfde traguardo tonen we als één regel met één balk.
+const tierBase = a => (a.trede ? a.id.replace(/\d$/, '') : a.id);
+const tiersOf = a => ACHIEVEMENTS.filter(x => x.trede && tierBase(x) === tierBase(a)).sort((x, y) => x.trede - y.trede);
+// Per groep: de hoogste behaalde trede, of de eerste als er nog niets behaald is.
+function collapseTiers(list) {
+  const seen = new Set(), out = [];
+  for (const a of list) {
+    if (!a.trede) { out.push(a); continue; }
+    const base = tierBase(a); if (seen.has(base)) continue; seen.add(base);
+    const t = tiersOf(a); out.push([...t].reverse().find(x => state.behaald[x.id]) || t[0]);
+  }
+  return out;
+}
 export function barista() {
   const visible = ACHIEVEMENTS.filter(a => !a.hidden);
   const done = visible.filter(a => state.behaald[a.id]);
+  const shown = collapseTiers(visible), shownDone = shown.filter(a => state.behaald[a.id]);
   const lvl = Math.min(LEVELS.length, 1 + Math.floor(done.length / 3));
-  const show = [...done.sort((a, b) => state.behaald[b.id].localeCompare(state.behaald[a.id])), ...visible.filter(a => !state.behaald[a.id])].slice(0, 6);
+  const show = [...shownDone.sort((a, b) => state.behaald[b.id].localeCompare(state.behaald[a.id])), ...shown.filter(a => !state.behaald[a.id])].slice(0, 6);
   const greenDone = TIPS.filter(t => state.tips[t.id]?.gedaan).length;
   return {
     landscape: 'none',
@@ -107,7 +121,17 @@ export function vestiti() {
 
 export function successi() {
   const vis = ACHIEVEMENTS.filter(a => !a.hidden);
-  const row = a => { const p = progress(state, a); return `<div class="ach"><span class="medal2 ${p.done ? '' : 'locked'}">${medal(a)}</span><span class="grow"><b style="font-family:var(--serif);font-size:20px;font-weight:500">${esc(a.naam)}</b> <span class="small muted">· ${esc(a.nl)}</span><br><span class="small">${esc(a.hoe)}</span>${p.done ? `<br><span class="tiny muted">Behaald ${fmtDate(state.behaald[a.id])} · ${esc(ITEMS[a.item]?.naam || '')}</span>` : `<div class="prog"><i style="width:${p.v / p.goal * 100}%"></i></div><span class="tiny muted">${p.v} van ${p.goal}</span>`}</span></div>`; };
+  const tierRow = a => {
+    const t = tiersOf(a), top = t[t.length - 1];
+    const v = Math.min(a.val(state) || 0, top.goal);
+    const got = [...t].reverse().find(x => state.behaald[x.id]);
+    const next = t.find(x => !state.behaald[x.id]);
+    const names = ['brons', 'zilver', 'goud'];
+    return `<div class="ach"><span class="medal2 ${got ? '' : 'locked'}">${medal(got || t[0])}</span><span class="grow"><b style="font-family:var(--serif);font-size:20px;font-weight:500">${esc(t[0].naam)}</b> <span class="small muted">· ${esc(t[0].nl.replace(/ · brons$/, ''))}</span><br><span class="small">${esc(t[0].hoe.replace(/^\d+/, t.map(x => x.goal).join(' / ')))}</span>
+      <div class="tierbar">${t.map((x, i) => { const lo = i ? t[i - 1].goal : 0; const f = Math.max(0, Math.min(1, (v - lo) / (x.goal - lo))); return `<span class="seg t${x.trede} ${state.behaald[x.id] ? 'on' : ''}"><i style="width:${f * 100}%"></i><em>${x.goal}</em></span>`; }).join('')}</div>
+      <span class="tiny muted">${next ? `${v} van ${next.goal} voor ${names[next.trede - 1]}` : `Goud behaald ${fmtDate(state.behaald[top.id])}`}${got ? ` · ${esc(ITEMS[got.item]?.naam || '')}` : ''}</span></span></div>`;
+  };
+  const row = a => { if (a.trede) return a.trede === 1 ? tierRow(a) : ''; const p = progress(state, a); return `<div class="ach"><span class="medal2 ${p.done ? '' : 'locked'}">${medal(a)}</span><span class="grow"><b style="font-family:var(--serif);font-size:20px;font-weight:500">${esc(a.naam)}</b> <span class="small muted">· ${esc(a.nl)}</span><br><span class="small">${esc(a.hoe)}</span>${p.done ? `<br><span class="tiny muted">Behaald ${fmtDate(state.behaald[a.id])} · ${esc(ITEMS[a.item]?.naam || '')}</span>` : `<div class="prog"><i style="width:${p.v / p.goal * 100}%"></i></div><span class="tiny muted">${p.v} van ${p.goal}</span>`}</span></div>`; };
   return {
     landscape: 'none',
     html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Achievements</p><h1 class="title">I Traguardi</h1>

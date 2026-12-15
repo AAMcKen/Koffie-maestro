@@ -10,7 +10,7 @@ Doe dit, zo zuinig mogelijk:
 3. Begin bij de handleiding of website van de fabrikant. Controleer met één onafhankelijke bron (bijvoorbeeld Consumentenbond, Which?, Stiftung Warentest of een gespecialiseerde koffiesite) alleen als de fabrikant iets onduidelijk laat. Hooguit 3 bronnen; noem ze bij "bronnen".
 4. Niet zeker? Zet het in "onzeker_over" en verzin niets. Weet je een veld niet, laat het dan weg.
 
-Antwoord ALLEEN met één JSON-blok (\`\`\`json ... \`\`\`), zonder tekst ervoor of erna. Tekst in de velden in het Nederlands. Formaat:
+Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Geen uitleg, inleiding of samenvatting; die laat de app zelf zien. Tekst in de velden in het Nederlands. Formaat:
 
 \`\`\`json
 {
@@ -40,19 +40,19 @@ Antwoord ALLEEN met één JSON-blok (\`\`\`json ... \`\`\`), zonder tekst ervoor
 Regels voor "instelbaar": gebruik alleen deze sleutels: ${PARAM_LIJST}. Neem alleen instellingen op die op dit model echt instelbaar zijn. Zet "gemalen_koffie" op true als je al gemalen koffie in deze machine kunt doen (bij een volautomaat: een aparte klep of schacht voor gemalen koffie). Zet "eco_modus" alleen op true als dit model een eco- of energiebesparende stand heeft. Vul "capsule_materiaal" alleen in bij capsulemachines (anders "geen"). Bij "keuze" zet je de opties van laag/mild naar hoog/sterk.`;
 }
 
-export function beanPrompt(hint = '', known = '') {
-  return `Je helpt mij met mijn koffie-app "Koffie Maestro". Ik stuur je 2 foto's van een zak koffiebonen: de voorkant en de achterkant.${hint ? `\nExtra info van mij: ${hint}` : ''}${known ? `\nAl bekend via de barcode, niet opnieuw opzoeken: ${known}.` : ''}
+export function beanPrompt(hint = '') {
+  return `Je helpt mij met mijn koffie-app "Koffie Maestro". Ik stuur je 2 foto's van een zak koffiebonen: de voorkant en de achterkant.${hint ? `\nExtra info van mij: ${hint}` : ''}
 
 Doe dit, zo zuinig mogelijk:
 1. Lees eerst alles wat op de zak staat: naam, brander, herkomst (land, regio, boerderij), variëteit, verwerking, branding, smaaknotities, keurmerken, gewicht en vooral de BRANDDATUM.
 2. Zoek alleen online wat niet op de zak staat en nog niet bekend is. Begin bij de website van de brander; een onafhankelijke bron alleen als dat nodig is. Hooguit 3 bronnen; noem ze bij "bronnen". Staat alles al op de zak, zoek dan niets op.
 3. "verpakking": stazak (staat rechtop, onderaan breder), blokbodem (rechthoekig, platte bodem), papier (papieren zak met ventiel en omgevouwen bovenkant), blik of capsuledoos.
-4. "weetje": één korte, leuke zin over de herkomst of de boon.
+4. "weetje": één korte, leuke zin over de herkomst of de boon. "prijs_eur" en "prijs_gewicht_g": de prijs van deze zak (staat hij niet op de zak, kijk dan alleen op de site van de brander of een grote winkel). Vind je alleen een prijsrange of een vergelijkbaar product, neem dan het gemiddelde en zet "prijs_bron": "schatting"; anders "gevonden". Niets gevonden: laat de prijsvelden weg.
 5. Niet zeker of staat het niet op de zak? Laat het veld weg of zet null, en zet het in "onzeker_over". Verzin niets.
 6. "brand_datum" is ALLEEN een datum die expliciet de branddatum is ("gebrand op", "roasted on", "tostado el", "torrefatto il"). Een houdbaarheidsdatum ("THT", "ten minste houdbaar tot", "best before", "vence", "consumir antes de", "da consumarsi entro") hoort bij "tht_datum". Een lotnummer ("lot", "lote", "L:") is nooit een datum.
 7. "gemalen" is true bij gemalen koffie ("gemalen", "ground", "molido", "macinato"). "keurmerk" is true bij elk keurmerk; zet daarnaast "rainforest" (Rainforest Alliance of UTZ), "bird_friendly" (Smithsonian Bird Friendly) en "vierc" (4C) op true als dat keurmerk op de zak staat. "gearomatiseerd" bij toegevoegd aroma, "oploskoffie" bij instant.
 
-Antwoord ALLEEN met één JSON-blok (\`\`\`json ... \`\`\`), zonder tekst ervoor of erna. Tekst in de velden in het Nederlands. Formaat:
+Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Geen uitleg, inleiding of samenvatting; die laat de app zelf zien. Tekst in de velden in het Nederlands. Formaat:
 
 \`\`\`json
 {
@@ -86,6 +86,9 @@ Antwoord ALLEEN met één JSON-blok (\`\`\`json ... \`\`\`), zonder tekst ervoor
   "geschikt_voor": ["espresso", "filter"],
   "beschrijving": "",
   "weetje": "",
+  "prijs_eur": 12.5,
+  "prijs_gewicht_g": 250,
+  "prijs_bron": "gevonden | schatting",
   "verpakking": "stazak | blokbodem | papier | blik | capsuledoos",
   "zekerheid": "hoog | middel | laag",
   "onzeker_over": [],
@@ -126,6 +129,7 @@ export function normalizeMachine(j) {
     params, melksysteem: j.melksysteem || 'geen', automatisch_uit: j.automatisch_uit ?? null, eco_modus: j.eco_modus === true, gemalen_koffie: typeof j.gemalen_koffie === 'boolean' ? j.gemalen_koffie : null, capsule_materiaal: ['aluminium', 'plastic', 'papier'].includes(j.capsule_materiaal) ? j.capsule_materiaal : null,
     look: { vorm: tk.vorm || '', bediening: tk.bediening || '', bonenbak: !!tk.bonenbak, manometer: tk.manometer, stijl: tk.stijl || '', melk: ['karaf', 'stoompijp', 'automatisch'].includes(j.melksysteem) ? j.melksysteem : undefined },
     onderhoud: j.onderhoud && typeof j.onderhoud === 'object' ? { ontkalken_weken: Number(j.onderhoud.ontkalken_weken) || 0, reinigen_weken: Number(j.onderhoud.reinigen_weken) || 0, instructies: Array.isArray(j.onderhoud.instructies) ? j.onderhoud.instructies.map(String) : [] } : null,
+    ...(() => { const pr = parseFloat(String(j.prijs_eur ?? '').replace(',', '.')); const ok = isFinite(pr) && pr > 0; return { prijs: ok ? Math.round(pr * 100) / 100 : null, prijs_gewicht_g: ok ? Number(j.prijs_gewicht_g) || Number(j.gewicht_g) || null : null, prijs_bron: ok ? (j.prijs_bron === 'schatting' ? 'schatting' : 'gevonden') : '' }; })(),
     zekerheid: j.zekerheid || '', onzeker_over: Array.isArray(j.onzeker_over) ? j.onzeker_over.map(String) : [],
     bronnen: Array.isArray(j.bronnen) ? j.bronnen.filter(b => b && (b.url || b.titel)).map(b => ({ titel: String(b.titel || b.url), url: /^https?:\/\//.test(b.url || '') ? b.url : '', soort: b.soort || '' })) : [],
   };
@@ -139,7 +143,6 @@ export function normalizeBean(j) {
   let date = isDate(j.brand_datum) ? j.brand_datum : '';
   if (date && (date === tht || new Date(date) > new Date(Date.now() + 864e5))) date = '';
   return {
-    barcode: /^\d{8,13}$/.test(String(j.barcode || '')) ? String(j.barcode) : '',
     naam: j.naam || '', brander: j.brander || '', brander_land: j.brander_land || '', land: j.land || '', regio: j.regio || '', boerderij: j.boerderij || '',
     varieteit: j.varieteit || j['variëteit'] || '', proces: j.proces || '', branding: ['licht', 'medium', 'donker', 'zeer donker'].includes(j.branding) ? j.branding : '',
     brand_datum: date, tht_datum: tht, gemalen: bool(j.gemalen), gewicht_g: Number(j.gewicht_g) || null, smaaknotities: Array.isArray(j.smaaknotities) ? j.smaaknotities.map(String) : [],
@@ -148,6 +151,7 @@ export function normalizeBean(j) {
     single_origin: bool(j.single_origin), fairtrade: bool(j.fairtrade), biologisch: bool(j.biologisch), cafeinevrij: bool(j.cafeinevrij), keurmerk: bool(j.keurmerk) || bool(j.fairtrade) || bool(j.biologisch) || bool(j.rainforest) || bool(j.bird_friendly) || bool(j.vierc), rainforest: bool(j.rainforest), birdfriendly: bool(j.bird_friendly), vierc: bool(j.vierc), gearomatiseerd: bool(j.gearomatiseerd), oploskoffie: bool(j.oploskoffie),
     geschikt_voor: Array.isArray(j.geschikt_voor) ? j.geschikt_voor.map(String) : [], beschrijving: j.beschrijving || '', weetje: j.weetje || '',
     verpakking: ({ zak: 'stazak', blok: 'blokbodem', rol: 'papier', doos: 'capsuledoos' })[j.verpakking] || (['stazak', 'blokbodem', 'papier', 'blik', 'capsuledoos'].includes(j.verpakking) ? j.verpakking : ''),
+    ...(() => { const pr = parseFloat(String(j.prijs_eur ?? '').replace(',', '.')); const ok = isFinite(pr) && pr > 0; return { prijs: ok ? Math.round(pr * 100) / 100 : null, prijs_gewicht_g: ok ? Number(j.prijs_gewicht_g) || Number(j.gewicht_g) || null : null, prijs_bron: ok ? (j.prijs_bron === 'schatting' ? 'schatting' : 'gevonden') : '' }; })(),
     zekerheid: j.zekerheid || '', onzeker_over: Array.isArray(j.onzeker_over) ? j.onzeker_over.map(String) : [],
     bronnen: Array.isArray(j.bronnen) ? j.bronnen.filter(b => b && (b.url || b.titel)).map(b => ({ titel: String(b.titel || b.url), url: /^https?:\/\//.test(b.url || '') ? b.url : '', soort: b.soort || '' })) : [],
   };

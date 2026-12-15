@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { nextAdvice, effectiveParams, concrete, TASTES } from '../js/perfeziona.js';
+import { nextAdvice, effectiveParams, concrete, TASTES, startAdvice } from '../js/perfeziona.js';
 import { CATALOG } from '../js/data/machines.js';
 const find = (m) => CATALOG.find(c => c.model === m);
 // Surpresso: zuur -> fijner (lager getal)
@@ -45,4 +45,13 @@ for (const m of CATALOG.filter(c => !['molen', 'opschuimer'].includes(c.type))) 
   assert.ok(nextAdvice('bitter', pp, {}) || nextAdvice('zuur', pp, {}), m.model);
 }
 assert.equal(concrete('temp', { soort: 'bereik', min: 86, max: 96, stap: 1, eenheid: '°C' }, 96, 1), null);
+// Startinstelling: licht = fijner en heter dan donker; alleen bestaande knoppen
+{ const P = effectiveParams(find('Surpresso Compact') || CATALOG.find(c => c.type === 'volautomaat'));
+  const L = Object.fromEntries(startAdvice(P, { branding: 'licht' }, 'volautomaat', 'espresso').map(x => [x.key, x.to]));
+  const D = Object.fromEntries(startAdvice(P, { branding: 'donker' }, 'volautomaat', 'espresso').map(x => [x.key, x.to]));
+  if (P.maling) assert.ok(P.maling.fijner === 'hoger' ? L.maling > D.maling : L.maling < D.maling, 'licht fijner dan donker');
+  for (const k of Object.keys(L)) assert.ok(P[k], 'alleen bestaande knoppen: ' + k);
+  const pist = { dosis: { soort: 'bereik', min: 7, max: 22, stap: 0.5 }, opbrengst: { soort: 'bereik', min: 14, max: 60, stap: 1 } };
+  const S = Object.fromEntries(startAdvice(pist, { branding: 'medium' }, 'piston', 'espresso').map(x => [x.key, x.to]));
+  assert.equal(S.dosis, 18); assert.equal(S.opbrengst, 36); }
 console.log('perfeziona: alle tests geslaagd');

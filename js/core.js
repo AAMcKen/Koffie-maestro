@@ -19,15 +19,22 @@ export function commit({ rerender = true } = {}) {
   const fresh = evaluate(state);
   save();
   if (rerender) renderFn();
-  fresh.forEach(showAchievement);
+  achQueue.push(...fresh); pumpAchievements();
   maybeTip(); // legt een nieuw relevante tip vast; toont hem pas als er geen ander venster open is
+}
+// Nieuwe traguardi één voor één tonen, nooit over een ander venster heen.
+const achQueue = [];
+function pumpAchievements() {
+  if (!achQueue.length) return;
+  if (sheetOpen()) { setTimeout(pumpAchievements, 600); return; }
+  showAchievement(achQueue.shift());
 }
 export function showAchievement(a) {
   const it = ITEMS[a.item];
   sheet(`<div class="center"><p class="eyebrow" style="margin-top:6px">Nuovo traguardo</p><h1 class="title">${esc(a.naam)}</h1><p class="muted">${esc(a.nl)}</p>
     <div class="itembox" style="${ITEMS[a.item]?.slot === 'achtergrond' ? 'width:112px' : ''}">${drawItem(a.item)}</div>
     <p>${esc(a.hoe)}</p><p class="muted small">Je kunt nu <b>${esc(it?.naam || '')}</b> gebruiken in Vestiti.</p>
-    <div class="btnrow"><button class="btn ghost" data-close>Later</button><a class="btn primary" href="#/vestiti" data-close>Naar Vestiti</a></div></div>`, { onClose: () => setTimeout(maybeTip, 400) });
+    <div class="btnrow"><button class="btn ghost" data-close>Later</button><a class="btn primary" href="#/vestiti" data-close>Naar Vestiti</a></div></div>`, { onClose: () => setTimeout(() => (achQueue.length ? pumpAchievements() : maybeTip()), 400) });
 }
 export function maybeTip() {
   // Nieuw relevant geworden tip onthouden (hooguit 10 minuten), en tonen zodra je op een rustige pagina bent:
@@ -37,7 +44,7 @@ export function maybeTip() {
   const pend = state.ui?.tipPending;
   if (!pend) return;
   if (Date.now() > pend.tot) { state.ui.tipPending = null; save(); return; }
-  if (sheetOpen()) return;
+  if (sheetOpen() || achQueue.length) return;
   const r = location.hash.replace('#', '') || '/';
   if (!['/', '/dispensa', '/archivio', '/barista'].includes(r.split('?')[0]) && !r.startsWith('/bonen/') && !r.startsWith('/apparaat/')) return;
   const t = TIPS.find(x => x.id === pend.id);

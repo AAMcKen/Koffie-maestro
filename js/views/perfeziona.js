@@ -2,7 +2,7 @@ import { state, save } from '../store.js';
 import { esc, toast, confetti } from '../ui.js';
 import { icon, drawMachine } from '../drawings.js';
 import { PARAMS } from '../data/machines.js';
-import { TASTES, TIPS, GENERAL_TIPS, nextAdvice, effectiveParams } from '../perfeziona.js';
+import { TASTES, TIPS, GENERAL_TIPS, nextAdvice, effectiveParams, startAdvice } from '../perfeziona.js';
 import { activeMachine, activeBean, activeGrinder, go, commit, label, fmtN, paramLabel } from '../core.js';
 
 const DRINKS = { espresso: 'Espresso', lungo: 'Lungo / koffie', cappuccino: 'Cappuccino', latte: 'Latte / flat white', americano: 'Americano', filter: 'Filterkoffie' };
@@ -20,7 +20,7 @@ export function perfeziona(params) {
   if (!sess || sess.machine !== m.id || params.get('nieuw') === '1') sess = { machine: m.id, stap: 'drank', drank: null, taste: null, tried: [], last: null, rounds: 0 };
   const s = sess;
   const comboKey = `${m.id}|${b?.id || 'geen'}`;
-  const stepIdx = { drank: 0, smaak: 1, advies: 2, proef: 3, klaar: 4, op: 4 }[s.stap];
+  const stepIdx = { drank: 0, start: 1, smaak: 1, advies: 2, proef: 3, klaar: 4, op: 4 }[s.stap];
   const dots = `<div class="steps">${[1, 2, 3, 4].map(i => `<i class="${i <= stepIdx ? 'on' : ''}"></i>`).join('')}</div>`;
   const head = `<button class="back" data-act="exit">${icon('back')} La Postazione</button><p class="eyebrow center">Perfeziona la mia tazza</p>${dots}`;
   let body = '';
@@ -31,6 +31,17 @@ export function perfeziona(params) {
       <div class="chips">${Object.entries(DRINKS).map(([k, v]) => `<button class="chip ${k === (DEFAULT_DRINK[m.type]) ? '' : ''}" data-act="drank" data-k="${k}"><b>${v}</b></button>`).join('')}</div>
       ${!Object.keys(P).length ? `<div class="banner warn"><span>${icon('info')}</span><div class="grow small">Er zijn voor deze machine geen instellingen bekend. <a href="#/apparaat/${m.id}">Vul in welke knoppen je machine heeft</a>.</div></div>` : ''}
       ${!b ? `<p class="small muted center">Kies eerst je bonen in La Dispensa.</p>` : ''}`;
+  } else if (s.stap === 'start') {
+    const rec = state.recepten[comboKey];
+    const adv = rec ? Object.entries(rec.waarden).filter(([k]) => P[k]).map(([k, to]) => ({ key: k, to, bron: P[k].bron })) : startAdvice(P, b, m.type, s.drank);
+    s.start = adv;
+    const show = (k, v) => P[k]?.soort === 'bereik' ? fmtN(v) + (P[k].eenheid ? ' ' + P[k].eenheid : '') : v;
+    body = `<h1 class="title center">${rec ? 'Je Perfetto-instelling' : 'Begin hiermee'}</h1>
+      <p class="center muted small">${rec ? 'Zo was hij perfect voor deze bonen.' : `Startinstelling voor ${esc(b ? b.naam || 'deze bonen' : 'je bonen')}${b?.branding ? ' (' + esc(b.branding) + ' gebrand)' : ''} op ${esc(label(m))}.`}</p>
+      ${adv.length ? `<div class="card">${adv.map(x => `<div class="param"><span style="width:26px;flex:none">${icon(PARAMS[x.key]?.icon || 'info')}</span><span class="lbl"><b>${esc(paramLabel(x.key, P[x.key]))}</b>${x.why ? `<small>${esc(x.why)}</small>` : ''}</span><span style="white-space:nowrap">${esc(show(x.key, x.to))}</span></div>`).join('')}</div>
+      <div class="btnrow"><button class="btn primary block" data-act="apply-start">${icon('check')} Zo ingesteld</button></div>` : '<p class="center small muted">Voor dit apparaat is er geen startinstelling; begin gewoon met proeven.</p><div class="btnrow"><button class="btn primary block" data-act="skip-start">Verder</button></div>'}
+      ${adv.length ? '<p class="center"><button class="linkbtn" data-act="skip-start">Overslaan, ik houd mijn instelling</button></p>' : ''}
+      ${!rec && !b?.branding ? '<p class="tiny muted center">Branding van de bonen onbekend: uitgegaan van middelmatig.</p>' : ''}`;
   } else if (s.stap === 'smaak') {
     body = `<h1 class="title center">${s.rounds ? 'Hoe is hij nu?' : 'Zet een kopje en proef'}</h1><p class="center muted">${s.rounds ? 'Wat valt nog het meest op?' : 'Wat valt het meest op? Kies er één.'}</p>
       <div class="chips">${Object.entries(TASTES).map(([k, t]) => `<button class="chip" data-act="taste" data-k="${k}"><b>${t.label}</b><small>${t.sub}</small></button>`).join('')}</div>
@@ -72,7 +83,12 @@ export function perfeziona(params) {
         const a = t.dataset.act;
         const rerender = () => window.dispatchEvent(new Event('hashchange'));
         if (a === 'exit') { sess = null; go('/'); return; }
-        if (a === 'drank') { s.drank = t.dataset.k; s.stap = 'smaak'; rerender(); }
+        if (a === 'drank') { s.drank = t.dataset.k; s.stap = Object.keys(P).length ? 'start' : 'smaak'; rerender(); }
+        if (a === 'skip-start') { s.stap = 'smaak'; rerender(); }
+        if (a === 'apply-start') {
+          for (const x of s.start || []) { const owner = x.bron === 'molen' ? activeGrinder() : m; owner.waarden = owner.waarden || {}; owner.waarden[x.key] = x.to; }
+          save(); s.stap = 'smaak'; toast('Ingesteld. Zet een kopje en proef.'); rerender();
+        }
         if (a === 'taste') { s.taste = t.dataset.k; s.tried = []; s.stap = 'advies'; rerender(); }
         if (a === 'skip') { s.tried.push(s.current.id); rerender(); }
         if (a === 'again') { s.stap = 'smaak'; rerender(); }
