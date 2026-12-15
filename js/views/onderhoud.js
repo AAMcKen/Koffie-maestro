@@ -39,7 +39,7 @@ export function onderhoudFlow(id, taak, params) {
         if (a === 'next') go(`/onderhoud/${id}/${taak}?stap=${n + 1}`);
         if (a === 'klaar') {
           (d.onderhoud ||= {})[taak === 'reinigen' ? 'laatst_gereinigd' : 'laatst_ontkalkt'] = new Date().toISOString();
-          state.tellers.onderhoud++; commit({ rerender: false }); go('/apparaat/' + id); toast('Bravo! Afgevinkt.');
+          state.tellers.onderhoud++; state.tellers.programma = (state.tellers.programma || 0) + 1; commit({ rerender: false }); go('/apparaat/' + id); toast('Bravo! Afgevinkt.');
         }
       };
     },

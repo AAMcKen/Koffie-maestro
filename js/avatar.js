@@ -64,6 +64,12 @@ export const ITEMS = {
   dispensa: { naam: 'La credenza', slot: 'achtergrond' },
   // lijst om het boogvenster
   cornice: { naam: "Cornice d'oro", slot: 'cornice' },
+  ulivo: { naam: "Legno d'ulivo", slot: 'cornice' },
+  marmo: { naam: 'Marmo di Carrara', slot: 'cornice' },
+  mosaico: { naam: 'Mosaico', slot: 'cornice' },
+  alloro: { naam: 'Alloro', slot: 'cornice' },
+  maiolica: { naam: 'Maiolica', slot: 'cornice' },
+  rame: { naam: 'Rame', slot: 'cornice' },
   // hoofd en gezicht
   snor: { naam: 'Baffi', slot: 'gezicht', d: (f) => P('M100 145 C95 141 86 141 82 146 C80 149 76 149 74 146 C76 153 87 153 100 148 C113 153 124 153 126 146 C124 149 120 149 118 146 C114 141 105 141 100 145Z', FACE_OPTIONS.haarkleur.opties[f?.haarkleur] || '#3B2A20') },
   monocle: { naam: 'Monocolo', slot: 'gezicht', d: () => `<circle cx="112" cy="129" r="9" fill="#F4FAFB" fill-opacity=".35" stroke="#D9A54A" stroke-width="2.4"/>${S('M121 132 C128 146 128 166 122 178', '#D9A54A', 1.4)}` },
@@ -171,7 +177,23 @@ function body(f, shirtOverride) {
 
 const ARCH = 'M6 250 V100 A94 94 0 0 1 194 100 V250';
 // Gouden lijst om het boogvenster (Il Maestro)
-const CORNICE = `<path d="${ARCH}" fill="none" stroke="#B8862E" stroke-width="9"/><path d="${ARCH}" fill="none" stroke="#E8C26A" stroke-width="5"/><path d="M10 250 V100 A90 90 0 0 1 190 100 V250" fill="none" stroke="#F6E3A8" stroke-width="1.2" opacity=".8"/>${[[100, 6], [16, 80], [184, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#E8C26A" stroke="#B8862E" stroke-width="1.5"/>`).join('')}`;
+const GOLD = `<path d="${ARCH}" fill="none" stroke="#B8862E" stroke-width="9"/><path d="${ARCH}" fill="none" stroke="#E8C26A" stroke-width="5"/><path d="M10 250 V100 A90 90 0 0 1 190 100 V250" fill="none" stroke="#F6E3A8" stroke-width="1.2" opacity=".8"/>${[[100, 6], [16, 80], [184, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#E8C26A" stroke="#B8862E" stroke-width="1.5"/>`).join('')}`;
+// Lijsten (cornici) rond de boog. Punten langs de boog voor tegeltjes en blaadjes.
+const archPts = (n, f) => Array.from({ length: n }, (_, i) => {
+  const L = 150, R = Math.PI * 94, d = (i / (n - 1)) * (2 * L + R); let x, y;
+  if (d < L) { x = 6; y = 250 - d; } else if (d < L + R) { const a = Math.PI - (d - L) / 94; x = 100 + 94 * Math.cos(a); y = 100 - 94 * Math.sin(a); } else { x = 194; y = 100 + (d - L - R); }
+  return f(x, y, i);
+}).join('');
+const band = (...l) => l.map(([c, w, extra = '']) => `<path d="${ARCH}" fill="none" stroke="${c}" stroke-width="${w}" ${extra}/>`).join('');
+const CORNICI = {
+  cornice: GOLD,
+  ulivo: band(['#6B4A2E', 10], ['#9A6E45', 6], ['#C49A6C', 1.4, 'stroke-dasharray="14 6 4 9" opacity=".8"']),
+  marmo: band(['#CFCBC4', 11], ['#F3F0EA', 7], ['#9E9A94', 1, 'stroke-dasharray="3 22 9 30" opacity=".9"']),
+  mosaico: band(['#2B2622', 10]) + archPts(46, (x, y, i) => `<rect x="${(x - 3.6).toFixed(1)}" y="${(y - 3.6).toFixed(1)}" width="7.2" height="7.2" rx="1" fill="${['#C8414B', '#E8C26A', '#3F7C9C', '#5E7A3A', '#F4EDE1'][i % 5]}"/>`),
+  alloro: band(['#4F5A31', 2]) + archPts(40, (x, y, i) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6" ry="2.6" fill="${i % 2 ? '#6F8F45' : '#5E7A3A'}" transform="rotate(${i % 2 ? 40 : -40} ${x.toFixed(1)} ${y.toFixed(1)})"/>`),
+  maiolica: band(['#2F5DA8', 12], ['#F7F2E8', 9]) + archPts(40, (x, y, i) => `<rect x="${(x - 2.6).toFixed(1)}" y="${(y - 2.6).toFixed(1)}" width="5.2" height="5.2" fill="${i % 2 ? '#2F5DA8' : '#E8B83A'}" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})"/>`),
+  rame: band(['#8C4A2A', 10], ['#C97A4A', 6], ['#F0B48A', 1.2, 'opacity=".8"']) + [[100, 6], [16, 80], [184, 80], [6, 240], [194, 240]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#F0B48A" stroke="#8C4A2A" stroke-width="1"/>`).join(''),
+};
 // Item in de hand: onderarm met mouw, het item erin, vingers ervóór zodat het echt vastgehouden wordt.
 function held(key, f, shirtOverride) {
   const it = ITEMS[key]; if (!it?.d) return '';
@@ -198,7 +220,7 @@ export function drawAvatar(f = DEFAULT_FACE, dressed = {}) {
   const rest = head.filter(k => k !== 'cape' && !ITEMS[k]?.kleding).map(k => ITEMS[k]?.d?.({ ...face, shirt: head.map(h => ITEMS[h]?.kleding).find(Boolean) }) || '').join('');
   const shirt = head.map(k => ITEMS[k]?.kleding).find(Boolean);
   const side = dressed.naast ? held(dressed.naast, face, shirt) : '';
-  const frame = dressed.cornice === 'cornice' ? CORNICE : '';
+  const frame = CORNICI[dressed.cornice] || '';
   return `<svg viewBox="0 0 200 250" role="img" aria-label="Jouw barista-avatar"><g clip-path="url(#arch)"><g filter="url(#oil)">${SCENES[bg]()}</g><g filter="url(#paint)">${head.includes('cape') ? P('M8 250 C14 196 52 176 100 176 C148 176 186 196 192 250Z', '#9E2B25') : ''}${body(face, shirt)}${cape}${hatShadow}${rest}${side}</g></g><path d="${ARCH}" fill="none" stroke="#2B2622" stroke-width="1.2" opacity=".5"/>${frame}</svg>`;
 }
 export function drawScene(key) {
@@ -207,7 +229,7 @@ export function drawScene(key) {
 export function drawItem(key) {
   const it = ITEMS[key]; if (!it) return '';
   if (it.slot === 'achtergrond') return drawScene(key);
-  if (it.slot === 'cornice') return drawScene('toscana').replace('</svg>', `${CORNICE}</svg>`);
+  if (it.slot === 'cornice') return drawScene('toscana').replace('</svg>', `${CORNICI[key] || ''}</svg>`);
   // Op een neutraal hoofdje laten zien zodat hoed/bril/snor herkenbaar zijn
   if (it.slot === 'naast') return `<svg viewBox="0 0 200 250" aria-hidden="true" data-fit>${it.d()}</svg>`;
   const ghost = E(100, 132, 32, 40, '#E6DDCF') + P('M30 250 C34 210 62 192 100 192 C138 192 166 210 170 250Z', '#E6DDCF');
