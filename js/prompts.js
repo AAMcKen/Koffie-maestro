@@ -47,7 +47,7 @@ Doe dit, zo zuinig mogelijk:
 1. Lees eerst alles wat op de zak staat: naam, brander, herkomst (land, regio, boerderij), variëteit, verwerking, branding, smaaknotities, keurmerken, gewicht en vooral de BRANDDATUM.
 2. Zoek alleen online wat niet op de zak staat en nog niet bekend is. Begin bij de website van de brander; een onafhankelijke bron alleen als dat nodig is. Hooguit 3 bronnen; noem ze bij "bronnen". Staat alles al op de zak, zoek dan niets op.
 3. "verpakking": stazak (staat rechtop, onderaan breder), blokbodem (rechthoekig, platte bodem), papier (papieren zak met ventiel en omgevouwen bovenkant), blik of capsuledoos.
-4. "weetje": één korte, leuke zin over de herkomst of de boon. "prijs_eur" en "prijs_gewicht_g": de prijs van deze zak (staat hij niet op de zak, kijk dan alleen op de site van de brander of een grote winkel). Vind je alleen een prijsrange of een vergelijkbaar product, neem dan het gemiddelde en zet "prijs_bron": "schatting"; anders "gevonden". Niets gevonden: laat de prijsvelden weg.
+4. "huismerk_van": alleen invullen als dit een huismerk van een supermarkt is (bijvoorbeeld Bellarom = Lidl); anders weglaten. "weetje": één korte, leuke zin over de herkomst of de boon. "prijs_eur" en "prijs_gewicht_g": de prijs van deze zak (staat hij niet op de zak, kijk dan alleen op de site van de brander of een grote winkel). Vind je alleen een prijsrange of een vergelijkbaar product, neem dan het gemiddelde en zet "prijs_bron": "schatting"; anders "gevonden". Niets gevonden: laat de prijsvelden weg.
 5. Niet zeker of staat het niet op de zak? Laat het veld weg of zet null, en zet het in "onzeker_over". Verzin niets.
 6. "brand_datum" is ALLEEN een datum die expliciet de branddatum is ("gebrand op", "roasted on", "tostado el", "torrefatto il"). Een houdbaarheidsdatum ("THT", "ten minste houdbaar tot", "best before", "vence", "consumir antes de", "da consumarsi entro") hoort bij "tht_datum". Een lotnummer ("lot", "lote", "L:") is nooit een datum.
 7. "gemalen" is true bij gemalen koffie ("gemalen", "ground", "molido", "macinato"). "keurmerk" is true bij elk keurmerk; zet daarnaast "rainforest" (Rainforest Alliance of UTZ), "bird_friendly" (Smithsonian Bird Friendly) en "vierc" (4C) op true als dat keurmerk op de zak staat. "gearomatiseerd" bij toegevoegd aroma, "oploskoffie" bij instant.
@@ -59,6 +59,7 @@ Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Ko
   "soort": "bonen",
   "naam": "",
   "brander": "",
+  "huismerk_van": "",
   "brander_land": "",
   "land": "",
   "regio": "",
@@ -174,6 +175,7 @@ export function normalizeBean(j) {
   let date = isDate(j.brand_datum) ? j.brand_datum : '';
   if (date && (date === tht || new Date(date) > new Date(Date.now() + 864e5))) date = '';
   return {
+    winkel: j.huismerk_van ? String(j.huismerk_van) : '',
     naam: j.naam || '', brander: j.brander || '', brander_land: j.brander_land || '', land: j.land || '', regio: j.regio || '', boerderij: j.boerderij || '',
     varieteit: j.varieteit || j['variëteit'] || '', proces: j.proces || '', branding: ['licht', 'medium', 'donker', 'zeer donker'].includes(j.branding) ? j.branding : '',
     brand_datum: date, tht_datum: tht, gemalen: bool(j.gemalen), gewicht_g: Number(j.gewicht_g) || null, smaaknotities: Array.isArray(j.smaaknotities) ? j.smaaknotities.map(String) : [],
