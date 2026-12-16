@@ -3,7 +3,7 @@ import { esc, toast, confetti } from '../ui.js';
 import { icon, drawMachine } from '../drawings.js';
 import { PARAMS } from '../data/machines.js';
 import { TASTES, TIPS, GENERAL_TIPS, nextAdvice, effectiveParams, startAdvice } from '../perfeziona.js';
-import { activeMachine, activeBean, activeGrinder, go, commit, label, fmtN, paramLabel } from '../core.js';
+import { activeMachine, activeBean, activeGrinder, go, commit, label, fmtN, paramLabel, recipeFor } from '../core.js';
 
 // Kleine icoontjes per soort koffie (lijntje + vlakke kleuren, zoals de rest van de app).
 const K = '#2B2622', KOF = '#6B3E26', CREMA = '#C89A6A', MELK = '#F4EDE1';
@@ -47,12 +47,12 @@ export function perfeziona(params) {
       ${!Object.keys(P).length ? `<div class="banner warn"><span>${icon('info')}</span><div class="grow small">Er zijn voor deze machine geen instellingen bekend. <a href="#/apparaat/${m.id}">Vul in welke knoppen je machine heeft</a>.</div></div>` : ''}
       ${!b ? `<p class="small muted center">Kies eerst je bonen in je voorraad.</p>` : ''}`;
   } else if (s.stap === 'start') {
-    const rec = state.recepten[comboKey];
+    const rec = recipeFor(m, b);
     const adv = rec ? Object.entries(rec.waarden).filter(([k]) => P[k]).map(([k, to]) => ({ key: k, to, bron: P[k].bron })) : startAdvice(P, b, m.type, s.drank);
     s.start = adv;
     const show = (k, v) => P[k]?.soort === 'bereik' ? fmtN(v) + (P[k].eenheid ? ' ' + P[k].eenheid : '') : v;
     body = `<h1 class="title center">${rec ? 'Je Perfetto-instelling' : 'Begin hiermee'}</h1>
-      <p class="center muted small">${rec ? 'Zo was hij perfect voor deze bonen.' : `Startinstelling voor ${esc(b ? b.naam || 'deze bonen' : 'je bonen')}${b?.branding ? ' (' + esc(b.branding) + ' gebrand)' : ''} op ${esc(label(m))}.`}</p>
+      <p class="center muted small">${rec ? (rec.eigen ? 'Zo was hij perfect voor deze bonen.' : 'Zo was hij perfect voor je vorige zak van deze bonen.') : `Startinstelling voor ${esc(b ? b.naam || 'deze bonen' : 'je bonen')}${b?.branding ? ' (' + esc(b.branding) + ' gebrand)' : ''} op ${esc(label(m))}.`}</p>
       ${adv.length ? `<div class="card">${adv.map(x => `<div class="param"><span style="width:26px;flex:none">${icon(PARAMS[x.key]?.icon || 'info')}</span><span class="lbl"><b>${esc(paramLabel(x.key, P[x.key]))}</b>${x.why ? `<small>${esc(x.why)}</small>` : ''}</span><span style="white-space:nowrap">${esc(show(x.key, x.to))}</span></div>`).join('')}</div>
       <div class="btnrow"><button class="btn primary block" data-act="apply-start">${icon('check')} Zo ingesteld</button></div>` : '<p class="center small muted">Voor dit apparaat is er geen startinstelling; begin gewoon met proeven.</p><div class="btnrow"><button class="btn primary block" data-act="skip-start">Verder</button></div>'}
       ${adv.length ? '<p class="center"><button class="linkbtn" data-act="skip-start">Overslaan, ik houd mijn instelling</button></p>' : ''}

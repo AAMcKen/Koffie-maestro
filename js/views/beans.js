@@ -6,7 +6,7 @@ import { actionBar } from './menus.js';
 import { SOORT_INFO, VARIETEIT_INFO, PROCES_INFO, lookup, prijsPerKop } from '../data/types.js';
 import { loadMap, originMap } from '../map.js';
 import { MACHINE_TYPES } from '../drawings.js';
-import { go, back, commit, getBean, setActiveBean, activeMachine, activeBean, makeZakje, groundInfo } from '../core.js';
+import { go, back, commit, getBean, setActiveBean, activeMachine, activeBean, makeZakje, groundInfo, recipeFor, showRecipe, applyRecipe, paramLabel } from '../core.js';
 
 const stars = (n, act = '') => `<span class="stars">${[1, 2, 3, 4, 5].map(i => act ? `<button data-act="${act}" data-n="${i}" aria-label="${i} ster${i > 1 ? 'ren' : ''}">${icon('star').replace('<svg', `<svg style="fill:${i <= n ? 'currentColor' : 'none'}"`)}</button>` : icon('star').replace('<svg', `<svg style="width:15px;height:15px;fill:${i <= n ? 'currentColor' : 'none'}"`)).join('')}</span>`;
 
@@ -62,7 +62,7 @@ export function beanPage(id) {
   const uitleg = [lookup(VARIETEIT_INFO, b.varieteit) || (soort === 'arabica' && !b.varieteit ? '' : ''), lookup(PROCES_INFO, b.proces), SOORT_INFO[soort]].filter(Boolean);
   const boon = [['Soort', { arabica: 'Arabica', robusta: 'Robusta', blend: 'Arabica + robusta' }[soort]], ['Variëteit', b.varieteit], ['Verwerking', b.proces], ['Branding', b.branding], ['Branddatum', b.brand_datum && fmtDate(b.brand_datum)]].filter(([, v]) => v);
   const m = activeMachine();
-  const rec = m && state.recepten[`${m.id}|${b.id}`];
+  const rec = recipeFor(m, b);
   const pk = prijsPerKop(b, m);
   const euro = n => '€ ' + n.toFixed(2).replace('.', ',');
   return {
@@ -79,6 +79,7 @@ export function beanPage(id) {
       ${groundInfo(b, activeMachine())}
       ${b.tht_datum ? `<p class="small muted">Houdbaar tot ${fmtDate(b.tht_datum)}${b.brand_datum ? '' : ' (dit is geen branddatum)'}.</p>` : ''}
       ${!b.brand_datum && !archived ? `<p class="small muted">Geen branddatum bekend. <a href="#/bonen/${b.id}/bewerk">Vul hem in</a> als je hem weet.</p>` : ''}
+      ${rec ? `<div class="card" style="margin-top:18px"><p class="eyebrow">${icon('star').replace('class="ic ', 'style="width:13px;height:13px;vertical-align:-2px" class="ic ')} Perfetto op ${esc(m.model || 'je machine')}</p><p class="small" style="margin:0">${esc(Object.entries(rec.waarden).map(([k, v]) => `${paramLabel(k, m.params?.[k])} ${typeof v === 'number' ? String(v).replace('.', ',') : v}`).join(' · '))} <span class="muted">(${fmtDate(rec.datum)}${rec.eigen ? '' : ', vorige zak'})</span></p><button class="linkbtn" data-act="recipe" style="margin-top:6px">Zet je machine zo</button></div>` : ''}
       ${b.land ? `<h3>Herkomst</h3><div class="card mapcard"><div data-map></div><p class="small" style="margin:10px 2px 0"><b>${esc(b.land)}</b>${b.regio ? ' · ' + esc(b.regio) : ''}${b.boerderij ? ' · ' + esc(b.boerderij) : ''}</p></div>` : ''}
       ${boon.length || b.smaaknotities?.length ? `<h3>De boon</h3><div class="card"><div class="kv2">${boon.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
         ${b.smaaknotities?.length ? `<div class="notes">${b.smaaknotities.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
@@ -88,7 +89,6 @@ export function beanPage(id) {
         <div class="grid2" style="margin-top:8px"><label class="f" style="margin:0"><span>Prijs (€)</span><input type="number" step="0.01" min="0" inputmode="decimal" data-prijs value="${b.prijs ?? ''}"></label><label class="f" style="margin:0"><span>Voor (gram)</span><input type="number" min="1" inputmode="numeric" data-prijsg value="${b.prijs_gewicht_g || b.gewicht_g || ''}"></label></div></div>
       ${b.beschrijving ? `<p>${esc(b.beschrijving)}</p>` : ''}
       ${b.weetje ? `<div class="card"><p class="eyebrow">Lo sapevi? · wist je dat</p><p style="margin:0">${esc(b.weetje)}</p></div>` : ''}
-      ${rec ? `<div class="card"><p class="eyebrow">${icon('star').replace('class="ic ', 'style="width:13px;height:13px;vertical-align:-2px" class="ic ')} Perfetto op ${esc(m.model || 'je machine')}</p><p class="small" style="margin:0">${esc(Object.entries(rec.waarden).map(([k, v]) => `${k} ${v}`).join(' · '))} <span class="muted">(${fmtDate(rec.datum)})</span></p></div>` : ''}
       ${archived && b.notitie ? `<div class="card"><p class="eyebrow">Jouw notitie</p><p style="margin:0">${esc(b.notitie)}</p></div>` : ''}
       <div class="btnrow">${archived ? `<button class="btn primary" data-act="rebuy">${icon('bag')} Opnieuw gekocht</button>` : `${state.actief.bonen === b.id ? '<span class="btn ghost">' + icon('check') + ' In gebruik</span>' : `<button class="btn primary" data-act="use">${icon('cup')} Gebruik nu</button>`}<button class="btn ghost" data-act="finish">De zak is op</button>`}</div>
       ${kv.length ? `<h3>Details</h3><dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
@@ -106,7 +106,8 @@ export function beanPage(id) {
         const t = e.target.closest('[data-act]'); if (!t) return;
         const a = t.dataset.act;
         if (a === 'back') back(archived ? '/archivio' : '/dispensa');
-        if (a === 'use') { const restored = setActiveBean(b.id); commit(); toast(restored ? 'In gebruik. Je Perfetto-instellingen zijn teruggezet.' : 'Deze bonen staan nu naast je machine'); }
+        if (a === 'recipe') { applyRecipe(m, rec); commit({ rerender: false }); showRecipe(m, rec, b); }
+        if (a === 'use') { const rec = setActiveBean(b.id); if (rec) showRecipe(activeMachine(), rec, b); commit(); if (!rec) toast('Deze bonen staan nu naast je machine'); }
         if (a === 'rate') { b.beoordeling = Number(t.dataset.n); commit(); }
         if (a === 'finish') finishSheet(b);
         if (a === 'zakje') zakjeSheet(b);
@@ -220,7 +221,7 @@ export function rebuySheet(b) {
         const copy = { ...structuredClone(b), id: uid(), status: 'voorraad', beoordeling: null, notitie: '', op_datum: null, brand_datum: bd || '', toegevoegd: new Date().toISOString(), herkocht_van: b.id };
         state.bonen.push(copy); state.tellers.herkocht++;
         if (!activeBean()) setActiveBean(copy.id);
-        close(); commit({ rerender: false }); go(`/bonen/${copy.id}`); toast('Weer in je voorraad.');
+        close(); commit({ rerender: false }); go(`/bonen/${copy.id}`); toast(recipeFor(activeMachine(), copy) ? 'Weer in je voorraad. Je Perfetto-instelling staat klaar.' : 'Weer in je voorraad.', 3600);
       };
       el.querySelector('[data-ok]').onclick = () => done(el.querySelector('[data-bd]').value);
       el.querySelector('[data-skip]').onclick = () => done('');

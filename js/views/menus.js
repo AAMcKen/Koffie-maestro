@@ -2,7 +2,7 @@
 import { state } from '../store.js';
 import { esc, sheet, toast } from '../ui.js';
 import { icon, drawMachine, drawBag } from '../drawings.js';
-import { devices, label, setActive, setActiveBean, activeBean, commit, go } from '../core.js';
+import { devices, label, setActive, setActiveBean, activeBean, commit, go, showRecipe, activeMachine, getBean } from '../core.js';
 
 export const SWAP_ICON = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 8a7.5 7.5 0 0 0-13-1.5M5 4v3h3"/><path d="M5 16a7.5 7.5 0 0 0 13 1.5M19 20v-3h-3"/></svg>';
 export const GEAR_ICON = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M19.03 10.43 L21.48 10.47 L21.48 13.53 L19.03 13.57 L18.08 15.86 L19.78 17.62 L17.62 19.78 L15.86 18.08 L13.57 19.03 L13.53 21.48 L10.47 21.48 L10.43 19.03 L8.14 18.08 L6.38 19.78 L4.22 17.62 L5.92 15.86 L4.97 13.57 L2.52 13.53 L2.52 10.47 L4.97 10.43 L5.92 8.14 L4.22 6.38 L6.38 4.22 L8.14 5.92 L10.43 4.97 L10.47 2.52 L13.53 2.52 L13.57 4.97 L15.86 5.92 L17.62 4.22 L19.78 6.38 L18.08 8.14 Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
@@ -74,8 +74,10 @@ export function swapBeanSheet() {
 }
 
 function useBean(id) {
-  const restored = setActiveBean(id); commit();
-  toast(restored ? 'Gewisseld. Je Perfetto-instellingen zijn teruggezet.' : 'Gewisseld.');
+  const rec = setActiveBean(id);
+  if (rec) showRecipe(activeMachine(), rec, getBean(id));
+  commit();
+  if (!rec) toast('Gewisseld.');
 }
 
 export function askFinished(cur, nextId) {

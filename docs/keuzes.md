@@ -183,3 +183,14 @@ Een tester plakte een antwoord van Claude in gewone tekst ("Dit is een Jura Impr
 ## Versie 1.10: één lijndikte voor icoontjes
 
 Arno: de icoontjes in het plusmenu hadden verschillende lijndiktes (dikke zak en ster, dunne machine en opschuimer). Oorzaak: een tekening van 200 eenheden breed werd klein getoond (dunne lijnen), een icoon van 24 eenheden groot (dikke lijnen). Oplossing: alle icoontjes en kleine tekeningen (lijstjes, tegels) krijgen een vaste lijndikte van 1,5 pixel op het scherm (`vector-effect: non-scaling-stroke`), ongeacht de schaal. In het plusmenu zijn de machine en de opschuimer bovendien strak bijgesneden en zonder grondlijn, zodat ze even groot ogen als de andere icoontjes. De grote tekeningen op de toonbank blijven zoals ze waren.
+
+## Versie 1.11: Perfetto-instelling per zak onthouden
+
+Arno: onthoud per zak bonen de laatste perfecte instelling uit Perfeziona, en zet die meteen klaar als je naar die zak wisselt of dezelfde bonen opnieuw koopt, en laat dat zien.
+
+- Een Perfetto-instelling hoort bij machine + bonen. "Dezelfde bonen" zijn nu ook: een zak via "Opnieuw gekocht" (hele keten) en een zak met dezelfde brander en naam. De meest recente perfecte instelling wint.
+- Bij wisselen naar die bonen zet de app de waarden terug en toont een venster "Zet je machine zo" met de knoppen en standen. De app bestuurt je machine niet; jij zet de knoppen.
+- Maalgraad van een losse molen gaat nu terug naar de molen (voorheen per ongeluk naar de machine).
+- Op de bonenpagina staat de Perfetto-instelling nu bovenaan, met leesbare namen ("Maalgraad 2" in plaats van "maling 2") en de knop "Zet je machine zo".
+- Na "Opnieuw gekocht": melding "Je Perfetto-instelling staat klaar." Perfeziona begint dan met die instelling.
+- Per machine: een instelling voor een andere machine wordt niet gebruikt, omdat standen per model verschillen.
