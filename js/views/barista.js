@@ -160,7 +160,7 @@ export function verdiDetail(id) {
     html: `<button class="back" data-act="back">${icon('back')} Groene tips</button><p class="eyebrow" style="color:var(--green)">Groene tip</p><h1 class="title">${esc(t.naam)}</h1><p class="subtitle">${esc(t.kort)}</p>
       ${t.info.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}
       <div class="card small"><p class="eyebrow">Bron en zekerheid</p><p style="margin:0">${esc(t.bron)}</p></div>
-      ${t.auto ? '' : `<div class="btnrow">${st.gedaan ? `<span class="btn ghost">${icon('check')} Gedaan</span><button class="linkbtn" data-act="undo">Toch niet</button>` : `<button class="btn primary block" data-act="doe">${icon('leaf')} Doe ik</button>`}</div>`}`,
+      ${t.auto ? '' : `<div class="btnrow">${st.gedaan ? `<span class="btn ghost">${icon('check')} Fatto!</span><button class="linkbtn" data-act="undo">Toch niet</button>` : `<button class="btn primary block" data-act="doe">${icon('leaf')} D'accordo!</button>`}</div>`}`,
     mount(root) {
       root.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
@@ -184,7 +184,7 @@ export function impostazioni() {
       <p class="small"><b>Android:</b> open in Chrome, tik op het menu (⋮) en kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.</p>
       <h2>Over Koffie Maestro</h2>
       <p class="small">Werkt zonder account en zonder internet. Scannen doe je met je eigen Claude.</p>
-      <p class="small"><b>Perfecte kop</b> volgt de extractieregels van de Specialty Coffee Association en het Coffee Compass van Barista Hustle: expertconsensus, geen bewezen recept. Proeven blijft de echte test.</p>
+      <p class="small"><b>Perfeziona</b> volgt de extractieregels van de Specialty Coffee Association en het Coffee Compass van Barista Hustle: expertconsensus, geen bewezen recept. Proeven blijft de echte test.</p>
       <p class="small"><b>Bibliotheek:</b> instellingen per model zijn een indicatie.</p>
       <h2>Opnieuw beginnen</h2>
       <button class="btn ghost" data-act="reset" style="color:var(--red);border-color:var(--red)">${icon('trash')} Alle gegevens wissen</button>

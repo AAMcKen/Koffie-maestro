@@ -93,7 +93,7 @@ export function devicePage(id) {
     ${d.categorie !== 'opschuimer' ? `<h2>Instellingen</h2>
     
     <div class="card">${params.length ? params.map(([k, def]) => paramRow(k, def, d.waarden?.[k], 'self')).join('') : '<p class="muted">Geen instelbare onderdelen bekend.</p>'}
-    ${needsGrinder ? (grinder ? paramRow('maling', grinder.params.maling, grinder.waarden?.maling, 'grinder') + `<p class="tiny muted" style="margin:6px 0 0">Maalgraad van je molen: ${esc(label(grinder))}</p>` : `<p class="small" style="margin:10px 0 0">Deze machine heeft een aparte molen nodig. <a href="#/bibliotheek?cat=molen">Voeg je molen toe</a> zodat Perfecte kop ook de maalgraad kan adviseren.</p>`) : ''}
+    ${needsGrinder ? (grinder ? paramRow('maling', grinder.params.maling, grinder.waarden?.maling, 'grinder') + `<p class="tiny muted" style="margin:6px 0 0">Maalgraad van je molen: ${esc(label(grinder))}</p>` : `<p class="small" style="margin:10px 0 0">Deze machine heeft een aparte molen nodig. <a href="#/bibliotheek?cat=molen">Voeg je molen toe</a> zodat Perfeziona ook de maalgraad kan adviseren.</p>`) : ''}
     </div>
     <button class="linkbtn" data-act="edit-params">Knoppen van deze machine aanpassen</button>` : ''}
 
@@ -197,7 +197,7 @@ const stijlFits = (type, v) => v === '' || (type === 'filter' && v === 'toren') 
 
 function paramsEditor(d) {
   const keys = Object.keys(PARAMS);
-  const render = () => `<h2>Welke knoppen heeft je machine?</h2><p class="muted small">Perfecte kop adviseert alleen over wat aan staat.</p>
+  const render = () => `<h2>Welke knoppen heeft je machine?</h2><p class="muted small">Perfeziona adviseert alleen over wat aan staat.</p>
     ${keys.map(k => { const def = d.params[k]; return `<div class="card" style="padding:10px 14px;margin:8px 0"><label class="check" style="margin:0"><input type="checkbox" data-on="${k}" ${def ? 'checked' : ''}> <b style="font-weight:500">${esc(PARAMS[k].label)}</b></label>
       ${def ? (def.soort === 'bereik' ? `<div class="grid2" style="grid-template-columns:repeat(3,1fr);gap:8px"><label class="f" style="margin:4px 0"><span>Van</span><input type="number" step="any" data-p="${k}" data-x="min" value="${def.min}"></label><label class="f" style="margin:4px 0"><span>Tot</span><input type="number" step="any" data-p="${k}" data-x="max" value="${def.max}"></label><label class="f" style="margin:4px 0"><span>Stap</span><input type="number" step="any" data-p="${k}" data-x="stap" value="${def.stap}"></label></div>${k === 'maling' ? `<div class="seg"><button data-fijner="lager" class="${def.fijner !== 'hoger' ? 'on' : ''}">Lager getal = fijner</button><button data-fijner="hoger" class="${def.fijner === 'hoger' ? 'on' : ''}">Hoger getal = fijner</button></div>` : ''}`
         : `<label class="f" style="margin:4px 0"><span>Standen (van laag naar hoog, met komma's)</span><input type="text" data-p="${k}" data-x="opties" value="${esc(def.opties.join(', '))}"></label>`) : ''}</div>`; }).join('')}

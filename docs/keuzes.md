@@ -167,12 +167,11 @@ Arno: mensen vonden het Italiaans soms verwarrend. Regel nu: alles wat je moet b
 | Consigli verdi / Consiglio verde | Groene tips / Groene tip |
 | I marchi | Keurmerken |
 | Impostazioni | Instellingen |
-| Perfeziona (la mia tazza) | Perfecte kop |
+| Perfeziona la mia tazza | Perfeziona, met ondertitel "zet de perfecte kop" (Arno) |
 | Pulizia / Decalcificazione / Il manuale | Reinigen / Ontkalken / Handleiding |
 | Scansiona la macchina / i chicchi | Apparaat scannen / Bonen scannen |
 | La Biblioteca, Che cos'è?, Il chicco ideale | Bibliotheek, Zelf invullen, Ideale bonen |
 | Novità, Andiamo! | Wat is er nieuw, Verder |
 | Prezzo, in uso | Prijs, in gebruik |
-| D'accordo!, Fatto! (groene tip) | Doe ik, Gedaan |
 
-Italiaans blijft (met vertaling waar nodig): Il Barista, Personalizza · je avatar maken, Vestiti · aankleden, Testa/In mano/Sfondo/Cornice, I Traguardi (Mijlpalen), namen van traguardi (met Nederlandse ondertitel), Nuovo traguardo · nieuwe mijlpaal, Lo sapevi? · wist je dat, de dagelijkse groet en quote, de datum, scènenamen, "Perfetto!" en de deeltekst "Perfeziona il tuo caffè". Dubbele kopjes (Nederlands boven een Nederlandse titel) zijn weggehaald. Oude Novità-regels zijn geschiedenis en blijven zoals ze waren.
+Italiaans blijft (met vertaling waar nodig): Il Barista, Personalizza · je avatar maken, Vestiti · aankleden, Testa/In mano/Sfondo/Cornice, I Traguardi (Mijlpalen), namen van traguardi (met Nederlandse ondertitel), Nuovo traguardo · nieuwe mijlpaal, Lo sapevi? · wist je dat, de dagelijkse groet en quote, de datum, scènenamen, "D'accordo!" en "Fatto!" bij groene tips (Arno vindt die leuk), "Perfetto!" en de deeltekst "Perfeziona il tuo caffè". Dubbele kopjes (Nederlands boven een Nederlandse titel) zijn weggehaald. Oude Novità-regels zijn geschiedenis en blijven zoals ze waren.

@@ -26,7 +26,7 @@ let sess = null;
 
 export function perfeziona(params) {
   const m = activeMachine();
-  if (!m) return { html: `<button class="back" onclick="history.back()">${icon('back')} Terug</button><h1 class="title">Perfecte kop</h1><p>Voeg eerst je machine toe in je opstelling.</p><a class="btn primary" href="#/scan/apparaat">Machine toevoegen</a>` };
+  if (!m) return { html: `<button class="back" onclick="history.back()">${icon('back')} Terug</button><p class="eyebrow">Zet de perfecte kop</p><h1 class="title">Perfeziona</h1><p>Voeg eerst je machine toe in je opstelling.</p><a class="btn primary" href="#/scan/apparaat">Machine toevoegen</a>` };
   const g = activeGrinder();
   const b = activeBean();
   const P = effectiveParams(m, g, b);
@@ -37,7 +37,7 @@ export function perfeziona(params) {
   const comboKey = `${m.id}|${b?.id || 'geen'}`;
   const stepIdx = { drank: 0, start: 1, smaak: 1, advies: 2, proef: 3, klaar: 4, op: 4 }[s.stap];
   const dots = `<div class="steps">${[1, 2, 3, 4].map(i => `<i class="${i <= stepIdx ? 'on' : ''}"></i>`).join('')}</div>`;
-  const head = `<button class="back" data-act="exit">${icon('back')} Opstelling</button><p class="eyebrow center">Perfecte kop</p>${dots}`;
+  const head = `<button class="back" data-act="exit">${icon('back')} Opstelling</button><p class="eyebrow center">Perfeziona · zet de perfecte kop</p>${dots}`;
   let body = '';
 
   if (s.stap === 'drank') {

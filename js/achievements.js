@@ -28,9 +28,9 @@ const DAY = 864e5;
 
 export const ACHIEVEMENTS = [
   { id: 'apprendista', naam: 'Apprendista', nl: 'Leerling', hoe: 'Je eerste scan (apparaat of bonen).', item: 'snor', goal: 1, val: s => s.apparaten.length + s.bonen.length },
-  { id: 'primo', naam: 'Primo Perfetto', nl: 'Eerste perfecte kop', hoe: 'Rond Perfecte kop af met "Perfetto!".', item: 'sole', goal: 1, val: s => s.tellers.perfetto },
+  { id: 'primo', naam: 'Primo Perfetto', nl: 'Eerste perfecte kop', hoe: 'Rond Perfeziona af met "Perfetto!".', item: 'sole', goal: 1, val: s => s.tellers.perfetto },
   { id: 'romano', naam: 'Il Romano', nl: 'Alle wegen leiden naar Rome', hoe: '3 zakken bonen gescand.', item: 'roma', goal: 3, val: s => s.bonen.length },
-  { id: 'costiera', naam: 'La Costiera', nl: 'Aan de kust', hoe: '3 keer Perfecte kop afgerond met "Perfetto!".', item: 'amalfi', goal: 3, val: s => s.tellers.perfetto },
+  { id: 'costiera', naam: 'La Costiera', nl: 'Aan de kust', hoe: '3 keer Perfeziona afgerond met "Perfetto!".', item: 'amalfi', goal: 3, val: s => s.tellers.perfetto },
   { id: 'veneziano', naam: 'Il Veneziano', nl: 'Koopman van Venetië', hoe: 'Een tweede apparaat toegevoegd, zoals een molen of melkopschuimer.', item: 'venezia', goal: 2, val: s => s.apparaten.length },
   { id: 'commercio', naam: 'Commercio Equo', nl: 'Eerlijke handel · brons', hoe: '3 zakken Fairtrade-bonen gescand.', item: 'pianta', goal: 3, val: s => count(all(s), b => b.fairtrade), trede: 1 },
   { id: 'commercio2', naam: 'Commercio Equo Argento', nl: 'Eerlijke handel · zilver', hoe: '10 zakken Fairtrade-bonen gescand.', item: 'pianta2', goal: 10, val: s => count(all(s), b => b.fairtrade), trede: 2 },
@@ -53,7 +53,7 @@ export const ACHIEVEMENTS = [
   { id: 'viaggiatore', naam: 'Il Viaggiatore', nl: 'De reiziger', hoe: 'Bonen uit 5 verschillende landen.', item: 'mappa', goal: 5, val: s => uniq(all(s).map(b => b.land)) },
   { id: 'collezionista', naam: 'Attrezzato', nl: 'Goed uitgerust', hoe: '3 apparaten in je opstelling.', item: 'scaffale', goal: 3, val: s => s.apparaten.length },
   { id: 'pulito', naam: 'Il Pulito', nl: 'Schoon is fijn', hoe: '3 keer onderhoud afgevinkt.', item: 'bolle', goal: 3, val: s => s.tellers.onderhoud },
-  { id: 'perfezionista', naam: 'Perfezionista', nl: 'Perfectionist', hoe: '5 tests met Perfecte kop met dezelfde machine en bonen.', item: 'trofeo', goal: 5, val: s => Math.max(0, ...Object.values(s.tests || {})) },
+  { id: 'perfezionista', naam: 'Perfezionista', nl: 'Perfectionist', hoe: '5 Perfeziona-tests met dezelfde machine en bonen.', item: 'trofeo', goal: 5, val: s => Math.max(0, ...Object.values(s.tests || {})) },
   // groen
   { id: 'cialda', naam: 'Cialda Libera', nl: 'Vrij cupje', hoe: 'Groene tip: herbruikbare cupjes.', item: 'cupje', goal: 1, val: s => tipDone(s, 'cialda'), groen: true },
   { id: 'lattev', naam: 'Latte Verde', nl: 'Groene melk', hoe: 'Groene tip: plantaardige melk.', item: 'plantmelk', goal: 1, val: s => tipDone(s, 'lattev'), groen: true },
@@ -85,7 +85,7 @@ export const ACHIEVEMENTS = [
   { id: 'poligamo', naam: 'Poligamo', nl: 'Veelwijverij', hoe: '3 of meer verschillende zetmethodes in je opstelling.', item: 'anelli', goal: 3, val: brewTypes },
   // Cornici: grotere mijlpalen
   { id: 'dispensiere', naam: 'Il Dispensiere', nl: 'De voorraadmeester', hoe: '25 zakken bonen gescand.', item: 'ulivo', goal: 25, val: s => s.bonen.length },
-  { id: 'scultore', naam: 'Lo Scultore', nl: 'De beeldhouwer', hoe: '10 keer "Perfetto!" in Perfecte kop.', item: 'marmo', goal: 10, val: s => s.tellers.perfetto },
+  { id: 'scultore', naam: 'Lo Scultore', nl: 'De beeldhouwer', hoe: '10 keer "Perfetto!" in Perfeziona.', item: 'marmo', goal: 10, val: s => s.tellers.perfetto },
   { id: 'mosaico', naam: 'Il Mosaico', nl: 'Het mozaïek', hoe: 'Bonen uit 10 verschillende landen.', item: 'mosaico', goal: 10, val: s => uniq(all(s).map(b => b.land)) },
   { id: 'laureato', naam: 'Laureato Verde', nl: 'Groen afgestudeerd', hoe: 'Alle groene tips die voor jou gelden afgerond met "D\'accordo!" (minstens 4).', item: 'alloro', goal: 1, val: s => { const rel = TIPS.filter(t => { try { return t.trigger(s); } catch { return false; } }); return rel.length >= 4 && rel.every(t => s.tips[t.id]?.gedaan) ? 1 : 0; }, groen: true },
   { id: 'splendente', naam: 'Splendente', nl: 'Stralend schoon', hoe: '10 keer een reinigings- of ontkalkprogramma helemaal doorlopen.', item: 'maiolica', goal: 10, val: s => s.tellers.programma || 0 },
