@@ -60,6 +60,8 @@ function render() {
   fitSvgs(app);
   const lk = v.landscape || 'colline';
   if (lk !== lastLand) { land.innerHTML = lk === 'none' ? '' : landscape(lk); lastLand = lk; }
+  // Op de vier hoofdtabbladen het volle landschap; op tekstpagina's vervaagd, zodat tekst rustig leest.
+  land.classList.toggle('zacht', !['/', '#/', '#/dispensa', '#/archivio', '#/barista'].includes(path || '/'));
   nav.querySelectorAll('a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   if (path !== lastPath) { window.scrollTo(0, 0); lastPath = path; setTimeout(maybeTip, 700); }
   document.title = 'Koffie Maestro';

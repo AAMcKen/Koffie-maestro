@@ -135,9 +135,9 @@ export function successi() {
   const row = a => { if (a.trede) return a.trede === 1 ? tierRow(a) : ''; const p = progress(state, a); return `<div class="ach"><span class="medal2 ${p.done ? '' : 'locked'}">${medal(a)}</span><span class="grow"><b style="font-family:var(--serif);font-size:20px;font-weight:500">${esc(a.naam)}</b> <span class="small muted">· ${esc(a.nl)}</span><br><span class="small">${esc(a.hoe)}</span>${p.done ? `<br><span class="tiny muted">Behaald ${fmtDate(state.behaald[a.id])} · ${esc(ITEMS[a.item]?.naam || '')}</span>` : `<div class="prog"><i style="width:${p.v / p.goal * 100}%"></i></div><span class="tiny muted">${p.v} van ${p.goal}</span>`}</span></div>`; };
   return {
     landscape: 'none',
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Achievements</p><h1 class="title">I Traguardi</h1>
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Mijlpalen</p><h1 class="title">I Traguardi</h1>
       ${row && vis.filter(a => !a.groen).map(row).join('')}
-      <h2 style="color:var(--green)">Verde</h2>${vis.filter(a => a.groen).map(row).join('')}`,
+      <h2 style="color:var(--green)">Groen</h2>${vis.filter(a => a.groen).map(row).join('')}`,
     mount(root) { root.onclick = e => { if (e.target.closest('[data-act="back"]')) go('/barista'); }; },
   };
 }
@@ -176,19 +176,19 @@ export function impostazioni() {
   const n = state.apparaten.length, nb = state.bonen.length;
   return {
     html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Instellingen</p><h1 class="title">Impostazioni</h1>
-      <h2>Back-up</h2><p class="small muted">Alles staat alleen op dit toestel (${n} apparaten, ${nb} zakken bonen). Maak af en toe een back-up, bijvoorbeeld naar iCloud Drive of Google Drive, zodat je niets kwijtraakt als je van telefoon wisselt.</p>
+      <h2>Back-up</h2><p class="small muted">Alles staat alleen op dit toestel (${n} apparaten, ${nb} zakken). Bewaar af en toe een back-up, bijvoorbeeld in iCloud of Google Drive.</p>
       ${state.ui.laatsteBackup ? `<p class="tiny muted">Laatste back-up: ${fmtDate(state.ui.laatsteBackup)}</p>` : ''}
       <div class="btnrow"><button class="btn primary" data-act="export">${icon('download')} Back-up maken</button><label class="btn ghost" style="position:relative">${icon('upload')} Terugzetten<input type="file" accept="application/json,.json" data-import style="position:absolute;inset:0;opacity:0"></label></div>
       <h2>Installeren</h2>
       <p class="small"><b>iPhone:</b> open de app in Safari, tik op ${icon('share').replace('class="ic ', 'style="width:16px;height:16px;vertical-align:-3px" class="ic ')} <b>Deel</b> en kies <b>Zet op beginscherm</b>.</p>
       <p class="small"><b>Android:</b> open in Chrome, tik op het menu (⋮) en kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.</p>
       <h2>Over Koffie Maestro</h2>
-      <p class="small">De app werkt zonder account en zonder internet (na de eerste keer openen). Herkennen van apparaten en bonen doe je met je eigen Claude: de app maakt de vraag, jij plakt het antwoord terug.</p>
-      <p class="small"><b>Perfeziona</b> geeft advies met vaste regels gebaseerd op de extractieprincipes van de Specialty Coffee Association (Coffee Brewing Control Chart) en de “Coffee Compass” van Barista Hustle. Dit is expertconsensus en praktijkervaring, geen wetenschappelijk bewezen recept per machine: proeven blijft de echte test.</p>
-      <p class="small"><b>Bibliotheek:</b> de instellingen per model zijn een indicatie en kunnen per uitvoering verschillen.</p>
+      <p class="small">Werkt zonder account en zonder internet. Scannen doe je met je eigen Claude.</p>
+      <p class="small"><b>Perfeziona</b> volgt de extractieregels van de Specialty Coffee Association en het Coffee Compass van Barista Hustle: expertconsensus, geen bewezen recept. Proeven blijft de echte test.</p>
+      <p class="small"><b>Bibliotheek:</b> instellingen per model zijn een indicatie.</p>
       <h2>Opnieuw beginnen</h2>
       <button class="btn ghost" data-act="reset" style="color:var(--red);border-color:var(--red)">${icon('trash')} Alle gegevens wissen</button>
-      <p class="tiny muted" style="margin-top:20px">Versie 1.7 · ${isoDay()}</p>`,
+      <p class="tiny muted" style="margin-top:20px">Versie 1.8 · ${isoDay()}</p>`,
     mount(root) {
       root.onclick = async e => {
         const b = e.target.closest('[data-act]'); if (!b) return;

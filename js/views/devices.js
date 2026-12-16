@@ -90,14 +90,14 @@ export function devicePage(id) {
     ${d.onzeker_over?.length && !d.twijfel_weg ? `<div class="banner warn"><span>${icon('info')}</span><div class="grow small"><b>Claude twijfelde over:</b> ${esc(d.onzeker_over.join('; '))}. Controleer dit even.</div><button class="bclose" data-act="twijfel-weg" aria-label="Wegklikken">×</button></div>` : ''}
     ${d.bron === 'bibliotheek' ? `<p class="tiny muted">Gegevens uit de bibliotheek (indicatie). <a href="#/scan/apparaat?voor=${d.id}">Scan met Claude</a> voor jouw exacte model.</p>` : ''}
 
-    ${d.categorie !== 'opschuimer' ? `<h2>Le impostazioni <span class="muted small">· instellingen</span></h2>
+    ${d.categorie !== 'opschuimer' ? `<h2>Instellingen</h2>
     
     <div class="card">${params.length ? params.map(([k, def]) => paramRow(k, def, d.waarden?.[k], 'self')).join('') : '<p class="muted">Geen instelbare onderdelen bekend.</p>'}
     ${needsGrinder ? (grinder ? paramRow('maling', grinder.params.maling, grinder.waarden?.maling, 'grinder') + `<p class="tiny muted" style="margin:6px 0 0">Maalgraad van je molen: ${esc(label(grinder))}</p>` : `<p class="small" style="margin:10px 0 0">Deze machine heeft een aparte molen nodig. <a href="#/bibliotheek?cat=molen">Voeg je molen toe</a> zodat Perfeziona ook de maalgraad kan adviseren.</p>`) : ''}
     </div>
-    <button class="linkbtn" data-act="edit-params">Instellingen van deze machine aanpassen (welke knoppen er zijn)</button>` : ''}
+    <button class="linkbtn" data-act="edit-params">Knoppen van deze machine aanpassen</button>` : ''}
 
-    <h2>Manutenzione <span class="muted small">· onderhoud</span></h2>
+    <h2>Onderhoud</h2>
     <div class="card">
       ${tasks.length ? tasks.map(t => `<div class="param"><span style="width:26px;flex:none;color:${t.overdue ? 'var(--red)' : 'inherit'}">${icon('bell')}</span><span class="lbl"><b>${t.naam}</b><small>${t.last ? 'Laatst ' + fmtDate(t.last) + ' · ' : ''}${t.overdue ? 'Nu aan de beurt' : 'Volgende: ' + fmtDate(t.due)}</small></span><button class="btn small ${t.overdue ? 'primary' : 'ghost'}" data-act="done" data-k="${t.key}">Gedaan</button></div>`).join('') : '<p class="muted small">Geen vaste onderhoudsmomenten.</p>'}
       <div class="grid2" style="margin-top:10px">
@@ -235,7 +235,7 @@ const FROTHERS = [
   ['garde', 'Garde op batterij', { stijl: 'garde' }],
 ];
 export function frotherSheet() {
-  sheet(`<h2>Il montalatte</h2><div class="grid2">${FROTHERS.map(([k, n, look]) => `<button class="tile" data-f="${k}">${drawMachine('opschuimer', look)}<div class="name">${esc(n)}</div></button>`).join('')}</div>`, {
+  sheet(`<h2>Melkopschuimer</h2><div class="grid2">${FROTHERS.map(([k, n, look]) => `<button class="tile" data-f="${k}">${drawMachine('opschuimer', look)}<div class="name">${esc(n)}</div></button>`).join('')}</div>`, {
     onMount: (el, close) => {
       el.onclick = e => {
         const b = e.target.closest('[data-f]'); if (!b) return;

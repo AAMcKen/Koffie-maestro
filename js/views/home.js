@@ -1,6 +1,7 @@
 import { state, save } from '../store.js';
 import { esc, sheet, toast } from '../ui.js';
 import { drawMachine, drawBag, icon } from '../drawings.js';
+import { drinkIcon, favoriteDrink } from './perfeziona.js';
 import { GEAR_ICON, addDeviceSheet, addBeanSheet, extrasSheet } from './menus.js';
 import { today, italianDate } from '../data/quotes.js';
 import { activeMachine, activeBean, activeGrinder, activeFrother, label, maintenanceDue, go, groundWarning } from '../core.js';
@@ -27,6 +28,7 @@ export function home() {
   // Een toonbank: een zwarte streep met daarop machine, molen, opschuimer en de zak met een stapeltje bonen.
   const g = activeGrinder(), fr = activeFrother();
   const items = [
+    ...(m ? [`<a class="it cup" href="#/perfeziona" aria-label="Perfeziona">${drinkIcon(favoriteDrink(m))}</a>`] : []),
     m ? `<a class="it m" href="#/apparaat/${m.id}" aria-label="${esc(label(m))}">${drawMachine(m.type, m.look, { aanrecht: true })}</a>`
       : `<button class="it m empty" data-act="add-machine" aria-label="Machine toevoegen">${drawMachine('volautomaat', {}, { aanrecht: true })}</button>`,
     ...(m ? [g, fr].filter(Boolean).map(d => `<a class="it x ${d.categorie}" href="#/apparaat/${d.id}" aria-label="${esc(label(d))}">${drawMachine(d.type, d.look, { aanrecht: true })}</a>`) : []),
