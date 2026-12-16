@@ -147,3 +147,4 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 - **Kopje op de toonbank**: links naast de machine, de soort die je het vaakst kiest in Perfeziona (tellers.dranken; de app houdt geen kopjes bij). Nog niets gekozen: standaard voor je machine. Tik = Perfeziona.
 - **Ideale bonen** ook als knop in La Dispensa.
 - **Archivio sorteren**: beoordeling, nieuwste, branding (licht naar zeer donker) of land; bij gelijk de best beoordeelde eerst.
+- **Opnieuw gekocht**: plusje per zak in L'Archivio (en de knop op de bonenpagina) opent een klein venster met alleen de nieuwe branddatum (of "Weet ik niet"). Geen nieuwe scan; Fedele telt mee.

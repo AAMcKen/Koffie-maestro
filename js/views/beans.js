@@ -46,9 +46,9 @@ export function archivio(params) {
     landscape: 'lago',
     html: `<p class="eyebrow">Eerder gebruikt</p><h1 class="title">L'Archivio</h1>
       ${list.length ? `<div class="seg seg4">${[['score', 'Beoordeling'], ['datum', 'Nieuwste'], ['branding', 'Branding'], ['land', 'Land']].map(([k, t]) => `<button class="${sort === k ? 'on' : ''}" data-act="sort" data-s="${k}">${t}</button>`).join('')}</div>
-      <div class="card" style="padding:4px 14px">${list.map(b => `<a class="row" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit"><span class="thumb">${drawBag(b)}</span><span class="grow"><span class="t">${esc(b.naam || 'Bonen')}</span><br>${stars(b.beoordeling || 0)}<br><span class="s">${esc([b.brander, b.land, sort === 'branding' && b.branding].filter(Boolean).join(' · '))}${b.op_datum ? ' · op ' + fmtDate(b.op_datum) : ''}</span></span>${icon('chev', 'chev')}</a>`).join('')}</div>`
+      <div class="card" style="padding:4px 14px">${list.map(b => `<a class="row" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit"><span class="thumb">${drawBag(b)}</span><span class="grow"><span class="t">${esc(b.naam || 'Bonen')}</span><br>${stars(b.beoordeling || 0)}<br><span class="s">${esc([b.brander, b.land, sort === 'branding' && b.branding].filter(Boolean).join(' · '))}${b.op_datum ? ' · op ' + fmtDate(b.op_datum) : ''}</span></span><span class="rebuy" role="button" tabindex="0" data-act="rebuy" data-id="${b.id}" aria-label="Opnieuw gekocht">${icon('plus')}</span></a>`).join('')}</div>`
         : `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">${'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>'}</svg><p>L'Archivio is nog leeg. Als een zak op is, zet je hem hier met een beoordeling.</p></div>`}`,
-    mount(root) { root.onclick = e => { const b = e.target.closest('[data-act="sort"]'); if (b) go('/archivio?sort=' + b.dataset.s); }; },
+    mount(root) { root.onclick = e => { const r = e.target.closest('[data-act="rebuy"]'); if (r) { e.preventDefault(); rebuySheet(getBean(r.dataset.id)); return; } const b = e.target.closest('[data-act="sort"]'); if (b) go('/archivio?sort=' + b.dataset.s); }; },
   };
 }
 
@@ -110,12 +110,7 @@ export function beanPage(id) {
         if (a === 'rate') { b.beoordeling = Number(t.dataset.n); commit(); }
         if (a === 'finish') finishSheet(b);
         if (a === 'zakje') zakjeSheet(b);
-        if (a === 'rebuy') {
-          const copy = { ...structuredClone(b), id: uid(), status: 'voorraad', beoordeling: null, notitie: '', op_datum: null, brand_datum: '', toegevoegd: new Date().toISOString(), herkocht_van: b.id };
-          state.bonen.push(copy); state.tellers.herkocht++;
-          if (!activeBean()) setActiveBean(copy.id);
-          commit({ rerender: false }); go(`/bonen/${copy.id}/bewerk`); toast('Weer in La Dispensa. Vul de nieuwe branddatum in.');
-        }
+        if (a === 'rebuy') rebuySheet(b);
         if (a === 'delete') {
           if (await confirmDialog(`${b.naam || 'Deze bonen'} verwijderen? Dit kan niet ongedaan worden.`, 'Verwijderen')) {
             state.bonen = state.bonen.filter(x => x.id !== b.id);
@@ -210,5 +205,25 @@ function zakjeSheet(b) {
         save(); el.innerHTML = '<div class="grab"></div>' + render();
       };
     }, onClose: () => window.dispatchEvent(new Event('hashchange')),
+  });
+}
+
+// Opnieuw gekocht: zelfde bonen terug in La Dispensa, alleen de nieuwe branddatum invullen. Geen nieuwe scan.
+export function rebuySheet(b) {
+  if (!b) return;
+  sheet(`<p class="eyebrow center">Opnieuw gekocht</p><h2 class="title center" style="margin-top:0">${esc(b.naam || 'Bonen')}</h2>
+    <label class="f"><span>Nieuwe branddatum</span><input type="date" data-bd max="${isoDay()}"></label>
+    <button class="btn block primary" data-ok>${icon('check')} In La Dispensa</button>
+    <button class="linkbtn" data-skip style="display:block;margin:10px auto 0">Weet ik niet</button>`, {
+    onMount: (el, close) => {
+      const done = bd => {
+        const copy = { ...structuredClone(b), id: uid(), status: 'voorraad', beoordeling: null, notitie: '', op_datum: null, brand_datum: bd || '', toegevoegd: new Date().toISOString(), herkocht_van: b.id };
+        state.bonen.push(copy); state.tellers.herkocht++;
+        if (!activeBean()) setActiveBean(copy.id);
+        close(); commit({ rerender: false }); go(`/bonen/${copy.id}`); toast('Weer in La Dispensa.');
+      };
+      el.querySelector('[data-ok]').onclick = () => done(el.querySelector('[data-bd]').value);
+      el.querySelector('[data-skip]').onclick = () => done('');
+    },
   });
 }
