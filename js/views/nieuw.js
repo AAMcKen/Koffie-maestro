@@ -2,8 +2,9 @@
 import { sheet, sheetOpen, esc } from '../ui.js';
 import { state, save } from '../store.js';
 
-export const APP_VERSION = '1.9';
+export const APP_VERSION = '1.10';
 const NIEUW = {
+  '1.10': ['Alle icoontjes hebben nu dezelfde lijndikte.'],
   '1.9': ['Duidelijke Nederlandse namen: Opstelling, Voorraad, Archief, Groene tips en Keurmerken.', 'Italiaans alleen nog voor de leuke dingen, met een korte vertaling erbij.', 'Antwoordt Claude bij het scannen in gewone tekst? Dan krijg je een korte vervolgvraag om te kopiëren, of je kiest je merk uit de bibliotheek.'],
   '1.8': ['Bij Perfeziona heeft elke soort koffie nu een eigen icoontje.', 'Op de toonbank staat een kopje van de koffie die je het vaakst kiest.', 'Ideale bonen ook in La Dispensa.', 'L\'Archivio sorteren op beoordeling, datum, branding of land.', 'Opnieuw gekocht: met het plusje in L\'Archivio, alleen de nieuwe branddatum invullen.', 'Rustiger: vervaagd landschap op tekstpagina\'s, minder uitleg en duidelijkere titels.'],
   '1.7': ['I marchi begint nu met de uitleg waarom keurmerken verschillen; je punten staan lager.', 'Het enorme blaadje op de bonenpagina is weer klein.', 'Zes nieuwe cornici om te verdienen: olijfhout, marmer, mozaïek, laurier, majolica en koper.'],

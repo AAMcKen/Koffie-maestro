@@ -75,12 +75,14 @@ export function fitSvgs(root) {
 }
 new MutationObserver(() => fitSvgs(document.body)).observe(document.body, { childList: true, subtree: true });
 
+// Lijntekening als menu-icoon: zonder grondlijn en strak bijgesneden, zodat hij net zo groot oogt als de andere icoontjes.
+const fitDraw = type => drawMachine(type, {}, { aanrecht: true }).replace('<svg ', '<svg data-fit ');
 function plusSheet() {
   const row = (href, ic, t, sub, extra = '') => `<a class="row" href="${href}" ${extra || 'data-close'} style="text-decoration:none;color:inherit"><span class="thumb" style="width:40px;height:40px">${ic}</span><span class="grow"><span class="t">${t}</span><br><span class="s">${sub}</span></span>${icon('chev', 'chev')}</a>`;
   sheet(`<h2>Aggiungi</h2>
     ${row('#/scan/bonen', icon('bag'), 'Bonen', 'Scannen of zelf invullen')}
-    ${row('#/scan/apparaat', drawMachine('volautomaat', {}), 'Machine', 'Scannen, uit de bibliotheek of zelf invullen')}
-    ${row('#/', drawMachine('opschuimer', {}), 'Toevoeging', 'Melkopschuimer, molen of iets anders', 'data-extras')}
+    ${row('#/scan/apparaat', fitDraw('volautomaat'), 'Machine', 'Scannen, uit de bibliotheek of zelf invullen')}
+    ${row('#/', fitDraw('opschuimer'), 'Toevoeging', 'Melkopschuimer, molen of iets anders', 'data-extras')}
     ${row('#/ideale-bonen', icon('star'), 'Ideale bonen', 'Waar let je op bij je volgende zak?')}`, { onMount: (el, close) => { el.querySelector('[data-extras]').onclick = e => { e.preventDefault(); close(); setTimeout(extrasSheet, 150); }; } });
 }
 

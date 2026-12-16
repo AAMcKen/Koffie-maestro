@@ -1,5 +1,9 @@
 @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:400 600;font-display:swap;src:url(../fonts/cormorant.woff2) format("woff2")}
 .ic{width:1.15em;height:1.15em;vertical-align:-0.2em;flex:none}
+/* Eén lijndikte voor alle icoontjes en kleine tekeningen, hoe groot ze ook getoond worden. */
+.ic *,.thumb .draw *,.tile .draw *,.vitem .draw *{vector-effect:non-scaling-stroke}
+.ic{stroke-width:1.5px}
+.thumb .draw [stroke-width],.thumb .draw path,.thumb .draw rect,.thumb .draw circle,.thumb .draw line,.thumb .draw ellipse,.tile .draw path,.tile .draw rect,.tile .draw circle,.tile .draw line,.tile .draw ellipse{stroke-width:1.5px}
 @font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:400 600;font-display:swap;src:url(../fonts/cormorant-italic.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url(../fonts/inter.woff2) format("woff2")}
 

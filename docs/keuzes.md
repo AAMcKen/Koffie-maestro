@@ -179,3 +179,7 @@ Italiaans blijft (met vertaling waar nodig): Il Barista, Personalizza · je avat
 ### Scannen: Claude antwoordt zonder gegevensblok (1.9)
 
 Een tester plakte een antwoord van Claude in gewone tekst ("Dit is een Jura Impressa C65 …") zonder JSON-blok. De app zag het blok niet en bleef hangen. Waarschijnlijke oorzaak: Claude negeerde het formaat (bijvoorbeeld omdat een foto ontbrak) of zette het blok in een apart document/artifact, dat niet mee-kopieert. Oplossing: de vraag zegt nu expliciet "in je chatbericht, niet in een apart document" en "ook als een foto ontbreekt: geef toch het blok". Lukt het toch niet, dan toont de app een vervolgvraag om te kopiëren en, als er een bekend merk in de tekst staat, een knop naar de bibliotheek met dat merk.
+
+## Versie 1.10: één lijndikte voor icoontjes
+
+Arno: de icoontjes in het plusmenu hadden verschillende lijndiktes (dikke zak en ster, dunne machine en opschuimer). Oorzaak: een tekening van 200 eenheden breed werd klein getoond (dunne lijnen), een icoon van 24 eenheden groot (dikke lijnen). Oplossing: alle icoontjes en kleine tekeningen (lijstjes, tegels) krijgen een vaste lijndikte van 1,5 pixel op het scherm (`vector-effect: non-scaling-stroke`), ongeacht de schaal. In het plusmenu zijn de machine en de opschuimer bovendien strak bijgesneden en zonder grondlijn, zodat ze even groot ogen als de andere icoontjes. De grote tekeningen op de toonbank blijven zoals ze waren.
