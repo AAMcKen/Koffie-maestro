@@ -33,11 +33,17 @@ export function scan(kind, params) {
       <p class="small muted center" style="margin:22px 0 8px">Of zonder Claude</p>
       <div class="btnrow">${kind === 'apparaat' ? `<a class="btn ghost block" href="#/bibliotheek${d.fotos.some(Boolean) ? '?scan=1' : ''}">${icon('postazione')} Uit de bibliotheek</a><a class="btn ghost block" href="#/bibliotheek?zelf=1${d.fotos.some(Boolean) ? '&scan=1' : ''}">${icon('edit')} Zelf invullen</a>` : `<a class="btn ghost block" href="#/bonen-nieuw">${icon('edit')} Zelf invullen</a>`}</div>`;
   } else if (stap === 2) {
-    const canShare = !!navigator.canShare;
-    body = `<p>Vraag het aan <b>je eigen Claude</b>.</p>
-      <ol class="small" style="padding-left:18px"><li>${canShare ? 'Tik op <b>Deel met Claude</b> en kies Claude.' : 'Tik op <b>Kopieer vraag</b>.'}</li><li>${canShare ? 'Mist er iets? <b>Kopieer vraag</b> en voeg de foto\'s toe.' : 'Plak de vraag in Claude en voeg de foto\'s toe.'}</li><li>Kopieer het antwoord en kom terug.</li></ol>
-      <div class="btnrow">${canShare ? `<button class="btn primary block" data-act="share">${icon('share')} Deel met Claude</button>` : ''}<button class="btn ${canShare ? 'ghost' : 'primary'} block" data-act="copy">${icon('copy')} Kopieer vraag</button><button class="btn ghost block" data-act="savephotos">${icon('download')} Bewaar foto's</button></div>
-      <details><summary class="small muted" style="cursor:pointer">Bekijk de vraag</summary><div class="pre" style="margin-top:8px">${esc(prompt())}</div></details>
+    // Alleen delen (vraag + foto's samen) waar de telefoon bestanden kan delen: zo kan niemand de vraag zonder foto's versturen.
+    // Kan dat niet (vaak op een computer), dan kopiëren en de foto's apart bewaren.
+    let canShare = false;
+    try { canShare = !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { canShare = false; }
+    body = (canShare ? `<p>Vraag het aan <b>je eigen Claude</b>.</p>
+      <ol class="small" style="padding-left:18px"><li>Tik op <b>Deel met Claude</b> en kies Claude. De foto's gaan mee.</li><li>Kopieer het antwoord en kom terug.</li></ol>
+      <div class="btnrow"><button class="btn primary block" data-act="share">${icon('share')} Deel met Claude</button></div>`
+    : `<p>Vraag het aan <b>je eigen Claude</b>.</p>
+      <ol class="small" style="padding-left:18px"><li>Tik op <b>Bewaar foto's</b> en <b>Kopieer vraag</b>.</li><li>Plak de vraag in Claude en voeg <b>beide foto's</b> toe.</li><li>Kopieer het antwoord en kom terug.</li></ol>
+      <div class="btnrow"><button class="btn ghost block" data-act="savephotos">${icon('download')} Bewaar foto's</button><button class="btn primary block" data-act="copy">${icon('copy')} Kopieer vraag</button></div>
+`) + `
       <div class="btnrow" style="margin-top:20px"><button class="btn primary block" data-act="next">Ik heb het antwoord</button></div>`;
   } else if (stap === 3) {
     body = `<p>Plak hier het <b>hele</b> antwoord van Claude.</p>
