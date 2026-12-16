@@ -1,9 +1,9 @@
 import { state, save, shrinkPhoto, dataUrlToFile, uid } from '../store.js';
 import { esc, toast, copy, download, isoDay } from '../ui.js';
 import { icon, drawMachine, drawBag, MACHINE_TYPES, BAG_SHAPES } from '../drawings.js';
-import { machinePrompt, beanPrompt, parseClaudeAnswer, normalizeMachine, normalizeBean } from '../prompts.js';
+import { machinePrompt, beanPrompt, parseClaudeAnswer, normalizeMachine, normalizeBean, FOLLOWUP_PROMPT, guessBrand } from '../prompts.js';
 import { go, back, commit, newDevice, addDevice, getDevice, setActiveBean, label, paramLabel, makeZakje } from '../core.js';
-import { PARAMS, TYPE_DEFAULTS } from '../data/machines.js';
+import { PARAMS, TYPE_DEFAULTS, CATALOG } from '../data/machines.js';
 
 export function scanDraft(kind) {
   if (!state.scanDraft || (kind && state.scanDraft.kind !== kind)) state.scanDraft = { kind: kind || 'apparaat', fotos: [null, null], hint: '', antwoord: '', parsed: null };
@@ -20,8 +20,7 @@ export function scan(kind, params) {
   const voor = params.get('voor');
   if (voor) d.voor = voor;
   const steps = `<div class="steps" aria-label="Stap ${stap} van 4">${[1, 2, 3, 4].map(i => `<i class="${i <= stap ? 'on' : ''}"></i>`).join('')}</div>`;
-  const title = kind === 'apparaat' ? 'Scansiona la macchina' : 'Scansiona i chicchi';
-  const sub = kind === 'apparaat' ? 'Apparaat scannen' : 'Bonen scannen';
+  const title = kind === 'apparaat' ? 'Apparaat scannen' : 'Bonen scannen';
   const prompt = () => (kind === 'apparaat' ? machinePrompt(d.hint) : beanPrompt(d.hint));
   let body = '';
   if (stap === 1) {
@@ -34,11 +33,17 @@ export function scan(kind, params) {
       <p class="small muted center" style="margin:22px 0 8px">Of zonder Claude</p>
       <div class="btnrow">${kind === 'apparaat' ? `<a class="btn ghost block" href="#/bibliotheek${d.fotos.some(Boolean) ? '?scan=1' : ''}">${icon('postazione')} Uit de bibliotheek</a><a class="btn ghost block" href="#/bibliotheek?zelf=1${d.fotos.some(Boolean) ? '&scan=1' : ''}">${icon('edit')} Zelf invullen</a>` : `<a class="btn ghost block" href="#/bonen-nieuw">${icon('edit')} Zelf invullen</a>`}</div>`;
   } else if (stap === 2) {
-    const canShare = !!navigator.canShare;
-    body = `<p>Vraag het aan <b>je eigen Claude</b>.</p>
-      <ol class="small" style="padding-left:18px"><li>${canShare ? 'Tik op <b>Deel met Claude</b> en kies Claude.' : 'Tik op <b>Kopieer vraag</b>.'}</li><li>${canShare ? 'Mist er iets? <b>Kopieer vraag</b> en voeg de foto\'s toe.' : 'Plak de vraag in Claude en voeg de foto\'s toe.'}</li><li>Kopieer het antwoord en kom terug.</li></ol>
-      <div class="btnrow">${canShare ? `<button class="btn primary block" data-act="share">${icon('share')} Deel met Claude</button>` : ''}<button class="btn ${canShare ? 'ghost' : 'primary'} block" data-act="copy">${icon('copy')} Kopieer vraag</button><button class="btn ghost block" data-act="savephotos">${icon('download')} Bewaar foto's</button></div>
-      <details><summary class="small muted" style="cursor:pointer">Bekijk de vraag</summary><div class="pre" style="margin-top:8px">${esc(prompt())}</div></details>
+    // Alleen delen (vraag + foto's samen) waar de telefoon bestanden kan delen: zo kan niemand de vraag zonder foto's versturen.
+    // Kan dat niet (vaak op een computer), dan kopiëren en de foto's apart bewaren.
+    let canShare = false;
+    try { canShare = !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { canShare = false; }
+    body = (canShare ? `<p>Vraag het aan <b>je eigen Claude</b>.</p>
+      <ol class="small" style="padding-left:18px"><li>Tik op <b>Deel met Claude</b> en kies Claude. De foto's gaan mee.</li><li>Kopieer het antwoord en kom terug.</li></ol>
+      <div class="btnrow"><button class="btn primary block" data-act="share">${icon('share')} Deel met Claude</button></div>`
+    : `<p>Vraag het aan <b>je eigen Claude</b>.</p>
+      <ol class="small" style="padding-left:18px"><li>Tik op <b>Bewaar foto's</b> en <b>Kopieer vraag</b>.</li><li>Plak de vraag in Claude en voeg <b>beide foto's</b> toe.</li><li>Kopieer het antwoord en kom terug.</li></ol>
+      <div class="btnrow"><button class="btn ghost block" data-act="savephotos">${icon('download')} Bewaar foto's</button><button class="btn primary block" data-act="copy">${icon('copy')} Kopieer vraag</button></div>
+`) + `
       <div class="btnrow" style="margin-top:20px"><button class="btn primary block" data-act="next">Ik heb het antwoord</button></div>`;
   } else if (stap === 3) {
     body = `<p>Plak hier het <b>hele</b> antwoord van Claude.</p>
@@ -51,7 +56,7 @@ export function scan(kind, params) {
   }
   return {
     html: `<button class="back" data-act="back">${icon('back')} ${stap > 1 ? 'Vorige stap' : 'Terug'}</button>
-      <p class="eyebrow">${esc(sub)}</p><h1 class="title">${title}</h1>${steps}${body}`,
+      <h1 class="title">${title}</h1>${steps}${body}`,
     mount(root) {
       const to = (n) => go(`/scan/${kind}?stap=${n}`);
       root.onchange = async e => {
@@ -81,9 +86,10 @@ export function scan(kind, params) {
           await copy(prompt());
           const data = { text: prompt(), files };
           try {
-            if (navigator.canShare(data)) await navigator.share(data);
+            const metFotos = files.length > 0 && navigator.canShare(data);
+            if (metFotos) await navigator.share(data);
             else await navigator.share({ text: prompt() });
-            toast('Vraag staat ook op je klembord.');
+            toast(metFotos ? 'Vraag staat ook op je klembord.' : 'Alleen de vraag is gedeeld. Voeg de foto\'s zelf toe in Claude.');
           } catch (err) { if (err.name !== 'AbortError') toast('Delen lukte niet. De vraag staat op je klembord.'); }
         }
         if (a === 'paste') { try { const txt = await navigator.clipboard.readText(); d.antwoord = txt; save(); root.querySelector('[data-answer]').value = txt; } catch { toast('Plakken mag niet; houd je vinger in het vak en kies Plakken.'); } }
@@ -97,7 +103,19 @@ export function scan(kind, params) {
             if (kind === 'bonen' && j.soort === 'apparaat') throw new Error('Dit antwoord gaat over een apparaat, niet over bonen.');
             if (kind === 'bonen') await makeZakje({ ...d.parsed, fotos: d.fotos.filter(Boolean) }).then(z => { d.parsed.zakje = z; });
             save(); to(4);
-          } catch (err) { root.querySelector('[data-err]').innerHTML = `<div class="banner warn"><span>${icon('info')}</span><div class="grow small">${esc(err.message)}</div></div>`; }
+          } catch (err) {
+            let extra = '';
+            if (err.code === 'nojson') {
+              // Claude antwoordde in gewone tekst (of zette het blok in een apart document). Twee uitwegen.
+              const merk = kind === 'apparaat' ? guessBrand(d.antwoord, new Set(CATALOG.map(c => c.merk).filter(m => m !== 'Algemeen'))) : '';
+              extra = `<p class="small" style="margin:6px 0 10px">Stuur Claude in hetzelfde gesprek deze korte vraag en plak het nieuwe antwoord hier.</p>
+                <div class="btnrow" style="margin:0"><button class="btn primary block" data-act="followup">${icon('copy')} Kopieer vervolgvraag</button>${merk ? `<a class="btn ghost block" href="#/bibliotheek?scan=1&q=${encodeURIComponent(merk)}">Kies een ${esc(merk)} uit de bibliotheek</a>` : ''}</div>`;
+            }
+            root.querySelector('[data-err]').innerHTML = `<div class="banner warn"><span>${icon('info')}</span><div class="grow small"><b>${esc(err.message)}</b>${extra}</div></div>`;
+          }
+        }
+        if (a === 'followup') {
+          (await copy(FOLLOWUP_PROMPT)) ? toast('Gekopieerd. Plak hem in hetzelfde gesprek met Claude.') : toast('Kopiëren lukte niet.');
         }
         if (a === 'save-machine') {
           const p = d.parsed;
@@ -122,7 +140,7 @@ export function scan(kind, params) {
           if (!bean.zakje) await makeZakje(bean);
           state.bonen.push(bean);
           if (a === 'use-bean' || !state.actief.bonen) setActiveBean(bean.id);
-          clearScan(); commit({ rerender: false }); go('/bonen/' + bean.id); toast('Opgeslagen in La Dispensa');
+          clearScan(); commit({ rerender: false }); go('/bonen/' + bean.id); toast('Opgeslagen in je voorraad');
         }
         if (a === 'discard') { clearScan(); go('/'); toast('Niet bewaard'); }
       };
@@ -147,7 +165,7 @@ function reviewMachine(d) {
     <div class="card">${params.length ? params.map(([k, def]) => `<div class="param"><span style="width:26px;flex:none">${icon(PARAMS[k]?.icon)}</span><span class="lbl"><b>${esc(paramLabel(k, def))}</b><small>${def.soort === 'bereik' ? `${def.min} – ${def.max}${def.eenheid ? ' ' + esc(def.eenheid) : ''}` : esc(def.opties.join(' · '))}${def.uitleg ? ' · ' + esc(def.uitleg) : ''}</small></span></div>`).join('') : '<p class="muted small">Geen instellingen gevonden. De app gebruikt de standaard voor dit soort apparaat; je kunt het later aanpassen.</p>'}</div>
     ${p.onderhoud ? `<p class="small muted">Onderhoud: reinigen elke ${p.onderhoud.reinigen_weken || '–'} weken, ontkalken elke ${p.onderhoud.ontkalken_weken || '–'} weken.</p>` : ''}
     ${p.bronnen?.length ? `<p class="small muted">Bronnen: ${p.bronnen.map(b => esc(b.titel)).join(', ')}</p>` : '<p class="small muted">Claude noemde geen bronnen.</p>'}
-    <div class="btnrow"><button class="btn primary block" data-act="save-machine">${icon('check')} Opslaan in La Postazione</button></div>
+    <div class="btnrow"><button class="btn primary block" data-act="save-machine">${icon('check')} Opslaan in je opstelling</button></div>
     <p class="center"><button class="linkbtn" data-act="discard">Niet bewaren</button></p>`;
 }
 function reviewBean(d) {
@@ -164,6 +182,6 @@ function reviewBean(d) {
     <label class="f"><span>Branding</span><select data-pf="branding">${['', 'licht', 'medium', 'donker', 'zeer donker'].map(v => `<option value="${v}" ${p.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
     <p class="small"><b>Smaak:</b> ${esc(p.smaaknotities.join(', ') || '–')}</p>
     ${[['gemalen', 'Gemalen koffie (geen hele bonen)'], ['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij']].map(([k, l]) => `<label class="check"><input type="checkbox" data-pf="${k}" ${p[k] ? 'checked' : ''}> ${l}</label>`).join('')}
-    <div class="btnrow"><button class="btn primary block" data-act="use-bean">${icon('cup')} Bewaar en gebruik nu</button><button class="btn ghost block" data-act="save-bean">Bewaar in La Dispensa</button></div>
+    <div class="btnrow"><button class="btn primary block" data-act="use-bean">${icon('cup')} Bewaar en gebruik nu</button><button class="btn ghost block" data-act="save-bean">Bewaar in voorraad</button></div>
     <p class="center"><button class="linkbtn" data-act="discard">Alleen bekeken, niet bewaren</button></p>`;
 }

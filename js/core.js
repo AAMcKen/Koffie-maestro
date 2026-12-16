@@ -31,9 +31,9 @@ function pumpAchievements() {
 }
 export function showAchievement(a) {
   const it = ITEMS[a.item];
-  sheet(`<div class="center"><p class="eyebrow" style="margin-top:6px">Nuovo traguardo</p><h1 class="title">${esc(a.naam)}</h1><p class="muted">${esc(a.nl)}</p>
+  sheet(`<div class="center"><p class="eyebrow" style="margin-top:6px">Nuovo traguardo · nieuwe mijlpaal</p><h1 class="title">${esc(a.naam)}</h1><p class="muted">${esc(a.nl)}</p>
     <div class="itembox" style="${ITEMS[a.item]?.slot === 'achtergrond' ? 'width:112px' : ''}">${drawItem(a.item)}</div>
-    <p>${esc(a.hoe)}</p><p class="muted small">Je kunt nu <b>${esc(it?.naam || '')}</b> gebruiken in Vestiti.</p>
+    <p>${esc(a.hoe)}</p><p class="muted small">Je kunt nu <b>${esc(it?.naam || '')}</b> gebruiken in Vestiti (aankleden).</p>
     <div class="btnrow"><button class="btn ghost" data-close>Later</button><a class="btn primary" href="#/vestiti" data-close>Naar Vestiti</a></div></div>`, { onClose: () => setTimeout(() => (achQueue.length ? pumpAchievements() : maybeTip()), 400) });
 }
 export function maybeTip() {
@@ -55,7 +55,7 @@ export function maybeTip() {
   st.getoond = (st.getoond || 0) + 1; st.laatst = new Date().toISOString();
   if (t.auto) st.gedaan = true;
   save();
-  sheet(`<div class="banner green" style="border:0;padding:0;background:none"><span style="color:var(--green)">${icon('leaf')}</span><div class="grow"><p class="eyebrow" style="color:var(--green)">Consiglio verde</p><h2 style="margin:0 0 4px">${esc(t.vraag)}</h2><p class="muted">${esc(t.kort)}</p></div></div>
+  sheet(`<div class="banner green" style="border:0;padding:0;background:none"><span style="color:var(--green)">${icon('leaf')}</span><div class="grow"><p class="eyebrow" style="color:var(--green)">Groene tip</p><h2 style="margin:0 0 4px">${esc(t.vraag)}</h2><p class="muted">${esc(t.kort)}</p></div></div>
     <div class="btnrow"><button class="btn ghost" data-no>${t.auto ? 'Sluiten' : 'Nee bedankt'}</button><a class="btn primary" href="#/verdi/${t.id}" data-close>Meer info</a></div>`, {
     onMount: (el, close) => { el.querySelector('[data-no]').onclick = () => { st.uit = true; save(); close(); }; },
   });

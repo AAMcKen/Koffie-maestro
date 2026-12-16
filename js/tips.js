@@ -7,7 +7,7 @@ export const TIPS = [
     trigger: s => s.apparaten.some(a => a.type === 'capsule' && !/vertuo|tassimo/i.test(a.model || '')),
     
     info: [
-      ['Waarom', 'Een navulbaar (roestvrijstalen) cupje gebruik je honderden keren. Je kiest dan ook zelf je bonen, bijvoorbeeld uit La Dispensa.'],
+      ['Waarom', 'Een navulbaar (roestvrijstalen) cupje gebruik je honderden keren. Je kiest dan ook zelf je bonen, bijvoorbeeld uit je voorraad.'],
       ['Welke maling', 'Fijn, net iets grover dan voor een pistonmachine (ongeveer als tafelzout). Te fijn kan de machine laten haperen; te grof geeft waterige koffie.'],
       ['Hoeveel koffie', 'Voor Nespresso Original-cupjes ongeveer 5 tot 6 gram. Licht aandrukken, niet hard tampen, en de rand schoonvegen zodat het dekseltje goed sluit.'],
       ['Welke bonen', 'Medium tot donker gebrande espressobonen werken het makkelijkst; lichte brandingen worden in capsulemachines snel zuur.'],
@@ -107,7 +107,7 @@ export const TIPS = [
     info: [
       ['Natuur en boer', 'Keurmerken regelen iets anders: sommige zorgen voor de natuur (biologisch, Demeter, Bird Friendly), andere voor de boer (Fairtrade, Fair for Life). Rainforest Alliance doet een beetje van allebei. Een zak krijgt punten voor het beste natuurkeurmerk plus het beste boerenkeurmerk.'],
       ['De betrouwbaarste', 'Volgens de Keurmerkenwijzer van Milieu Centraal (2025) zijn Fairtrade, Rainforest Alliance, EU-biologisch, EKO, Demeter, Fair for Life en Fair Trade Certified topkeurmerken. Bird Friendly is daar niet beoordeeld, maar is het strengste voor natuur. 4C is een basisstandaard.'],
-      ['Alles op een rij', 'Op de pagina I marchi (via Il Barista of de bonenpagina) staat per keurmerk wat het regelt, het oordeel, wat onderzoek zegt en hoeveel punten het geeft.'],
+      ['Alles op een rij', 'Op de pagina Keurmerken (via Il Barista of de bonenpagina) staat per keurmerk wat het regelt, het oordeel, wat onderzoek zegt en hoeveel punten het geeft.'],
     ],
     bron: 'Oya, Schaefer & Skalidou (2018), World Development 112:282-312 (systematische review, 43 studies). Meemken (2020), Global Food Security 26:100373 (systematische review en meta-analyse). Tuck et al. (2014), Journal of Applied Ecology 51:746-755 (meta-analyse biodiversiteit biologische landbouw). Philpott et al. (2007), Conservation Biology 21:975-985 (veldstudie certificering koffie, Mexico). ISEAL-lidmaatschap: isealalliance.org. Milieu Centraal, Keurmerkenwijzer (september 2025). Zekerheid: middel; de puntentoekenning is een eigen inschatting.',
   },

@@ -26,7 +26,7 @@ let sess = null;
 
 export function perfeziona(params) {
   const m = activeMachine();
-  if (!m) return { html: `<button class="back" onclick="history.back()">${icon('back')} Terug</button><h1 class="title">Perfeziona</h1><p>Voeg eerst je machine toe in La Postazione.</p><a class="btn primary" href="#/scan/apparaat">Machine toevoegen</a>` };
+  if (!m) return { html: `<button class="back" onclick="history.back()">${icon('back')} Terug</button><p class="eyebrow">Zet de perfecte kop</p><h1 class="title">Perfeziona</h1><p>Voeg eerst je machine toe in je opstelling.</p><a class="btn primary" href="#/scan/apparaat">Machine toevoegen</a>` };
   const g = activeGrinder();
   const b = activeBean();
   const P = effectiveParams(m, g, b);
@@ -37,7 +37,7 @@ export function perfeziona(params) {
   const comboKey = `${m.id}|${b?.id || 'geen'}`;
   const stepIdx = { drank: 0, start: 1, smaak: 1, advies: 2, proef: 3, klaar: 4, op: 4 }[s.stap];
   const dots = `<div class="steps">${[1, 2, 3, 4].map(i => `<i class="${i <= stepIdx ? 'on' : ''}"></i>`).join('')}</div>`;
-  const head = `<button class="back" data-act="exit">${icon('back')} La Postazione</button><p class="eyebrow center">Perfeziona la mia tazza</p>${dots}`;
+  const head = `<button class="back" data-act="exit">${icon('back')} Opstelling</button><p class="eyebrow center">Perfeziona · zet de perfecte kop</p>${dots}`;
   let body = '';
 
   if (s.stap === 'drank') {
@@ -45,7 +45,7 @@ export function perfeziona(params) {
       <h1 class="title center">Wat zet je?</h1>
       <div class="chips drinks">${Object.entries(DRINKS).map(([k, v]) => `<button class="chip" data-act="drank" data-k="${k}">${drinkIcon(k)}<b>${v}</b></button>`).join('')}</div>
       ${!Object.keys(P).length ? `<div class="banner warn"><span>${icon('info')}</span><div class="grow small">Er zijn voor deze machine geen instellingen bekend. <a href="#/apparaat/${m.id}">Vul in welke knoppen je machine heeft</a>.</div></div>` : ''}
-      ${!b ? `<p class="small muted center">Kies eerst je bonen in La Dispensa.</p>` : ''}`;
+      ${!b ? `<p class="small muted center">Kies eerst je bonen in je voorraad.</p>` : ''}`;
   } else if (s.stap === 'start') {
     const rec = state.recepten[comboKey];
     const adv = rec ? Object.entries(rec.waarden).filter(([k]) => P[k]).map(([k, to]) => ({ key: k, to, bron: P[k].bron })) : startAdvice(P, b, m.type, s.drank);
@@ -87,7 +87,7 @@ export function perfeziona(params) {
       <div class="card" style="text-align:left;margin-top:22px"><p class="eyebrow">Bewaard voor ${esc(label(m))}${b ? ' + ' + esc(b.naam || 'bonen') : ''}</p>
       ${Object.entries(rec?.waarden || {}).map(([k, v]) => `<div class="param"><span style="width:26px">${icon(PARAMS[k]?.icon || 'check')}</span><span class="lbl"><b>${esc(paramLabel(k, P[k]))}</b></span><span>${esc(P[k]?.soort === 'bereik' ? fmtN(v) + (P[k].eenheid ? ' ' + P[k].eenheid : '') : v)}</span></div>`).join('') || '<p class="small muted">Geen instellingen.</p>'}
       </div>
-      <a class="btn primary" href="#/">Terug naar La Postazione</a></div>`;
+      <a class="btn primary" href="#/">Terug naar je opstelling</a></div>`;
   }
 
   return {

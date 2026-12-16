@@ -39,7 +39,7 @@ export function idealeBonen() {
   return {
     landscape: 'vigneto',
     html: `<button class="back" data-act="back">${icon('back')} Terug</button>
-      <p class="eyebrow">Advies</p><h1 class="title">Il chicco ideale</h1>
+      <h1 class="title">Ideale bonen</h1>
       ${m ? `<p class="small muted">Voor ${esc([m.merk, m.model].filter(Boolean).join(' ') || MACHINE_TYPES[m.type]?.naam)}${g ? ' met ' + esc([g.merk, g.model].filter(Boolean).join(' ')) : ''}.</p>` : '<p>Voeg eerst je machine toe, dan past het advies erbij.</p>'}
       ${m ? `<h3>Wat drink je graag?</h3><div class="chips">${Object.entries(SMAKEN).map(([v, s]) => chip('smaak', v, s.naam)).join('')}</div>
       <h3>Met melk?</h3><div class="chips">${chip('melk', true, 'Meestal met melk')}${chip('melk', false, 'Meestal zwart')}</div>` : ''}

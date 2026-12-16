@@ -48,7 +48,7 @@ export function home() {
     <h1 class="hello center${q.greeting ? '' : ' line'}">${esc(q.line)}</h1>
     <div style="margin-top:18px">${banners.join('')}</div>
     <div class="toonbank-wrap"><div class="toonbank${m ? '' : ' leeg'}"><div class="row5">${items.join('')}</div><div class="streep" aria-hidden="true"></div>${dots}</div></div>
-    <div class="center" style="margin-top:44px"><button class="btn serif" data-act="perfeziona" ${m ? '' : 'disabled'}>${icon('cup')} Perfeziona la mia tazza</button></div>`,
+    <div class="center" style="margin-top:44px"><button class="btn serif" data-act="perfeziona" ${m ? '' : 'disabled'}>${icon('cup')} Perfeziona</button><p class="tiny muted" style="margin:8px 0 0">zet de perfecte kop</p></div>`,
     mount(root) {
       placeDots(root);
       root.onclick = (e) => {

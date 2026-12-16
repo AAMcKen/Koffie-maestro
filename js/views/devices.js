@@ -26,9 +26,9 @@ export function library(params) {
   const chips = [['', 'Alles'], ...Object.entries(MACHINE_TYPES).map(([k, v]) => [k, v.naam])];
   return {
     html: zelf ? `<button class="back" data-act="back">${icon('back')} Terug</button>
-      <p class="eyebrow">Zelf invullen</p><h1 class="title">Che cos'è?</h1>
+      <h1 class="title">Zelf invullen</h1>
       <div class="grid2">${GENERIC.map(g => `<button class="tile" data-act="pick" data-id="${g.catId}">${drawMachine(g.type, {})}<div class="name">${esc(MACHINE_TYPES[g.type].naam)}</div></button>`).join('')}</div>` : `<button class="back" data-act="back">${icon('back')} Terug</button>
-      <p class="eyebrow">Bibliotheek</p><h1 class="title">La Biblioteca</h1>
+      <h1 class="title">Bibliotheek</h1>
       <label class="f"><span>Zoek op merk of model</span><input type="text" id="q" value="${esc(q)}" placeholder="bijv. Siemens, Sage, V60" autocomplete="off"></label>
       <div class="seg" role="group" aria-label="Soort">${chips.map(([k, v]) => `<button class="${k === cat ? 'on' : ''}" data-act="cat" data-k="${k}">${esc(v)}</button>`).join('')}</div>
       <div class="card" style="padding:4px 14px">${items.map(c => `<button class="row" data-act="pick" data-id="${c.catId}"><span class="thumb">${drawMachine(c.type, c.look)}</span><span class="grow"><span class="t">${esc(c.merk)} ${esc(c.model)}</span><br><span class="s">${esc(MACHINE_TYPES[c.type].naam)} · ${Object.keys(c.params).map(k => paramLabel(k, c.params[k]).toLowerCase()).join(', ') || 'geen instellingen'}</span></span>${icon('chev', 'chev')}</button>`).join('') || '<p class="empty">Niets gevonden. Kies hieronder een algemeen type.</p>'}</div>
@@ -73,7 +73,7 @@ export function stepValue(def, val, dir) {
 
 export function devicePage(id) {
   const d = getDevice(id);
-  if (!d) return { html: '<p class="empty">Dit apparaat bestaat niet (meer).</p><a class="btn" href="#/">Naar La Postazione</a>' };
+  if (!d) return { html: '<p class="empty">Dit apparaat bestaat niet (meer).</p><a class="btn" href="#/">Naar je opstelling</a>' };
   const isActive = state.actief[d.categorie] === d.id;
   const params = Object.entries(d.params || {});
   const grinder = activeGrinder();
@@ -126,7 +126,7 @@ export function devicePage(id) {
         const a = b.dataset.act;
         if (a === 'back') back();
         if (a === 'twijfel-weg') { d.twijfel_weg = true; commit(); }
-        if (a === 'activate') { setActive(d); commit(); toast('Staat nu in je postazione'); }
+        if (a === 'activate') { setActive(d); commit(); toast('Staat nu in je opstelling'); }
         if (a === 'inc' || a === 'dec') {
           const owner = b.dataset.owner === 'grinder' ? grinder : d;
           const def = owner.params[b.dataset.k];
