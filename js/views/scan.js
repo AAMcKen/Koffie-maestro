@@ -80,9 +80,10 @@ export function scan(kind, params) {
           await copy(prompt());
           const data = { text: prompt(), files };
           try {
-            if (navigator.canShare(data)) await navigator.share(data);
+            const metFotos = files.length > 0 && navigator.canShare(data);
+            if (metFotos) await navigator.share(data);
             else await navigator.share({ text: prompt() });
-            toast('Vraag staat ook op je klembord.');
+            toast(metFotos ? 'Vraag staat ook op je klembord.' : 'Alleen de vraag is gedeeld. Voeg de foto\'s zelf toe in Claude.');
           } catch (err) { if (err.name !== 'AbortError') toast('Delen lukte niet. De vraag staat op je klembord.'); }
         }
         if (a === 'paste') { try { const txt = await navigator.clipboard.readText(); d.antwoord = txt; save(); root.querySelector('[data-answer]').value = txt; } catch { toast('Plakken mag niet; houd je vinger in het vak en kies Plakken.'); } }
