@@ -10,7 +10,7 @@ Doe dit, zo zuinig mogelijk:
 3. Begin bij de handleiding of website van de fabrikant. Controleer met één onafhankelijke bron (bijvoorbeeld Consumentenbond, Which?, Stiftung Warentest of een gespecialiseerde koffiesite) alleen als de fabrikant iets onduidelijk laat. Hooguit 3 bronnen; noem ze bij "bronnen".
 4. Niet zeker? Zet het in "onzeker_over" en verzin niets. Weet je een veld niet, laat het dan weg.
 
-Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Geen uitleg, inleiding of samenvatting; die laat de app zelf zien. Tekst in de velden in het Nederlands. Formaat:
+Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Zet het blok gewoon in je chatbericht, niet in een apart document, bestand of artifact. Ook als een foto ontbreekt of onduidelijk is: geef toch het JSON-blok, vul in wat je weet en zet de rest in "onzeker_over". Geen uitleg, inleiding of samenvatting; die laat de app zelf zien. Tekst in de velden in het Nederlands. Formaat:
 
 \`\`\`json
 {
@@ -52,7 +52,7 @@ Doe dit, zo zuinig mogelijk:
 6. "brand_datum" is ALLEEN een datum die expliciet de branddatum is ("gebrand op", "roasted on", "tostado el", "torrefatto il"). Een houdbaarheidsdatum ("THT", "ten minste houdbaar tot", "best before", "vence", "consumir antes de", "da consumarsi entro") hoort bij "tht_datum". Een lotnummer ("lot", "lote", "L:") is nooit een datum.
 7. "gemalen" is true bij gemalen koffie ("gemalen", "ground", "molido", "macinato"). "keurmerk" is true bij elk keurmerk; zet daarnaast "rainforest" (Rainforest Alliance of UTZ), "bird_friendly" (Smithsonian Bird Friendly), "demeter", "fair_for_life", "fairtrade_usa" (Fair Trade Certified) en "vierc" (4C) op true als dat keurmerk op de zak staat. "gearomatiseerd" bij toegevoegd aroma, "oploskoffie" bij instant.
 
-Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Geen uitleg, inleiding of samenvatting; die laat de app zelf zien. Tekst in de velden in het Nederlands. Formaat:
+Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Zet het blok gewoon in je chatbericht, niet in een apart document, bestand of artifact. Ook als een foto ontbreekt of onduidelijk is: geef toch het JSON-blok, vul in wat je weet en zet de rest in "onzeker_over". Geen uitleg, inleiding of samenvatting; die laat de app zelf zien. Tekst in de velden in het Nederlands. Formaat:
 
 \`\`\`json
 {
@@ -113,7 +113,7 @@ Doe dit, zo zuinig mogelijk:
 3. Noem per stap precies: welke knop je indrukt (en hoe lang), welk lampje, symbool of welke melding je ziet of moet afwachten, hoeveel water en welke tablet of ontkalker, en hoe lang je wacht.
 4. Verzin niets. Vind je de handleiding niet, of staat een programma er niet in, laat die stappen dan leeg en zet "gevonden" op false.
 
-Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Formaat:
+Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Zet het blok gewoon in je chatbericht, niet in een apart document, bestand of artifact. Formaat:
 
 \`\`\`json
 {
@@ -133,6 +133,15 @@ export function normalizeHandleiding(j) {
     handleiding: h.url || h.titel ? { titel: String(h.titel || 'Handleiding'), url: /^https?:\/\//.test(h.url || '') ? h.url : '' } : null };
 }
 
+// Vervolgvraag voor als Claude in gewone tekst antwoordde: in hetzelfde gesprek plakken.
+export const FOLLOWUP_PROMPT = 'Zet je antwoord nu in het JSON-formaat uit mijn eerste bericht: alleen de regel "Kopieer dit naar Koffie Maestro:" en daaronder het JSON-blok (```json ... ```), gewoon in de chat en niet in een apart document. Wat je niet zeker weet laat je weg of zet je in "onzeker_over".';
+
+// Merk uit een tekstantwoord halen (voor de bibliotheek als terugvaloptie).
+export function guessBrand(text, brands) {
+  const t = (text || '').toLowerCase();
+  return [...brands].sort((a, b) => b.length - a.length).find(b => b && new RegExp('(^|[^a-z])' + b.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)').test(t)) || '';
+}
+
 export function parseClaudeAnswer(text) {
   if (!text || !text.trim()) throw new Error('Er is nog niets geplakt.');
   let t = text.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/ /g, ' ');
@@ -140,7 +149,7 @@ export function parseClaudeAnswer(text) {
   let body = fence ? fence[1] : null;
   if (!body) {
     const s = t.indexOf('{'), e = t.lastIndexOf('}');
-    if (s < 0 || e <= s) throw new Error('Ik vind geen gegevensblok (JSON) in de tekst. Kopieer het hele antwoord van Claude.');
+    if (s < 0 || e <= s) { const err = new Error('Claude gaf alleen tekst, zonder gegevensblok.'); err.code = 'nojson'; throw err; }
     body = t.slice(s, e + 1);
   }
   body = body.replace(/,\s*([}\]])/g, '$1').replace(/:\s*(?:null|"null")\b/g, ': null');

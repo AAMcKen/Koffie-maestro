@@ -1,9 +1,9 @@
 import { state, save, shrinkPhoto, dataUrlToFile, uid } from '../store.js';
 import { esc, toast, copy, download, isoDay } from '../ui.js';
 import { icon, drawMachine, drawBag, MACHINE_TYPES, BAG_SHAPES } from '../drawings.js';
-import { machinePrompt, beanPrompt, parseClaudeAnswer, normalizeMachine, normalizeBean } from '../prompts.js';
+import { machinePrompt, beanPrompt, parseClaudeAnswer, normalizeMachine, normalizeBean, FOLLOWUP_PROMPT, guessBrand } from '../prompts.js';
 import { go, back, commit, newDevice, addDevice, getDevice, setActiveBean, label, paramLabel, makeZakje } from '../core.js';
-import { PARAMS, TYPE_DEFAULTS } from '../data/machines.js';
+import { PARAMS, TYPE_DEFAULTS, CATALOG } from '../data/machines.js';
 
 export function scanDraft(kind) {
   if (!state.scanDraft || (kind && state.scanDraft.kind !== kind)) state.scanDraft = { kind: kind || 'apparaat', fotos: [null, null], hint: '', antwoord: '', parsed: null };
@@ -96,7 +96,19 @@ export function scan(kind, params) {
             if (kind === 'bonen' && j.soort === 'apparaat') throw new Error('Dit antwoord gaat over een apparaat, niet over bonen.');
             if (kind === 'bonen') await makeZakje({ ...d.parsed, fotos: d.fotos.filter(Boolean) }).then(z => { d.parsed.zakje = z; });
             save(); to(4);
-          } catch (err) { root.querySelector('[data-err]').innerHTML = `<div class="banner warn"><span>${icon('info')}</span><div class="grow small">${esc(err.message)}</div></div>`; }
+          } catch (err) {
+            let extra = '';
+            if (err.code === 'nojson') {
+              // Claude antwoordde in gewone tekst (of zette het blok in een apart document). Twee uitwegen.
+              const merk = kind === 'apparaat' ? guessBrand(d.antwoord, new Set(CATALOG.map(c => c.merk).filter(m => m !== 'Algemeen'))) : '';
+              extra = `<p class="small" style="margin:6px 0 10px">Stuur Claude in hetzelfde gesprek deze korte vraag en plak het nieuwe antwoord hier.</p>
+                <div class="btnrow" style="margin:0"><button class="btn primary block" data-act="followup">${icon('copy')} Kopieer vervolgvraag</button>${merk ? `<a class="btn ghost block" href="#/bibliotheek?scan=1&q=${encodeURIComponent(merk)}">Kies een ${esc(merk)} uit de bibliotheek</a>` : ''}</div>`;
+            }
+            root.querySelector('[data-err]').innerHTML = `<div class="banner warn"><span>${icon('info')}</span><div class="grow small"><b>${esc(err.message)}</b>${extra}</div></div>`;
+          }
+        }
+        if (a === 'followup') {
+          (await copy(FOLLOWUP_PROMPT)) ? toast('Gekopieerd. Plak hem in hetzelfde gesprek met Claude.') : toast('Kopiëren lukte niet.');
         }
         if (a === 'save-machine') {
           const p = d.parsed;

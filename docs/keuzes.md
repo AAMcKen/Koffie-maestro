@@ -175,3 +175,7 @@ Arno: mensen vonden het Italiaans soms verwarrend. Regel nu: alles wat je moet b
 | Prezzo, in uso | Prijs, in gebruik |
 
 Italiaans blijft (met vertaling waar nodig): Il Barista, Personalizza · je avatar maken, Vestiti · aankleden, Testa/In mano/Sfondo/Cornice, I Traguardi (Mijlpalen), namen van traguardi (met Nederlandse ondertitel), Nuovo traguardo · nieuwe mijlpaal, Lo sapevi? · wist je dat, de dagelijkse groet en quote, de datum, scènenamen, "D'accordo!" en "Fatto!" bij groene tips (Arno vindt die leuk), "Perfetto!" en de deeltekst "Perfeziona il tuo caffè". Dubbele kopjes (Nederlands boven een Nederlandse titel) zijn weggehaald. Oude Novità-regels zijn geschiedenis en blijven zoals ze waren.
+
+### Scannen: Claude antwoordt zonder gegevensblok (1.9)
+
+Een tester plakte een antwoord van Claude in gewone tekst ("Dit is een Jura Impressa C65 …") zonder JSON-blok. De app zag het blok niet en bleef hangen. Waarschijnlijke oorzaak: Claude negeerde het formaat (bijvoorbeeld omdat een foto ontbrak) of zette het blok in een apart document/artifact, dat niet mee-kopieert. Oplossing: de vraag zegt nu expliciet "in je chatbericht, niet in een apart document" en "ook als een foto ontbreekt: geef toch het blok". Lukt het toch niet, dan toont de app een vervolgvraag om te kopiëren en, als er een bekend merk in de tekst staat, een knop naar de bibliotheek met dat merk.
