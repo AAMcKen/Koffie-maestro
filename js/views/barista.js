@@ -49,13 +49,13 @@ export function barista() {
       <h1 class="title center" style="margin-top:12px">${esc(avatarName())}</h1>
       <p class="center muted small" style="letter-spacing:.04em;margin:4px 0 12px">Livello ${lvl} · ${LEVELS[lvl - 1]}</p>
       <div class="center"><a class="btn small" href="#/gezicht">Personalizza</a> <a class="btn small ghost" href="#/vestiti">Vestiti</a></div>
-      <p class="eyebrow center" style="margin-top:30px">I tuoi traguardi</p>
+      <p class="eyebrow center" style="margin-top:30px">I tuoi traguardi · je mijlpalen</p>
       <div class="medals">${show.map(a => `<a class="medal2 ${state.behaald[a.id] ? '' : 'locked'}" href="#/successi" style="text-decoration:none">${medal(a)}<span>${esc(a.naam)}</span></a>`).join('')}</div>
       <p class="center"><a class="linkbtn" href="#/successi">Alle ${visible.length} traguardi (${done.length} behaald)</a></p>
       <div class="card" style="padding:4px 14px;margin-top:18px">
-        <a class="row" href="#/verdi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('leaf')}</span><span class="grow"><span class="t">Consigli verdi</span><span class="s">${greenDone} van ${TIPS.length} groene tips</span></span>${icon('chev', 'chev')}</a>
-        <a class="row" href="#/marchi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('check')}</span><span class="grow"><span class="t">I marchi</span><span class="s">Welke keurmerken het betrouwbaarst zijn</span></span>${icon('chev', 'chev')}</a>
-        <a class="row" href="#/impostazioni" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${icon('gear')}</span><span class="grow"><span class="t">Impostazioni</span><span class="s">Back-up</span></span>${icon('chev', 'chev')}</a>
+        <a class="row" href="#/verdi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('leaf')}</span><span class="grow"><span class="t">Groene tips</span><span class="s">${greenDone} van ${TIPS.length} groene tips</span></span>${icon('chev', 'chev')}</a>
+        <a class="row" href="#/marchi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('check')}</span><span class="grow"><span class="t">Keurmerken</span><span class="s">Welke keurmerken het betrouwbaarst zijn</span></span>${icon('chev', 'chev')}</a>
+        <a class="row" href="#/impostazioni" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${icon('gear')}</span><span class="grow"><span class="t">Instellingen</span><span class="s">Back-up</span></span>${icon('chev', 'chev')}</a>
       </div>`,
   };
 }
@@ -64,7 +64,7 @@ export function gezicht() {
   const f = { ...DEFAULT_FACE, ...face() };
   return {
     landscape: 'none',
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Je avatar</p><h1 class="title">Personalizza</h1>
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Personalizza · je avatar maken</p><h1 class="title">Personalizza</h1>
       <div class="avatar-stage">${drawAvatar(f, dressed())}</div>
       <label class="f"><span>Naam van je barista</span><input type="text" data-naam maxlength="28" value="${esc(state.avatar.naam || '')}" placeholder="${esc(SCENE_NAMES[dressed().achtergrond] || 'Il Barista')}"></label>
       ${Object.entries(FACE_OPTIONS).map(([k, o]) => `<p class="small muted" style="margin:14px 0 4px">${o.label}</p><div class="seg">${Object.entries(o.opties).map(([v, l]) => o.kleur ? `<button class="swatch ${f[k] === v ? 'on' : ''}" style="background:${l}" data-k="${k}" data-v="${v}" aria-label="${esc(o.label)}: ${esc(v)}"></button>` : `<button class="${f[k] === v ? 'on' : ''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`).join('')}
@@ -80,7 +80,7 @@ export function gezicht() {
   };
 }
 
-const SLOT_INFO = { hoofd: 'Testa', naast: 'In mano', achtergrond: 'Sfondo', cornice: 'Cornice' };
+const SLOT_INFO = { hoofd: ['Testa', 'hoofd'], naast: ['In mano', 'in de hand'], achtergrond: ['Sfondo', 'achtergrond'], cornice: ['Cornice', 'lijst'] };
 const slotOf = (key) => ['achtergrond', 'naast', 'cornice'].includes(ITEMS[key].slot) ? ITEMS[key].slot : 'hoofd';
 const isOn = (key) => { const d = dressed(); const s = slotOf(key); return s === 'hoofd' ? d.hoofd.includes(key) : d[s] === key; };
 function toggle(key) {
@@ -102,9 +102,9 @@ export function vestiti() {
   for (const k of Object.keys(ITEMS)) groups[slotOf(k)].push(k);
   return {
     landscape: 'none',
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Aankleden</p><h1 class="title">Vestiti</h1>
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Vestiti · aankleden</p><h1 class="title">Vestiti</h1>
       <div class="avatar-stage">${drawAvatar(face(), dressed())}</div>
-      ${Object.entries(groups).map(([s, keys]) => `<h3>${SLOT_INFO[s]}</h3><div class="vgrid">${keys.map(k => `<button class="vitem ${un.has(k) ? '' : 'locked'} ${isOn(k) ? 'on' : ''}" data-item="${k}" aria-label="${esc(ITEMS[k].naam)}${un.has(k) ? '' : ' (nog op slot)'}">${un.has(k) ? '' : icon('lock', 'lock')}${drawItem(k)}<span>${esc(ITEMS[k].naam)}</span></button>`).join('')}</div>`).join('')}`,
+      ${Object.entries(groups).map(([s, keys]) => `<h3>${SLOT_INFO[s][0]} <span class="muted small" style="font-family:var(--sans)">· ${SLOT_INFO[s][1]}</span></h3><div class="vgrid">${keys.map(k => `<button class="vitem ${un.has(k) ? '' : 'locked'} ${isOn(k) ? 'on' : ''}" data-item="${k}" aria-label="${esc(ITEMS[k].naam)}${un.has(k) ? '' : ' (nog op slot)'}">${un.has(k) ? '' : icon('lock', 'lock')}${drawItem(k)}<span>${esc(ITEMS[k].naam)}</span></button>`).join('')}</div>`).join('')}`,
     mount(root) {
       root.onclick = e => {
         if (e.target.closest('[data-act="back"]')) return go('/barista');
@@ -145,8 +145,8 @@ export function successi() {
 export function verdi() {
   return {
     landscape: 'none',
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow" style="color:var(--green)">Groene tips</p><h1 class="title">Consigli verdi</h1>
-      <a class="row" href="#/marchi" style="text-decoration:none;color:inherit"><span class="grow"><span class="t">I marchi</span><br><span class="s">Welke keurmerken het betrouwbaarst zijn</span></span>${icon('chev', 'chev')}</a>
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">Groene tips</h1>
+      <a class="row" href="#/marchi" style="text-decoration:none;color:inherit"><span class="grow"><span class="t">Keurmerken</span><br><span class="s">Welke keurmerken het betrouwbaarst zijn</span></span>${icon('chev', 'chev')}</a>
       ${TIPS.map(t => { const st = state.tips[t.id] || {}; return `<a class="row" href="#/verdi/${t.id}" style="text-decoration:none;color:inherit"><span class="medal2 ${st.gedaan ? '' : 'locked'}" style="margin-right:4px">${medal(ACHIEVEMENTS.find(a => a.id === t.id))}</span><span class="grow"><span class="t">${esc(t.naam)}</span><br><span class="s">${esc(t.vraag)}</span></span>${st.gedaan ? '<span class="pill green">fatto</span>' : ''}${icon('chev', 'chev')}</a>`; }).join('')}`,
     mount(root) { root.onclick = e => { if (e.target.closest('[data-act="back"]')) go('/barista'); }; },
   };
@@ -157,10 +157,10 @@ export function verdiDetail(id) {
   const st = tipState(state, id);
   return {
     landscape: 'colline',
-    html: `<button class="back" data-act="back">${icon('back')} Consigli verdi</button><p class="eyebrow" style="color:var(--green)">Consiglio verde</p><h1 class="title">${esc(t.naam)}</h1><p class="subtitle">${esc(t.kort)}</p>
+    html: `<button class="back" data-act="back">${icon('back')} Groene tips</button><p class="eyebrow" style="color:var(--green)">Groene tip</p><h1 class="title">${esc(t.naam)}</h1><p class="subtitle">${esc(t.kort)}</p>
       ${t.info.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}
       <div class="card small"><p class="eyebrow">Bron en zekerheid</p><p style="margin:0">${esc(t.bron)}</p></div>
-      ${t.auto ? '' : `<div class="btnrow">${st.gedaan ? `<span class="btn ghost">${icon('check')} Fatto!</span><button class="linkbtn" data-act="undo">Toch niet</button>` : `<button class="btn primary block" data-act="doe">${icon('leaf')} D'accordo!</button>`}</div>`}`,
+      ${t.auto ? '' : `<div class="btnrow">${st.gedaan ? `<span class="btn ghost">${icon('check')} Gedaan</span><button class="linkbtn" data-act="undo">Toch niet</button>` : `<button class="btn primary block" data-act="doe">${icon('leaf')} Doe ik</button>`}</div>`}`,
     mount(root) {
       root.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
@@ -175,7 +175,7 @@ export function verdiDetail(id) {
 export function impostazioni() {
   const n = state.apparaten.length, nb = state.bonen.length;
   return {
-    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Instellingen</p><h1 class="title">Impostazioni</h1>
+    html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">Instellingen</h1>
       <h2>Back-up</h2><p class="small muted">Alles staat alleen op dit toestel (${n} apparaten, ${nb} zakken). Bewaar af en toe een back-up, bijvoorbeeld in iCloud of Google Drive.</p>
       ${state.ui.laatsteBackup ? `<p class="tiny muted">Laatste back-up: ${fmtDate(state.ui.laatsteBackup)}</p>` : ''}
       <div class="btnrow"><button class="btn primary" data-act="export">${icon('download')} Back-up maken</button><label class="btn ghost" style="position:relative">${icon('upload')} Terugzetten<input type="file" accept="application/json,.json" data-import style="position:absolute;inset:0;opacity:0"></label></div>
@@ -184,11 +184,11 @@ export function impostazioni() {
       <p class="small"><b>Android:</b> open in Chrome, tik op het menu (⋮) en kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.</p>
       <h2>Over Koffie Maestro</h2>
       <p class="small">Werkt zonder account en zonder internet. Scannen doe je met je eigen Claude.</p>
-      <p class="small"><b>Perfeziona</b> volgt de extractieregels van de Specialty Coffee Association en het Coffee Compass van Barista Hustle: expertconsensus, geen bewezen recept. Proeven blijft de echte test.</p>
+      <p class="small"><b>Perfecte kop</b> volgt de extractieregels van de Specialty Coffee Association en het Coffee Compass van Barista Hustle: expertconsensus, geen bewezen recept. Proeven blijft de echte test.</p>
       <p class="small"><b>Bibliotheek:</b> instellingen per model zijn een indicatie.</p>
       <h2>Opnieuw beginnen</h2>
       <button class="btn ghost" data-act="reset" style="color:var(--red);border-color:var(--red)">${icon('trash')} Alle gegevens wissen</button>
-      <p class="tiny muted" style="margin-top:20px">Versie 1.8 · ${isoDay()}</p>`,
+      <p class="tiny muted" style="margin-top:20px">Versie 1.9 · ${isoDay()}</p>`,
     mount(root) {
       root.onclick = async e => {
         const b = e.target.closest('[data-act]'); if (!b) return;

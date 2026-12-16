@@ -38,7 +38,7 @@ export function extrasSheet() {
 export function swapDeviceSheet(cat = 'machine') {
   const ds = devices(cat);
   sheet(`<h2>Andere ${esc(CAT_NAAM[cat] || '')}</h2>
-    ${ds.length ? `<div class="grid2">${ds.map(d => `<button class="tile ${state.actief[cat] === d.id ? 'on' : ''}" data-dev="${d.id}">${state.actief[cat] === d.id ? '<span class="pill on badge">in uso</span>' : ''}${drawMachine(d.type, d.look)}<div class="name">${esc(label(d))}</div></button>`).join('')}</div>` : '<p class="muted">Nog niets om uit te kiezen.</p>'}
+    ${ds.length ? `<div class="grid2">${ds.map(d => `<button class="tile ${state.actief[cat] === d.id ? 'on' : ''}" data-dev="${d.id}">${state.actief[cat] === d.id ? '<span class="pill on badge">in gebruik</span>' : ''}${drawMachine(d.type, d.look)}<div class="name">${esc(label(d))}</div></button>`).join('')}</div>` : '<p class="muted">Nog niets om uit te kiezen.</p>'}
     <div class="btnrow" style="margin-top:12px"><button class="btn ghost" data-new>${icon('plus')} Toevoegen</button></div>`, {
     onMount: (el, close) => el.addEventListener('click', e => {
       const t = e.target.closest('[data-dev]');
@@ -55,12 +55,12 @@ export function addBeanSheet() {
     ${row('#/ideale-bonen', icon('star'), 'Welke bonen passen bij mij?', 'Advies voor je volgende zak')}`);
 }
 
-// Andere zak in uso kiezen. Is de vorige op? Dan kan hij meteen naar L'Archivio.
+// Andere zak in gebruik kiezen. Is de vorige op? Dan kan hij meteen naar het archief.
 export function swapBeanSheet() {
   const list = state.bonen.filter(x => x.status === 'voorraad');
   const cur = activeBean();
   if (!list.length) return addBeanSheet();
-  sheet(`<h2>Andere bonen</h2><div class="grid2">${list.map(x => `<button class="tile ${cur?.id === x.id ? 'on' : ''}" data-bean="${x.id}">${cur?.id === x.id ? '<span class="pill on badge">in uso</span>' : ''}${drawBag(x)}<div class="name">${esc(x.naam || 'Bonen')}</div></button>`).join('')}</div>
+  sheet(`<h2>Andere bonen</h2><div class="grid2">${list.map(x => `<button class="tile ${cur?.id === x.id ? 'on' : ''}" data-bean="${x.id}">${cur?.id === x.id ? '<span class="pill on badge">in gebruik</span>' : ''}${drawBag(x)}<div class="name">${esc(x.naam || 'Bonen')}</div></button>`).join('')}</div>
     <div class="btnrow" style="margin-top:12px"><button class="btn ghost" data-new>${icon('plus')} Nieuwe zak</button></div>`, {
     onMount: (el, close) => el.addEventListener('click', e => {
       if (e.target.closest('[data-new]')) { close(); setTimeout(addBeanSheet, 150); return; }
@@ -81,7 +81,7 @@ function useBean(id) {
 export function askFinished(cur, nextId) {
   sheet(`<h2>Is ${esc(cur.naam || 'de vorige zak')} op?</h2>
     <div class="center" style="margin:6px 0 12px"><div style="width:90px;height:100px;display:inline-block">${drawBag(cur)}</div></div>
-    <div class="btnrow"><button class="btn primary block" data-op>Ja, naar L'Archivio</button><button class="btn ghost block" data-nee>Nee, bewaar in La Dispensa</button></div>`, {
+    <div class="btnrow"><button class="btn primary block" data-op>Ja, naar het archief</button><button class="btn ghost block" data-nee>Nee, houd in voorraad</button></div>`, {
     onMount: (el, close) => {
       el.querySelector('[data-nee]').onclick = () => { close(); useBean(nextId); };
       el.querySelector('[data-op]').onclick = async () => {

@@ -154,3 +154,25 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
   - Uitlegteksten korter in scannen, instellingen, I marchi.
   - Niet gedaan (Arno): minder knoppen, omtrek-medailles, één knop op Il Barista.
 - **Linkvoorbeeld**: ondertitel bij delen is "Perfeziona il tuo caffè" (Arno vroeg "perfeziona la tua cafè"; caffè is mannelijk en met dubbel f).
+
+## Versie 1.9: functionele teksten in gewoon Nederlands
+
+Arno: mensen vonden het Italiaans soms verwarrend. Regel nu: alles wat je moet begrijpen om de app te gebruiken is gewoon Nederlands; Italiaans blijft voor de leuke dingen, met een korte vertaling erbij. Dit vervangt de regel van versie 1.8 ("Italiaans als het voor de hand ligt").
+
+| Was | Wordt |
+|---|---|
+| La Postazione | Opstelling |
+| La Dispensa | Voorraad |
+| L'Archivio | Archief |
+| Consigli verdi / Consiglio verde | Groene tips / Groene tip |
+| I marchi | Keurmerken |
+| Impostazioni | Instellingen |
+| Perfeziona (la mia tazza) | Perfecte kop |
+| Pulizia / Decalcificazione / Il manuale | Reinigen / Ontkalken / Handleiding |
+| Scansiona la macchina / i chicchi | Apparaat scannen / Bonen scannen |
+| La Biblioteca, Che cos'è?, Il chicco ideale | Bibliotheek, Zelf invullen, Ideale bonen |
+| Novità, Andiamo! | Wat is er nieuw, Verder |
+| Prezzo, in uso | Prijs, in gebruik |
+| D'accordo!, Fatto! (groene tip) | Doe ik, Gedaan |
+
+Italiaans blijft (met vertaling waar nodig): Il Barista, Personalizza · je avatar maken, Vestiti · aankleden, Testa/In mano/Sfondo/Cornice, I Traguardi (Mijlpalen), namen van traguardi (met Nederlandse ondertitel), Nuovo traguardo · nieuwe mijlpaal, Lo sapevi? · wist je dat, de dagelijkse groet en quote, de datum, scènenamen, "Perfetto!" en de deeltekst "Perfeziona il tuo caffè". Dubbele kopjes (Nederlands boven een Nederlandse titel) zijn weggehaald. Oude Novità-regels zijn geschiedenis en blijven zoals ze waren.

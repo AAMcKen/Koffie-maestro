@@ -20,8 +20,7 @@ export function scan(kind, params) {
   const voor = params.get('voor');
   if (voor) d.voor = voor;
   const steps = `<div class="steps" aria-label="Stap ${stap} van 4">${[1, 2, 3, 4].map(i => `<i class="${i <= stap ? 'on' : ''}"></i>`).join('')}</div>`;
-  const title = kind === 'apparaat' ? 'Scansiona la macchina' : 'Scansiona i chicchi';
-  const sub = kind === 'apparaat' ? 'Apparaat scannen' : 'Bonen scannen';
+  const title = kind === 'apparaat' ? 'Apparaat scannen' : 'Bonen scannen';
   const prompt = () => (kind === 'apparaat' ? machinePrompt(d.hint) : beanPrompt(d.hint));
   let body = '';
   if (stap === 1) {
@@ -51,7 +50,7 @@ export function scan(kind, params) {
   }
   return {
     html: `<button class="back" data-act="back">${icon('back')} ${stap > 1 ? 'Vorige stap' : 'Terug'}</button>
-      <p class="eyebrow">${esc(sub)}</p><h1 class="title">${title}</h1>${steps}${body}`,
+      <h1 class="title">${title}</h1>${steps}${body}`,
     mount(root) {
       const to = (n) => go(`/scan/${kind}?stap=${n}`);
       root.onchange = async e => {
@@ -122,7 +121,7 @@ export function scan(kind, params) {
           if (!bean.zakje) await makeZakje(bean);
           state.bonen.push(bean);
           if (a === 'use-bean' || !state.actief.bonen) setActiveBean(bean.id);
-          clearScan(); commit({ rerender: false }); go('/bonen/' + bean.id); toast('Opgeslagen in La Dispensa');
+          clearScan(); commit({ rerender: false }); go('/bonen/' + bean.id); toast('Opgeslagen in je voorraad');
         }
         if (a === 'discard') { clearScan(); go('/'); toast('Niet bewaard'); }
       };
@@ -147,7 +146,7 @@ function reviewMachine(d) {
     <div class="card">${params.length ? params.map(([k, def]) => `<div class="param"><span style="width:26px;flex:none">${icon(PARAMS[k]?.icon)}</span><span class="lbl"><b>${esc(paramLabel(k, def))}</b><small>${def.soort === 'bereik' ? `${def.min} – ${def.max}${def.eenheid ? ' ' + esc(def.eenheid) : ''}` : esc(def.opties.join(' · '))}${def.uitleg ? ' · ' + esc(def.uitleg) : ''}</small></span></div>`).join('') : '<p class="muted small">Geen instellingen gevonden. De app gebruikt de standaard voor dit soort apparaat; je kunt het later aanpassen.</p>'}</div>
     ${p.onderhoud ? `<p class="small muted">Onderhoud: reinigen elke ${p.onderhoud.reinigen_weken || '–'} weken, ontkalken elke ${p.onderhoud.ontkalken_weken || '–'} weken.</p>` : ''}
     ${p.bronnen?.length ? `<p class="small muted">Bronnen: ${p.bronnen.map(b => esc(b.titel)).join(', ')}</p>` : '<p class="small muted">Claude noemde geen bronnen.</p>'}
-    <div class="btnrow"><button class="btn primary block" data-act="save-machine">${icon('check')} Opslaan in La Postazione</button></div>
+    <div class="btnrow"><button class="btn primary block" data-act="save-machine">${icon('check')} Opslaan in je opstelling</button></div>
     <p class="center"><button class="linkbtn" data-act="discard">Niet bewaren</button></p>`;
 }
 function reviewBean(d) {
@@ -164,6 +163,6 @@ function reviewBean(d) {
     <label class="f"><span>Branding</span><select data-pf="branding">${['', 'licht', 'medium', 'donker', 'zeer donker'].map(v => `<option value="${v}" ${p.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
     <p class="small"><b>Smaak:</b> ${esc(p.smaaknotities.join(', ') || '–')}</p>
     ${[['gemalen', 'Gemalen koffie (geen hele bonen)'], ['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij']].map(([k, l]) => `<label class="check"><input type="checkbox" data-pf="${k}" ${p[k] ? 'checked' : ''}> ${l}</label>`).join('')}
-    <div class="btnrow"><button class="btn primary block" data-act="use-bean">${icon('cup')} Bewaar en gebruik nu</button><button class="btn ghost block" data-act="save-bean">Bewaar in La Dispensa</button></div>
+    <div class="btnrow"><button class="btn primary block" data-act="use-bean">${icon('cup')} Bewaar en gebruik nu</button><button class="btn ghost block" data-act="save-bean">Bewaar in voorraad</button></div>
     <p class="center"><button class="linkbtn" data-act="discard">Alleen bekeken, niet bewaren</button></p>`;
 }

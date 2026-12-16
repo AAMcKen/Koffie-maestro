@@ -26,9 +26,9 @@ export function library(params) {
   const chips = [['', 'Alles'], ...Object.entries(MACHINE_TYPES).map(([k, v]) => [k, v.naam])];
   return {
     html: zelf ? `<button class="back" data-act="back">${icon('back')} Terug</button>
-      <p class="eyebrow">Zelf invullen</p><h1 class="title">Che cos'è?</h1>
+      <h1 class="title">Zelf invullen</h1>
       <div class="grid2">${GENERIC.map(g => `<button class="tile" data-act="pick" data-id="${g.catId}">${drawMachine(g.type, {})}<div class="name">${esc(MACHINE_TYPES[g.type].naam)}</div></button>`).join('')}</div>` : `<button class="back" data-act="back">${icon('back')} Terug</button>
-      <p class="eyebrow">Bibliotheek</p><h1 class="title">La Biblioteca</h1>
+      <h1 class="title">Bibliotheek</h1>
       <label class="f"><span>Zoek op merk of model</span><input type="text" id="q" value="${esc(q)}" placeholder="bijv. Siemens, Sage, V60" autocomplete="off"></label>
       <div class="seg" role="group" aria-label="Soort">${chips.map(([k, v]) => `<button class="${k === cat ? 'on' : ''}" data-act="cat" data-k="${k}">${esc(v)}</button>`).join('')}</div>
       <div class="card" style="padding:4px 14px">${items.map(c => `<button class="row" data-act="pick" data-id="${c.catId}"><span class="thumb">${drawMachine(c.type, c.look)}</span><span class="grow"><span class="t">${esc(c.merk)} ${esc(c.model)}</span><br><span class="s">${esc(MACHINE_TYPES[c.type].naam)} · ${Object.keys(c.params).map(k => paramLabel(k, c.params[k]).toLowerCase()).join(', ') || 'geen instellingen'}</span></span>${icon('chev', 'chev')}</button>`).join('') || '<p class="empty">Niets gevonden. Kies hieronder een algemeen type.</p>'}</div>
@@ -73,7 +73,7 @@ export function stepValue(def, val, dir) {
 
 export function devicePage(id) {
   const d = getDevice(id);
-  if (!d) return { html: '<p class="empty">Dit apparaat bestaat niet (meer).</p><a class="btn" href="#/">Naar La Postazione</a>' };
+  if (!d) return { html: '<p class="empty">Dit apparaat bestaat niet (meer).</p><a class="btn" href="#/">Naar je opstelling</a>' };
   const isActive = state.actief[d.categorie] === d.id;
   const params = Object.entries(d.params || {});
   const grinder = activeGrinder();
@@ -93,7 +93,7 @@ export function devicePage(id) {
     ${d.categorie !== 'opschuimer' ? `<h2>Instellingen</h2>
     
     <div class="card">${params.length ? params.map(([k, def]) => paramRow(k, def, d.waarden?.[k], 'self')).join('') : '<p class="muted">Geen instelbare onderdelen bekend.</p>'}
-    ${needsGrinder ? (grinder ? paramRow('maling', grinder.params.maling, grinder.waarden?.maling, 'grinder') + `<p class="tiny muted" style="margin:6px 0 0">Maalgraad van je molen: ${esc(label(grinder))}</p>` : `<p class="small" style="margin:10px 0 0">Deze machine heeft een aparte molen nodig. <a href="#/bibliotheek?cat=molen">Voeg je molen toe</a> zodat Perfeziona ook de maalgraad kan adviseren.</p>`) : ''}
+    ${needsGrinder ? (grinder ? paramRow('maling', grinder.params.maling, grinder.waarden?.maling, 'grinder') + `<p class="tiny muted" style="margin:6px 0 0">Maalgraad van je molen: ${esc(label(grinder))}</p>` : `<p class="small" style="margin:10px 0 0">Deze machine heeft een aparte molen nodig. <a href="#/bibliotheek?cat=molen">Voeg je molen toe</a> zodat Perfecte kop ook de maalgraad kan adviseren.</p>`) : ''}
     </div>
     <button class="linkbtn" data-act="edit-params">Knoppen van deze machine aanpassen</button>` : ''}
 
@@ -126,7 +126,7 @@ export function devicePage(id) {
         const a = b.dataset.act;
         if (a === 'back') back();
         if (a === 'twijfel-weg') { d.twijfel_weg = true; commit(); }
-        if (a === 'activate') { setActive(d); commit(); toast('Staat nu in je postazione'); }
+        if (a === 'activate') { setActive(d); commit(); toast('Staat nu in je opstelling'); }
         if (a === 'inc' || a === 'dec') {
           const owner = b.dataset.owner === 'grinder' ? grinder : d;
           const def = owner.params[b.dataset.k];
@@ -197,7 +197,7 @@ const stijlFits = (type, v) => v === '' || (type === 'filter' && v === 'toren') 
 
 function paramsEditor(d) {
   const keys = Object.keys(PARAMS);
-  const render = () => `<h2>Welke knoppen heeft je machine?</h2><p class="muted small">Perfeziona adviseert alleen over wat aan staat.</p>
+  const render = () => `<h2>Welke knoppen heeft je machine?</h2><p class="muted small">Perfecte kop adviseert alleen over wat aan staat.</p>
     ${keys.map(k => { const def = d.params[k]; return `<div class="card" style="padding:10px 14px;margin:8px 0"><label class="check" style="margin:0"><input type="checkbox" data-on="${k}" ${def ? 'checked' : ''}> <b style="font-weight:500">${esc(PARAMS[k].label)}</b></label>
       ${def ? (def.soort === 'bereik' ? `<div class="grid2" style="grid-template-columns:repeat(3,1fr);gap:8px"><label class="f" style="margin:4px 0"><span>Van</span><input type="number" step="any" data-p="${k}" data-x="min" value="${def.min}"></label><label class="f" style="margin:4px 0"><span>Tot</span><input type="number" step="any" data-p="${k}" data-x="max" value="${def.max}"></label><label class="f" style="margin:4px 0"><span>Stap</span><input type="number" step="any" data-p="${k}" data-x="stap" value="${def.stap}"></label></div>${k === 'maling' ? `<div class="seg"><button data-fijner="lager" class="${def.fijner !== 'hoger' ? 'on' : ''}">Lager getal = fijner</button><button data-fijner="hoger" class="${def.fijner === 'hoger' ? 'on' : ''}">Hoger getal = fijner</button></div>` : ''}`
         : `<label class="f" style="margin:4px 0"><span>Standen (van laag naar hoog, met komma's)</span><input type="text" data-p="${k}" data-x="opties" value="${esc(def.opties.join(', '))}"></label>`) : ''}</div>`; }).join('')}

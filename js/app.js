@@ -86,10 +86,10 @@ function plusSheet() {
 
 async function boot() {
   nav.innerHTML = `<div class="in">
-    <a href="#/" data-tab="postazione">${icon('postazione')}<span>La Postazione</span></a>
-    <a href="#/dispensa" data-tab="dispensa">${icon('dispensa')}<span>La Dispensa</span></a>
+    <a href="#/" data-tab="postazione">${icon('postazione')}<span>Opstelling</span></a>
+    <a href="#/dispensa" data-tab="dispensa">${icon('dispensa')}<span>Voorraad</span></a>
     <button class="plus" id="plus" aria-label="Toevoegen: bonen of apparaat scannen">${icon('plus')}</button>
-    <a href="#/archivio" data-tab="archivio">${icon('archivio')}<span>L'Archivio</span></a>
+    <a href="#/archivio" data-tab="archivio">${icon('archivio')}<span>Archief</span></a>
     <a href="#/barista" data-tab="barista">${icon('barista')}<span>Il Barista</span></a></div>`;
   document.getElementById('plus').onclick = plusSheet;
   await load();

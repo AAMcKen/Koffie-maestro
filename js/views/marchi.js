@@ -13,7 +13,7 @@ export function marchi() {
   return {
     landscape: 'vigneto',
     html: `<button class="back" data-act="back">${icon('back')} Terug</button>
-      <p class="eyebrow">Keurmerken</p><h1 class="title">I marchi</h1>
+      <h1 class="title">Keurmerken</h1>
       <p style="margin:4px 0 10px">Niet elk keurmerk is hetzelfde. Ze verschillen in <b>waar</b> ze voor zorgen en <b>hoe streng</b> ze zijn.</p>
       <div class="card small">
         <p style="margin:0 0 6px"><b>Natuur of boer.</b> Biologisch, Demeter en Bird Friendly gaan over natuur en bodem. Fairtrade en Fair for Life over een eerlijke prijs voor de boer. Rainforest Alliance doet van allebei wat.</p>

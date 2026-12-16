@@ -28,7 +28,7 @@ export function home() {
   // Een toonbank: een zwarte streep met daarop machine, molen, opschuimer en de zak met een stapeltje bonen.
   const g = activeGrinder(), fr = activeFrother();
   const items = [
-    ...(m ? [`<a class="it cup" href="#/perfeziona" aria-label="Perfeziona">${drinkIcon(favoriteDrink(m))}</a>`] : []),
+    ...(m ? [`<a class="it cup" href="#/perfeziona" aria-label="Perfecte kop">${drinkIcon(favoriteDrink(m))}</a>`] : []),
     m ? `<a class="it m" href="#/apparaat/${m.id}" aria-label="${esc(label(m))}">${drawMachine(m.type, m.look, { aanrecht: true })}</a>`
       : `<button class="it m empty" data-act="add-machine" aria-label="Machine toevoegen">${drawMachine('volautomaat', {}, { aanrecht: true })}</button>`,
     ...(m ? [g, fr].filter(Boolean).map(d => `<a class="it x ${d.categorie}" href="#/apparaat/${d.id}" aria-label="${esc(label(d))}">${drawMachine(d.type, d.look, { aanrecht: true })}</a>`) : []),
@@ -48,7 +48,7 @@ export function home() {
     <h1 class="hello center${q.greeting ? '' : ' line'}">${esc(q.line)}</h1>
     <div style="margin-top:18px">${banners.join('')}</div>
     <div class="toonbank-wrap"><div class="toonbank${m ? '' : ' leeg'}"><div class="row5">${items.join('')}</div><div class="streep" aria-hidden="true"></div>${dots}</div></div>
-    <div class="center" style="margin-top:44px"><button class="btn serif" data-act="perfeziona" ${m ? '' : 'disabled'}>${icon('cup')} Perfeziona la mia tazza</button></div>`,
+    <div class="center" style="margin-top:44px"><button class="btn serif" data-act="perfeziona" ${m ? '' : 'disabled'}>${icon('cup')} Perfecte kop</button></div>`,
     mount(root) {
       placeDots(root);
       root.onclick = (e) => {

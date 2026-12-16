@@ -19,7 +19,7 @@ export function onderhoudFlow(id, taak, params) {
   if (!st) return { html: `<p class="empty">Geen stappen bekend.</p><a class="btn" href="#/apparaat/${id}">Terug</a>` };
   const n = Math.max(0, Math.min(st.stappen.length - 1, Number(params.get('stap') || 0)));
   const last = n === st.stappen.length - 1;
-  const naam = taak === 'reinigen' ? 'Pulizia' : 'Decalcificazione';
+  const naam = taak === 'reinigen' ? 'Reinigen' : 'Ontkalken';
   return {
     html: `<button class="back" data-act="stop">${icon('back')} Stoppen</button>
       <p class="eyebrow center">${esc(label(d))}</p><h1 class="title center">${naam}</h1>
@@ -53,7 +53,7 @@ export function handleidingPage(id, params) {
   const taak = params.get('taak') === 'ontkalken' ? 'ontkalken' : 'reinigen';
   return {
     html: `<button class="back" data-act="back">${icon('back')} Terug</button>
-      <p class="eyebrow center">${esc(label(d))}</p><h1 class="title center">Il manuale</h1>
+      <p class="eyebrow center">${esc(label(d))}</p><h1 class="title center">Handleiding</h1>
       <ol class="small" style="padding-left:18px"><li>Kopieer de vraag en plak hem in Claude.</li><li>Kopieer het antwoord van Claude.</li><li>Plak het hieronder.</li></ol>
       <button class="btn block primary" data-act="copy">${icon('copy')} Kopieer vraag</button>
       <textarea data-answer placeholder="Plak hier het antwoord…" aria-label="Antwoord van Claude" style="margin-top:14px"></textarea>
