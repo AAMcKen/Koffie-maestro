@@ -29,19 +29,24 @@ export function dispensa() {
     html: `<p class="eyebrow">Voorraad</p><h1 class="title">La Dispensa</h1>
       ${list.length ? `<div class="grid2">${list.map(b => `<a class="tile" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit">${state.actief.bonen === b.id ? '<span class="pill on badge">in uso</span>' : ''}${drawBag(b)}<div class="name">${esc(b.naam || 'Bonen')}</div><div class="meta">${esc([b.land, b.brander].filter(Boolean).join(' · '))}</div></a>`).join('')}</div>`
         : `<div class="empty">${drawBag({})}<p>Nog geen bonen. Scan je eerste zak!</p></div>`}
-      <div class="btnrow"><a class="btn primary" href="#/scan/bonen">${icon('camera')} Bonen scannen</a><a class="btn ghost" href="#/bonen-nieuw">Zelf invullen</a></div>`,
+      <div class="btnrow"><a class="btn primary" href="#/scan/bonen">${icon('camera')} Bonen scannen</a><a class="btn ghost" href="#/bonen-nieuw">Zelf invullen</a></div>
+      <a class="btn block ghost" style="margin-top:10px" href="#/ideale-bonen">${icon('star')} Ideale bonen voor jouw machine</a>`,
   };
 }
 
 export function archivio(params) {
   const sort = params.get('sort') || 'score';
   let list = state.bonen.filter(b => b.status === 'archief');
-  list = list.sort((a, b) => sort === 'score' ? (b.beoordeling || 0) - (a.beoordeling || 0) : new Date(b.op_datum) - new Date(a.op_datum));
+  const ROAST = ['licht', 'medium-licht', 'medium', 'medium-donker', 'donker', 'zeer donker'];
+  const ri = b => { const i = ROAST.indexOf(String(b.branding || '').toLowerCase()); return i < 0 ? 99 : i; };
+  const byScore = (a, b) => (b.beoordeling || 0) - (a.beoordeling || 0);
+  const SORTS = { score: byScore, datum: (a, b) => new Date(b.op_datum || 0) - new Date(a.op_datum || 0), branding: (a, b) => ri(a) - ri(b) || byScore(a, b), land: (a, b) => String(a.land || '~').localeCompare(String(b.land || '~'), 'nl') || byScore(a, b) };
+  list = list.sort(SORTS[sort] || byScore);
   return {
     landscape: 'lago',
     html: `<p class="eyebrow">Eerder gebruikt</p><h1 class="title">L'Archivio</h1>
-      ${list.length ? `<div class="seg"><button class="${sort === 'score' ? 'on' : ''}" data-act="sort" data-s="score">Beste eerst</button><button class="${sort === 'datum' ? 'on' : ''}" data-act="sort" data-s="datum">Nieuwste eerst</button></div>
-      <div class="card" style="padding:4px 14px">${list.map(b => `<a class="row" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit"><span class="thumb">${drawBag(b)}</span><span class="grow"><span class="t">${esc(b.naam || 'Bonen')}</span><br>${stars(b.beoordeling || 0)}<br><span class="s">${esc([b.brander, b.land].filter(Boolean).join(' · '))}${b.op_datum ? ' · op ' + fmtDate(b.op_datum) : ''}</span></span>${icon('chev', 'chev')}</a>`).join('')}</div>`
+      ${list.length ? `<div class="seg seg4">${[['score', 'Beoordeling'], ['datum', 'Nieuwste'], ['branding', 'Branding'], ['land', 'Land']].map(([k, t]) => `<button class="${sort === k ? 'on' : ''}" data-act="sort" data-s="${k}">${t}</button>`).join('')}</div>
+      <div class="card" style="padding:4px 14px">${list.map(b => `<a class="row" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit"><span class="thumb">${drawBag(b)}</span><span class="grow"><span class="t">${esc(b.naam || 'Bonen')}</span><br>${stars(b.beoordeling || 0)}<br><span class="s">${esc([b.brander, b.land, sort === 'branding' && b.branding].filter(Boolean).join(' · '))}${b.op_datum ? ' · op ' + fmtDate(b.op_datum) : ''}</span></span>${icon('chev', 'chev')}</a>`).join('')}</div>`
         : `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">${'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>'}</svg><p>L'Archivio is nog leeg. Als een zak op is, zet je hem hier met een beoordeling.</p></div>`}`,
     mount(root) { root.onclick = e => { const b = e.target.closest('[data-act="sort"]'); if (b) go('/archivio?sort=' + b.dataset.s); }; },
   };

@@ -12,13 +12,15 @@ const fl = (d, f) => `<path d="${d}" fill="${f}"/>`;
 const DRINK_ICON = {
   espresso: fl('M15 26h16l-1.5 7a4 4 0 0 1-4 3h-5a4 4 0 0 1-4-3z', KOF) + fl('M15 26h16l-.4 2H15.4z', CREMA) + ln('M14 24h18l-2 9a5 5 0 0 1-5 4h-4a5 5 0 0 1-5-4z') + ln('M31.6 27a3 3 0 1 1-.8 5') + ln('M10 39h26'),
   lungo: fl('M14 20h18l-1.6 13a5 5 0 0 1-5 4.4h-4.8a5 5 0 0 1-5-4.4z', KOF) + fl('M14 20h18l-.3 2.4H14.3z', CREMA) + ln('M13 17h20l-2 16a6 6 0 0 1-6 5h-4a6 6 0 0 1-6-5z') + ln('M32.6 21a3.6 3.6 0 1 1-1 6.6') + ln('M9 40h28'),
-  cappuccino: fl('M11 22h24l-2 10a6 6 0 0 1-6 5h-8a6 6 0 0 1-6-5z', KOF) + fl('M11 22c2-5 22-5 24 0z', MELK) + fl('M23 19.6l-2.2-2c-1.2-1.1 0-3 1.4-2.2l.8.5.8-.5c1.4-.8 2.6 1.1 1.4 2.2z', CREMA) + ln('M10 22h26l-2 10a7 7 0 0 1-7 6h-8a7 7 0 0 1-7-6z') + ln('M11 22c2-5 22-5 24 0') + ln('M35.4 25a3.4 3.4 0 1 1-1 6.4') + ln('M7 41h32'),
+  cappuccino: fl('M10.6 22h24.8l-1.9 10a7 7 0 0 1-6.9 6h-8.2a7 7 0 0 1-6.9-6z', KOF) + fl('M10.6 22h24.8l-1.2 7H11.8z', MELK) + fl('M10.4 22.6c1.6-6.4 23.6-6.4 25.2 0z', MELK) + fl('M20 19.8a1.1 1.1 0 1 0 0 .1zM23 18.4a1.1 1.1 0 1 0 0 .1zM26 19.8a1.1 1.1 0 1 0 0 .1z', CREMA) + ln('M10 22l2 10a7 7 0 0 0 7 6h8a7 7 0 0 0 7-6l2-10') + ln('M10 22.6c1.6-6.6 24.4-6.6 26 0') + ln('M35.4 25a3.4 3.4 0 1 1-1 6.4') + ln('M7 41h32'),
   latte: fl('M16.4 28h13.2l-1 10H17.4z', KOF) + fl('M15.6 18h14.8l-.8 10H16.4z', MELK) + ln('M15 13h16l-2.4 26h-11.2z') + ln('M15.6 18h14.8') + ln('M16.4 28h13.2', 1.2),
   americano: fl('M13 19h20v13a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z', '#4A2C1B') + ln('M12 16h22v16a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7z') + ln('M34 20h2.4a3.6 3.6 0 0 1 0 7.2H34') + ln('M18 9c-2 2 2 3 0 5M24 8c-2 2 2 3 0 5', 1.4),
   filter: fl('M16 33h14v5H16z', KOF) + ln('M12 12h22l-7 11h-8z') + ln('M23 23v4', 1.4) + ln('M15 28h16v10a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2z') + ln('M8 42h30'),
 };
-const drinkIcon = k => `<svg viewBox="5 6 36 37" aria-hidden="true">${DRINK_ICON[k] || ''}</svg>`;
+export const drinkIcon = k => `<svg viewBox="5 6 36 37" aria-hidden="true">${DRINK_ICON[k] || ''}</svg>`;
 const DRINKS = { espresso: 'Espresso', lungo: 'Lungo / koffie', cappuccino: 'Cappuccino', latte: 'Latte / flat white', americano: 'Americano', filter: 'Filterkoffie' };
+// Meest gekozen soort in Perfeziona (de app houdt geen kopjes bij), anders de standaard voor de machine.
+export function favoriteDrink(m) { const t = state.tellers.dranken || {}; const best = Object.keys(t).sort((a, b) => t[b] - t[a])[0]; return best || DEFAULT_DRINK[m?.type] || 'espresso'; }
 const DEFAULT_DRINK = { volautomaat: 'espresso', piston: 'espresso', capsule: 'espresso', pad: 'lungo', filter: 'filter', moka: 'espresso', frenchpress: 'filter', pourover: 'filter', coldbrew: 'filter', cezve: 'espresso', aeropress: 'lungo' };
 let sess = null;
 
@@ -96,7 +98,7 @@ export function perfeziona(params) {
         const a = t.dataset.act;
         const rerender = () => window.dispatchEvent(new Event('hashchange'));
         if (a === 'exit') { sess = null; go('/'); return; }
-        if (a === 'drank') { s.drank = t.dataset.k; s.stap = Object.keys(P).length ? 'start' : 'smaak'; rerender(); }
+        if (a === 'drank') { s.drank = t.dataset.k; (state.tellers.dranken ||= {})[s.drank] = (state.tellers.dranken[s.drank] || 0) + 1; save(); s.stap = Object.keys(P).length ? 'start' : 'smaak'; rerender(); }
         if (a === 'skip-start') { s.stap = 'smaak'; rerender(); }
         if (a === 'apply-start') {
           for (const x of s.start || []) { const owner = x.bron === 'molen' ? activeGrinder() : m; owner.waarden = owner.waarden || {}; owner.waarden[x.key] = x.to; }

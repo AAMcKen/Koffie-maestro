@@ -144,3 +144,6 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 ## Versie 1.8
 
 - **Koffie-icoontjes in Perfeziona** (Arno): bij "Wat zet je?" een klein icoon per soort (espresso, lungo, cappuccino, latte, americano, filter), in dezelfde lijn-plus-vlakstijl. Tekst kleiner (16 px) zodat het rustig blijft.
+- **Kopje op de toonbank**: links naast de machine, de soort die je het vaakst kiest in Perfeziona (tellers.dranken; de app houdt geen kopjes bij). Nog niets gekozen: standaard voor je machine. Tik = Perfeziona.
+- **Ideale bonen** ook als knop in La Dispensa.
+- **Archivio sorteren**: beoordeling, nieuwste, branding (licht naar zeer donker) of land; bij gelijk de best beoordeelde eerst.

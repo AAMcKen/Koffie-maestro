@@ -271,3 +271,5 @@ h1.hello.line{font-size:36px;line-height:1.15;margin:12px 0 6px}
 .chips.drinks .chip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px}
 .chips.drinks .chip svg{width:46px;height:46px;flex:none}
 .chips.drinks .chip b{font-size:16px;line-height:1.15}
+.toonbank .it.cup{height:50px;width:48px;margin-right:-14px;z-index:2}
+.seg.seg4{flex-wrap:nowrap;gap:6px}.seg.seg4 button{flex:1;padding:6px 4px;min-height:38px;font-size:13px}
