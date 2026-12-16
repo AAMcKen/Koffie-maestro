@@ -140,3 +140,7 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
   - Maiolica: Splendente, 10 keer een reinigings- of ontkalkprogramma tot het eind doorlopen (nieuwe teller tellers.programma; afvinken zonder programma telt niet).
   - Rame: Tutto in Casa, machine, molen en melkopschuimer in je postazione.
   - Il Maestro (Cornice d'oro) vraagt nu ook deze zes.
+
+## Versie 1.8
+
+- **Koffie-icoontjes in Perfeziona** (Arno): bij "Wat zet je?" een klein icoon per soort (espresso, lungo, cappuccino, latte, americano, filter), in dezelfde lijn-plus-vlakstijl. Tekst kleiner (16 px) zodat het rustig blijft.

@@ -5,6 +5,19 @@ import { PARAMS } from '../data/machines.js';
 import { TASTES, TIPS, GENERAL_TIPS, nextAdvice, effectiveParams, startAdvice } from '../perfeziona.js';
 import { activeMachine, activeBean, activeGrinder, go, commit, label, fmtN, paramLabel } from '../core.js';
 
+// Kleine icoontjes per soort koffie (lijntje + vlakke kleuren, zoals de rest van de app).
+const K = '#2B2622', KOF = '#6B3E26', CREMA = '#C89A6A', MELK = '#F4EDE1';
+const ln = (d, w = 1.8) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const fl = (d, f) => `<path d="${d}" fill="${f}"/>`;
+const DRINK_ICON = {
+  espresso: fl('M15 26h16l-1.5 7a4 4 0 0 1-4 3h-5a4 4 0 0 1-4-3z', KOF) + fl('M15 26h16l-.4 2H15.4z', CREMA) + ln('M14 24h18l-2 9a5 5 0 0 1-5 4h-4a5 5 0 0 1-5-4z') + ln('M31.6 27a3 3 0 1 1-.8 5') + ln('M10 39h26'),
+  lungo: fl('M14 20h18l-1.6 13a5 5 0 0 1-5 4.4h-4.8a5 5 0 0 1-5-4.4z', KOF) + fl('M14 20h18l-.3 2.4H14.3z', CREMA) + ln('M13 17h20l-2 16a6 6 0 0 1-6 5h-4a6 6 0 0 1-6-5z') + ln('M32.6 21a3.6 3.6 0 1 1-1 6.6') + ln('M9 40h28'),
+  cappuccino: fl('M11 22h24l-2 10a6 6 0 0 1-6 5h-8a6 6 0 0 1-6-5z', KOF) + fl('M11 22c2-5 22-5 24 0z', MELK) + fl('M23 19.6l-2.2-2c-1.2-1.1 0-3 1.4-2.2l.8.5.8-.5c1.4-.8 2.6 1.1 1.4 2.2z', CREMA) + ln('M10 22h26l-2 10a7 7 0 0 1-7 6h-8a7 7 0 0 1-7-6z') + ln('M11 22c2-5 22-5 24 0') + ln('M35.4 25a3.4 3.4 0 1 1-1 6.4') + ln('M7 41h32'),
+  latte: fl('M16.4 28h13.2l-1 10H17.4z', KOF) + fl('M15.6 18h14.8l-.8 10H16.4z', MELK) + ln('M15 13h16l-2.4 26h-11.2z') + ln('M15.6 18h14.8') + ln('M16.4 28h13.2', 1.2),
+  americano: fl('M13 19h20v13a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z', '#4A2C1B') + ln('M12 16h22v16a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7z') + ln('M34 20h2.4a3.6 3.6 0 0 1 0 7.2H34') + ln('M18 9c-2 2 2 3 0 5M24 8c-2 2 2 3 0 5', 1.4),
+  filter: fl('M16 33h14v5H16z', KOF) + ln('M12 12h22l-7 11h-8z') + ln('M23 23v4', 1.4) + ln('M15 28h16v10a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2z') + ln('M8 42h30'),
+};
+const drinkIcon = k => `<svg viewBox="5 6 36 37" aria-hidden="true">${DRINK_ICON[k] || ''}</svg>`;
 const DRINKS = { espresso: 'Espresso', lungo: 'Lungo / koffie', cappuccino: 'Cappuccino', latte: 'Latte / flat white', americano: 'Americano', filter: 'Filterkoffie' };
 const DEFAULT_DRINK = { volautomaat: 'espresso', piston: 'espresso', capsule: 'espresso', pad: 'lungo', filter: 'filter', moka: 'espresso', frenchpress: 'filter', pourover: 'filter', coldbrew: 'filter', cezve: 'espresso', aeropress: 'lungo' };
 let sess = null;
@@ -28,7 +41,7 @@ export function perfeziona(params) {
   if (s.stap === 'drank') {
     body = `<div class="big-ill">${drawMachine(m.type, m.look)}</div><p class="center muted small">${esc(label(m))}${b ? ' met ' + esc(b.naam || 'je bonen') : ''}</p>
       <h1 class="title center">Wat zet je?</h1>
-      <div class="chips">${Object.entries(DRINKS).map(([k, v]) => `<button class="chip ${k === (DEFAULT_DRINK[m.type]) ? '' : ''}" data-act="drank" data-k="${k}"><b>${v}</b></button>`).join('')}</div>
+      <div class="chips drinks">${Object.entries(DRINKS).map(([k, v]) => `<button class="chip" data-act="drank" data-k="${k}">${drinkIcon(k)}<b>${v}</b></button>`).join('')}</div>
       ${!Object.keys(P).length ? `<div class="banner warn"><span>${icon('info')}</span><div class="grow small">Er zijn voor deze machine geen instellingen bekend. <a href="#/apparaat/${m.id}">Vul in welke knoppen je machine heeft</a>.</div></div>` : ''}
       ${!b ? `<p class="small muted center">Kies eerst je bonen in La Dispensa.</p>` : ''}`;
   } else if (s.stap === 'start') {

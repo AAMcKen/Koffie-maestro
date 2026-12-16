@@ -2,8 +2,9 @@
 import { sheet, sheetOpen, esc } from '../ui.js';
 import { state, save } from '../store.js';
 
-export const APP_VERSION = '1.7';
+export const APP_VERSION = '1.8';
 const NIEUW = {
+  '1.8': ['Bij Perfeziona heeft elke soort koffie nu een eigen icoontje.'],
   '1.7': ['I marchi begint nu met de uitleg waarom keurmerken verschillen; je punten staan lager.', 'Het enorme blaadje op de bonenpagina is weer klein.', 'Zes nieuwe cornici om te verdienen: olijfhout, marmer, mozaïek, laurier, majolica en koper.'],
   '1.6': ['Reinigen en ontkalken: haal met één vraag aan Claude de stappen uit je handleiding, met knoppen en lampjes. Werkt ook voor apparaten uit de bibliotheek.', 'Elk tabblad heeft een eigen Italiaans landschap: Toscane, de Langhe en het Comomeer.', 'Vestiti staat weer netjes op de iPhone.', 'Pistol cowboy heet nu Piston cowboy.', 'Op de toonbank alleen een plusje waar nog iets ontbreekt.', 'Nieuw traguardo: Lidl fan.', 'I marchi: welke keurmerken het betrouwbaarst zijn. Natuur- en boerenkeurmerk tellen nu allebei mee.'],
   '1.5': ['Verwijderen van apparaten en bonen werkt weer.', 'Reinigen en ontkalken stap voor stap, met de stappen uit je handleiding als die bekend zijn.', 'Na een update zie je voortaan één keer wat er nieuw is.'],
