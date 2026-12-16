@@ -26,11 +26,11 @@ export function marchi() {
         <p class="small" style="margin:8px 0 4px">${esc(m.wat)}</p>
         <p class="small" style="margin:4px 0"><b>Oordeel:</b> ${esc(m.oordeel)}</p>
         <p class="small muted" style="margin:4px 0 0"><b>Onderzoek:</b> ${esc(m.bewijs)}</p></div>`).join('')}
-      <div class="card marchio"><div class="mhead"><b>Ander of onbekend logo</b><span class="mpts">1 pt</span></div><p class="small" style="margin:8px 0 0">Eigen logo's van merken worden vaak niet onafhankelijk gecontroleerd. Kijk op de Keurmerkenwijzer of het een echt keurmerk is.</p></div>
+      <div class="card marchio"><div class="mhead"><b>Ander of onbekend logo</b><span class="mpts">1 pt</span></div><p class="small" style="margin:8px 0 0">Eigen logo's van merken worden vaak niet onafhankelijk gecontroleerd.</p></div>
       <h3>Jouw punten</h3><div class="card"><p style="margin:0">Je hebt <b>${totaal}</b> keurmerkpunten${volgende ? `. Nog ${volgende - totaal} tot de volgende Certificato.` : '.'}</p>
       <p class="small muted" style="margin:6px 0 0">Per zak: het beste keurmerk voor de <b>natuur</b> plus het beste voor de <b>boer</b>.</p></div>
       <h3>Eerlijk gezegd</h3>
-      <p class="small">De oordelen komen van de Keurmerkenwijzer van Milieu Centraal. De punten zijn onze eigen inschatting op basis daarvan en van onderzoek, geen wetenschappelijke maat. De effecten van keurmerken verschillen sterk per land en coöperatie. Zekerheid: middel.</p>
+      <p class="small">Oordelen: Keurmerkenwijzer van Milieu Centraal. De punten zijn onze eigen inschatting, geen wetenschappelijke maat. Effecten verschillen per land en coöperatie. Zekerheid: middel.</p>
       <h3>Bronnen</h3><ul class="small src">${MARCHI_BRONNEN.map(([t, u]) => `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t)}</li>`).join('')}</ul>`,
     mount(root) { root.onclick = e => { if (e.target.closest('[data-act="back"]')) back('/barista'); }; },
   };

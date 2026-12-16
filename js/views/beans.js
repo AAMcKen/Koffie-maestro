@@ -44,7 +44,7 @@ export function archivio(params) {
   list = list.sort(SORTS[sort] || byScore);
   return {
     landscape: 'lago',
-    html: `<p class="eyebrow">Eerder gebruikt</p><h1 class="title">L'Archivio</h1>
+    html: `<h1 class="title">L'Archivio</h1>
       ${list.length ? `<div class="seg seg4">${[['score', 'Beoordeling'], ['datum', 'Nieuwste'], ['branding', 'Branding'], ['land', 'Land']].map(([k, t]) => `<button class="${sort === k ? 'on' : ''}" data-act="sort" data-s="${k}">${t}</button>`).join('')}</div>
       <div class="card" style="padding:4px 14px">${list.map(b => `<a class="row" href="#/bonen/${b.id}" style="text-decoration:none;color:inherit"><span class="thumb">${drawBag(b)}</span><span class="grow"><span class="t">${esc(b.naam || 'Bonen')}</span><br>${stars(b.beoordeling || 0)}<br><span class="s">${esc([b.brander, b.land, sort === 'branding' && b.branding].filter(Boolean).join(' · '))}${b.op_datum ? ' · op ' + fmtDate(b.op_datum) : ''}</span></span><span class="rebuy" role="button" tabindex="0" data-act="rebuy" data-id="${b.id}" aria-label="Opnieuw gekocht">${icon('plus')}</span></a>`).join('')}</div>`
         : `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">${'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>'}</svg><p>L'Archivio is nog leeg. Als een zak op is, zet je hem hier met een beoordeling.</p></div>`}`,
@@ -80,7 +80,7 @@ export function beanPage(id) {
       ${b.tht_datum ? `<p class="small muted">Houdbaar tot ${fmtDate(b.tht_datum)}${b.brand_datum ? '' : ' (dit is geen branddatum)'}.</p>` : ''}
       ${!b.brand_datum && !archived ? `<p class="small muted">Geen branddatum bekend. <a href="#/bonen/${b.id}/bewerk">Vul hem in</a> als je hem weet.</p>` : ''}
       ${b.land ? `<h3>Herkomst</h3><div class="card mapcard"><div data-map></div><p class="small" style="margin:10px 2px 0"><b>${esc(b.land)}</b>${b.regio ? ' · ' + esc(b.regio) : ''}${b.boerderij ? ' · ' + esc(b.boerderij) : ''}</p></div>` : ''}
-      ${boon.length || b.smaaknotities?.length ? `<h3>Il chicco</h3><div class="card"><div class="kv2">${boon.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
+      ${boon.length || b.smaaknotities?.length ? `<h3>De boon</h3><div class="card"><div class="kv2">${boon.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
         ${b.smaaknotities?.length ? `<div class="notes">${b.smaaknotities.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
         ${uitleg.length ? `<p class="small muted" style="margin:12px 0 0">${uitleg.map(esc).join(' ')}</p>` : ''}</div>` : ''}
       <h3>Prezzo</h3><div class="card">${pk ? `<div class="price"><span class="small">${euro(b.prijs)} voor ${b.prijs_gewicht_g || b.gewicht_g} g${b.prijs_bron === 'schatting' ? ' <span class="muted">(schatting)</span>' : ''}</span><b>${euro(pk.perKop)}</b></div><p class="tiny muted" style="margin:4px 0 0">per kopje · ${String(pk.gram).replace('.', ',')} g per kopje${m ? ' bij ' + esc(m.model || MACHINE_TYPES[m.type]?.naam || 'je machine') : ''}${pk.gramBron === 'schatting' ? ' (gemiddelde)' : ''}</p>`
@@ -91,7 +91,7 @@ export function beanPage(id) {
       ${rec ? `<div class="card"><p class="eyebrow">${icon('star').replace('class="ic ', 'style="width:13px;height:13px;vertical-align:-2px" class="ic ')} Perfetto op ${esc(m.model || 'je machine')}</p><p class="small" style="margin:0">${esc(Object.entries(rec.waarden).map(([k, v]) => `${k} ${v}`).join(' · '))} <span class="muted">(${fmtDate(rec.datum)})</span></p></div>` : ''}
       ${archived && b.notitie ? `<div class="card"><p class="eyebrow">Jouw notitie</p><p style="margin:0">${esc(b.notitie)}</p></div>` : ''}
       <div class="btnrow">${archived ? `<button class="btn primary" data-act="rebuy">${icon('bag')} Opnieuw gekocht</button>` : `${state.actief.bonen === b.id ? '<span class="btn ghost">' + icon('check') + ' In gebruik</span>' : `<button class="btn primary" data-act="use">${icon('cup')} Gebruik nu</button>`}<button class="btn ghost" data-act="finish">De zak is op</button>`}</div>
-      ${kv.length ? `<h3>Dettagli</h3><dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+      ${kv.length ? `<h3>Details</h3><dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
       ${b.fotos?.length ? `<h3>Foto's</h3><div class="photos">${b.fotos.map(f => `<img src="${f}" alt="Foto van de zak" style="border-radius:14px;aspect-ratio:4/3;object-fit:cover;width:100%">`).join('')}</div>` : ''}
       ${b.bronnen?.length ? `<h3>Bronnen</h3><ul class="small src">${b.bronnen.map(x => `<li>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titel)}</a>` : esc(x.titel)}${x.soort ? ` <span class="muted">(${esc(x.soort)})</span>` : ''}</li>`).join('')}</ul>` : ''}
       <div class="btnrow" style="margin-top:24px"><a class="btn ghost" href="#/bonen/${b.id}/bewerk">${icon('edit')} Bewerken</a><button class="btn ghost" data-act="delete" style="color:var(--red);border-color:var(--red)">${icon('trash')} Verwijderen</button></div>`,
@@ -187,7 +187,7 @@ export function beanForm(id) {
 
 function zakjeSheet(b) {
   const z = b.zakje || (b.zakje = { vorm: 'stazak', vormBron: 'standaard', kleuren: null, palet: [] });
-  const render = () => `<h2>Il tuo sacchetto</h2><p class="muted small">${z.fotoKleuren ? 'De kleuren komen uit je foto.' : 'Geen foto: standaardkleuren.'} ${z.vormBron === 'claude' ? 'De vorm herkende Claude.' : z.vormBron === 'foto' ? 'De vorm is geschat uit de foto.' : z.vormBron === 'zelf' ? 'Je koos de vorm zelf.' : ''}</p>
+  const render = () => `<h2>Je zakje</h2><p class="muted small">${z.fotoKleuren ? 'De kleuren komen uit je foto.' : 'Geen foto: standaardkleuren.'} ${z.vormBron === 'claude' ? 'De vorm herkende Claude.' : z.vormBron === 'foto' ? 'De vorm is geschat uit de foto.' : z.vormBron === 'zelf' ? 'Je koos de vorm zelf.' : ''}</p>
     <div class="drawing-box">${drawBag(b)}</div>
     <p class="small muted" style="margin:10px 0 4px">Vorm</p>
     <div class="bagpick">${Object.entries(BAG_SHAPES).map(([k, n]) => `<button class="${z.vorm === k ? 'on' : ''}" data-vorm="${k}">${drawBag(b, { vorm: k })}${n.split(' ')[0]}</button>`).join('')}</div>

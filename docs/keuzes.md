@@ -148,3 +148,9 @@ Arno gaf toestemming om kleine keuzes zelf te maken. Hier staan ze, zodat ze mak
 - **Ideale bonen** ook als knop in La Dispensa.
 - **Archivio sorteren**: beoordeling, nieuwste, branding (licht naar zeer donker) of land; bij gelijk de best beoordeelde eerst.
 - **Opnieuw gekocht**: plusje per zak in L'Archivio (en de knop op de bonenpagina) opent een klein venster met alleen de nieuwe branddatum (of "Weet ik niet"). Geen nieuwe scan; Fedele telt mee.
+- **Rustiger** (Arno koos 1, 3, 4):
+  - Landschap vol op de vier hoofdtabbladen, op alle andere pagina's vervaagd (opacity 0,32, minder verzadigd).
+  - Titels: Italiaans waar het voor iedereen duidelijk is (L'Archivio zonder ondertitel, Prezzo); anders Nederlands (Onderhoud, Instellingen, De boon, Details, Je zakje, Nieuwe bonen, Andere bonen, Toevoegen, Melkopschuimer, Groen). "Achievements" werd "Mijlpalen".
+  - Uitlegteksten korter in scannen, instellingen, I marchi.
+  - Niet gedaan (Arno): minder knoppen, omtrek-medailles, één knop op Il Barista.
+- **Linkvoorbeeld**: ondertitel bij delen is "Perfeziona il tuo caffè" (Arno vroeg "perfeziona la tua cafè"; caffè is mannelijk en met dubbel f).

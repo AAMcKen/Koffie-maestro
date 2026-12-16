@@ -274,3 +274,4 @@ h1.hello.line{font-size:36px;line-height:1.15;margin:12px 0 6px}
 .toonbank .it.cup{height:50px;width:48px;margin-right:-14px;z-index:2}
 .seg.seg4{flex-wrap:nowrap;gap:6px}.seg.seg4 button{flex:1;padding:6px 4px;min-height:38px;font-size:13px}
 .row .rebuy{flex:none;width:36px;height:36px;border:1.5px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-left:6px;cursor:pointer}
+.landscape{transition:opacity .4s,filter .4s}.landscape.zacht{opacity:.32;filter:saturate(.6) blur(.6px)}
