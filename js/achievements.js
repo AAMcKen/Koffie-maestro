@@ -83,7 +83,17 @@ export const ACHIEVEMENTS = [
   { id: 'lidlfan', naam: 'Lidl fan', nl: 'Fan van de Lidl', hoe: 'Bonen van de Lidl gescand (ook huismerken als Bellarom en Fairglobe).', item: 'spesa', goal: 1, val: s => count(all(s), b => /\b(lidl|bellarom|fairglobe)\b/i.test([b.brander, b.merk, b.naam, b.winkel].filter(Boolean).join(' '))) },
   { id: 'carbonaro', naam: 'Carbonaro', nl: 'De kolenbrander', hoe: 'Een zeer donkere branding gescand.', item: 'fuliggine', goal: 1, val: s => count(all(s), b => b.branding === 'zeer donker') },
   { id: 'poligamo', naam: 'Poligamo', nl: 'Veelwijverij', hoe: '3 of meer verschillende zetmethodes in je opstelling.', item: 'anelli', goal: 3, val: brewTypes },
+  // Perfeziona en melkschuim (tests, geen kopjes bijhouden)
+  { id: 'vaporista', naam: 'Il Vaporista', nl: 'De stoommeester', hoe: 'Je eerste perfecte melkschuim met de stoompijp, in Perfeziona.', item: 'bricco', goal: 1, val: s => s.tellers.schuim || 0 },
+  { id: 'cappuperfetto', naam: 'Cappuccino Perfetto', nl: 'De perfecte cappuccino', hoe: 'Bij een cappuccino zowel de koffie als het schuim op "Perfetto!".', item: 'cappuccuore', goal: 1, val: s => Math.min(s.tellers.perfettoDranken?.cappuccino || 0, s.tellers.schuimDranken?.cappuccino || 0) },
+  { id: 'menu', naam: 'Il Menù', nl: 'Het hele menu', hoe: '5 verschillende soorten koffie gekozen in Perfeziona.', item: 'lavagna', goal: 5, val: s => Object.keys(s.tellers.dranken || {}).length },
+  { id: 'latteartista', naam: 'Latte Artista', nl: 'Latte-artiest', hoe: 'Je eerste latte-art-figuurtje gelukt.', item: 'basco', goal: 1, val: s => Object.keys(s.tellers.latteart || {}).length },
+  { id: 'fiorista', naam: 'Il Fiorista', nl: 'De bloemist', hoe: 'Een tulp in je schuim gelukt.', item: 'tulipani', goal: 1, val: s => s.tellers.latteart?.tulipano ? 1 : 0 },
+  { id: 'cigno', naam: 'Il Cigno', nl: 'De zwaan', hoe: 'Een zwaan in je schuim gelukt.', item: 'cigni', goal: 1, val: s => s.tellers.latteart?.cigno ? 1 : 0 },
+  { id: 'galleria', naam: 'La Galleria', nl: 'De galerie', hoe: 'Alle vier de latte-art-figuurtjes gelukt.', item: 'tavolozza', goal: 4, val: s => Object.keys(s.tellers.latteart || {}).length },
   // Cornici: grotere mijlpalen
+  { id: 'rosetta', naam: 'Maestro della Rosetta', nl: 'Meester van de rosetta', hoe: 'Een rosetta in je schuim gelukt.', item: 'felce', goal: 1, val: s => s.tellers.latteart?.rosetta ? 1 : 0 },
+  { id: 'poliedrico', naam: 'Poliedrico', nl: 'Veelzijdig', hoe: '4 verschillende soorten koffie op "Perfetto!" in Perfeziona.', item: 'ottone', goal: 4, val: s => Object.keys(s.tellers.perfettoDranken || {}).length },
   { id: 'dispensiere', naam: 'Il Dispensiere', nl: 'De voorraadmeester', hoe: '25 zakken bonen gescand.', item: 'ulivo', goal: 25, val: s => s.bonen.length },
   { id: 'scultore', naam: 'Lo Scultore', nl: 'De beeldhouwer', hoe: '10 keer "Perfetto!" in Perfeziona.', item: 'marmo', goal: 10, val: s => s.tellers.perfetto },
   { id: 'mosaico', naam: 'Il Mosaico', nl: 'Het mozaïek', hoe: 'Bonen uit 10 verschillende landen.', item: 'mosaico', goal: 10, val: s => uniq(all(s).map(b => b.land)) },

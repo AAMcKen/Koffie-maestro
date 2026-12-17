@@ -5,12 +5,14 @@ import { drawAvatar, drawItem, ITEMS, FACE_OPTIONS, DEFAULT_FACE, SCENE_NAMES } 
 import { ACHIEVEMENTS, progress, unlockedItems, achievementForItem } from '../achievements.js';
 import { TIPS, tipState } from '../tips.js';
 import { go, back, commit } from '../core.js';
+import { cup as laCup, FIGS as LA_FIGS } from './latteart.js';
 
 const face = () => state.avatar.gezicht || DEFAULT_FACE;
 const dressed = () => state.avatar.aangekleed;
 
 const MEDAL = { apprendista: '#B5573A', giro: '#E8879F', uccelli: '#3F7C9C', sommelier: '#7A3B4E', manoferma: '#8C3B2E', collezionista50: '#7B5A3A', eresia: '#9E2B25', solubile: '#7FB7D6', archeologo: '#B08A56', carbonaro: '#2B2622', lidlfan: '#2F5DA8', dispensiere: '#9A6E45', scultore: '#9E9A94', mosaico: '#3F7C9C', laureato: '#5E7A3A', splendente: '#2F5DA8', tuttoincasa: '#C97A4A', poligamo: '#D9A54A', maestro: '#D9A54A', romano: '#C8414B', filtro: '#B08A56', eco: '#6F8F45', riciclo: '#4E6E8E', quanto: '#86A85A', certificato: '#5E7A3A', costiera: '#3F7C9C', veneziano: '#2F5F7A', primo: '#D9A54A', commercio: '#7E8450', biologico: '#5E7A3A', purista: '#D9A54A', oneclick: '#2F5F7A', cowboy: '#B5573A', moka: '#8A8275', sacrilegio: '#9E2B25', nonno: '#7A6A55', mammamia: '#C9827C', casanova: '#C8414B', criceto: '#B08A56', infedele: '#2B2622', fedele: '#C9827C', robusta: '#8C3B2E', viaggiatore: '#3F7C9C', collezionista: '#7B5A3A', pulito: '#6FA3B5', perfezionista: '#D9A54A', cialda: '#5E7A3A', senzausa: '#7FA36F', lattev: '#86A85A', spegni: '#4E6E8E', fungo: '#6F7A40', eroelocale: '#3F7C9C', eroeverde: '#5E7A3A' };
 const LEVELS = ['Principiante', 'Apprendista', 'Appassionato', 'Intenditore', 'Esperto', 'Maestro', 'Gran Maestro'];
+const laThumb = () => laCup(LA_FIGS.cuore.art);
 export function medal(a, done) {
   return `<span class="disc" style="background:${a.trede ? ['#B0773E', '#9FA6AD', '#D9A54A'][a.trede - 1] : MEDAL[a.id] || '#8A8275'}">${drawMedalItem(a.item)}</span>`;
 }
@@ -54,6 +56,7 @@ export function barista() {
       <p class="center"><a class="linkbtn" href="#/successi">Alle ${visible.length} traguardi (${done.length} behaald)</a></p>
       <div class="card" style="padding:4px 14px;margin-top:18px">
         <a class="row" href="#/verdi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('leaf')}</span><span class="grow"><span class="t">Groene tips</span><span class="s">${greenDone} van ${TIPS.length} groene tips</span></span>${icon('chev', 'chev')}</a>
+        ${state.tellers.schuim ? `<a class="row" href="#/latteart" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${laThumb()}</span><span class="grow"><span class="t">Latte art</span><span class="s">${Object.keys(state.tellers.latteart || {}).length} van 4 figuurtjes</span></span>${icon('chev', 'chev')}</a>` : ''}
         <a class="row" href="#/marchi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('check')}</span><span class="grow"><span class="t">Keurmerken</span><span class="s">Welke keurmerken het betrouwbaarst zijn</span></span>${icon('chev', 'chev')}</a>
         <a class="row" href="#/impostazioni" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${icon('gear')}</span><span class="grow"><span class="t">Instellingen</span><span class="s">Back-up</span></span>${icon('chev', 'chev')}</a>
       </div>`,
@@ -100,6 +103,8 @@ export function vestiti() {
   const un = unlockedItems(state);
   const groups = { hoofd: [], naast: [], achtergrond: [], cornice: [] };
   for (const k of Object.keys(ITEMS)) groups[slotOf(k)].push(k);
+  // Wat je hebt staat bovenaan, de rest (op slot) eronder: minder scrollen.
+  for (const g of Object.values(groups)) g.sort((a, b) => (un.has(b) ? 1 : 0) - (un.has(a) ? 1 : 0));
   return {
     landscape: 'none',
     html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Vestiti · aankleden</p><h1 class="title">Vestiti</h1>
@@ -188,7 +193,7 @@ export function impostazioni() {
       <p class="small"><b>Bibliotheek:</b> instellingen per model zijn een indicatie.</p>
       <h2>Opnieuw beginnen</h2>
       <button class="btn ghost" data-act="reset" style="color:var(--red);border-color:var(--red)">${icon('trash')} Alle gegevens wissen</button>
-      <p class="tiny muted" style="margin-top:20px">Versie 1.11 · ${isoDay()}</p>`,
+      <p class="tiny muted" style="margin-top:20px">Versie 1.12 · ${isoDay()}</p>`,
     mount(root) {
       root.onclick = async e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
