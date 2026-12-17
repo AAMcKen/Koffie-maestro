@@ -56,8 +56,8 @@ export function barista() {
       <p class="center"><a class="linkbtn" href="#/successi">Alle ${visible.length} traguardi (${done.length} behaald)</a></p>
       <div class="card" style="padding:4px 14px;margin-top:18px">
         <a class="row" href="#/verdi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('leaf')}</span><span class="grow"><span class="t">Groene tips</span><span class="s">${greenDone} van ${TIPS.length} groene tips</span></span>${icon('chev', 'chev')}</a>
-        ${state.tellers.schuim ? `<a class="row" href="#/latteart" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${laThumb()}</span><span class="grow"><span class="t">Latte art</span><span class="s">${Object.keys(state.tellers.latteart || {}).length} van 4 figuurtjes</span></span>${icon('chev', 'chev')}</a>` : ''}
         <a class="row" href="#/marchi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('check')}</span><span class="grow"><span class="t">Keurmerken</span><span class="s">Welke keurmerken het betrouwbaarst zijn</span></span>${icon('chev', 'chev')}</a>
+        ${state.tellers.schuim ? `<a class="row" href="#/latteart" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${laThumb()}</span><span class="grow"><span class="t">Latte art</span><span class="s">${Object.keys(state.tellers.latteart || {}).length} van 4 figuurtjes</span></span>${icon('chev', 'chev')}</a>` : ''}
         <a class="row" href="#/impostazioni" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${icon('gear')}</span><span class="grow"><span class="t">Instellingen</span><span class="s">Back-up</span></span>${icon('chev', 'chev')}</a>
       </div>`,
   };
@@ -193,7 +193,7 @@ export function impostazioni() {
       <p class="small"><b>Bibliotheek:</b> instellingen per model zijn een indicatie.</p>
       <h2>Opnieuw beginnen</h2>
       <button class="btn ghost" data-act="reset" style="color:var(--red);border-color:var(--red)">${icon('trash')} Alle gegevens wissen</button>
-      <p class="tiny muted" style="margin-top:20px">Versie 1.12 · ${isoDay()}</p>`,
+      <p class="tiny muted" style="margin-top:20px">Versie 1.13 · ${isoDay()}</p>`,
     mount(root) {
       root.onclick = async e => {
         const b = e.target.closest('[data-act]'); if (!b) return;

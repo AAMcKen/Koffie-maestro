@@ -4,7 +4,7 @@
 export const FACE_OPTIONS = {
   vorm: { label: 'Gezichtsvorm', opties: { ovaal: 'Ovaal', rond: 'Rond', hoekig: 'Hoekig' } },
   huid: { label: 'Huidskleur', kleur: true, opties: { licht: '#F0C9A6', perzik: '#E8B48C', getint: '#C99572', bruin: '#9E6844', donker: '#7E4E33' } },
-  haar: { label: 'Haar', opties: { kaal: 'Kaal', kort: 'Kort', lang: 'Lang', krullen: 'Krullen' } },
+  haar: { label: 'Haar', opties: { kaal: 'Kaal', kort: 'Kort', lang: 'Lang', krullen: 'Krullen', knot: 'Knot' } },
   haarkleur: { label: 'Haarkleur', kleur: true, opties: { zwart: '#1E1612', bruin: '#3B2A20', kastanje: '#8A4B2A', rood: '#A9502C', blond: '#C9A25E', grijs: '#A39C93' } },
   baard: { label: 'Gezichtshaar', opties: { geen: 'Geen', stoppels: 'Stoppels', baard: 'Baard' } },
   uitdrukking: { label: 'Uitdrukking', opties: { glimlach: 'Glimlach', tevreden: 'Tevreden', knipoog: 'Knipoog', neutraal: 'Neutraal' } },
@@ -158,6 +158,8 @@ function body(f, shirtOverride) {
   const apron = APRON[f.kleding] || '#2B2622';
   let s = '';
   if (f.haar === 'lang') s += P('M58 132 C54 86 82 78 100 78 C120 78 148 88 142 132 L150 198 C130 206 70 206 50 198Z', hair);
+  // Knot: een rond knotje boven op het hoofd, achter de haarlijn.
+  if (f.haar === 'knot') s += C(100, 72, 15, hair) + P('M90 66 q10 -6 20 0', '#FFFFFF', 'opacity=".18"');
   if (f.haar === 'krullen') s += C(62, 120, 14, hair) + C(138, 120, 14, hair) + C(60, 146, 12, hair) + C(140, 146, 12, hair);
   s += P('M88 158 h24 v36 q-12 8 -24 0Z', shade);
   s += P('M30 250 C34 210 62 192 100 192 C138 192 166 210 170 250Z', shirt);
@@ -180,7 +182,7 @@ function body(f, shirtOverride) {
   if (f.uitdrukking === 'neutraal') s += S('M93 153 h14', '#8C3B2E', 2.2);
   else if (f.uitdrukking === 'knipoog') s += S('M93 153 q9 3 15 -3', '#8C3B2E', 2.2);
   else s += S('M92 152 q8 6 16 0', '#8C3B2E', 2.2);
-  if (f.haar === 'kort' || f.haar === 'lang') s += P('M64 128 C60 90 82 82 102 82 C124 82 142 94 136 128 C132 110 118 100 100 102 C84 104 70 112 64 128Z', hair);
+  if (f.haar === 'kort' || f.haar === 'lang' || f.haar === 'knot') s += P('M64 128 C60 90 82 82 102 82 C124 82 142 94 136 128 C132 110 118 100 100 102 C84 104 70 112 64 128Z', hair);
   if (f.haar === 'krullen') s += C(70, 104, 14, hair) + C(86, 92, 15, hair) + C(104, 88, 15, hair) + C(122, 94, 14, hair) + C(134, 108, 12, hair) + C(64, 124, 9, hair);
   if (f.haar === 'kaal') s += P('M84 100 q10 -6 22 -2', '#FFFFFF', 'opacity=".25"');
   return s;

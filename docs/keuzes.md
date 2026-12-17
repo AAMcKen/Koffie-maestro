@@ -209,3 +209,8 @@ Arno: melkschuim onder Perfeziona bij melkdranken, alleen bij een stoompijp (nie
 - **Vestiti:** per groep eerst wat je hebt, daarna wat op slot zit.
 - **Latte art** (Arno, na de impressie): na een perfect schuim een kaart "Word latte artist" naar #/latteart, daarna ook onder Il Barista. Vier figuurtjes (Cuore, Tulipano, Rosetta, Cigno; moeilijkheid 1 tot 4) met elk drie stappen met plaatjes van bovenaf en één knop "Gelukt!", geen feedbackronde. Uitleg volgt de gangbare barista-aanpak; er is nauwelijks onderzoek naar latte art, dus dit is vakmanschap. Traguardi: Latte Artista (basco), Il Fiorista (achtergrond Tulipani), Maestro della Rosetta (lijst Felce), Il Cigno (achtergrond Il lago dei cigni), La Galleria (alle vier, palet in de hand).
 - Het feedbackscherm voor schuim heeft geen losse "Perfect"-keuze naast de Perfetto-knop (Arno: dubbel).
+
+## Versie 1.13: knot en volgorde Il Barista
+
+- Nieuw kapsel "Knot" bij Personalizza: haar kort langs de haarlijn met een rond knotje boven op het hoofd (Arno). Met een pet steekt het knotje er net bovenuit; onder de cowboyhoed valt het weg.
+- Onder Il Barista staat Latte art nu onder Keurmerken: Groene tips, Keurmerken, Latte art, Instellingen.
