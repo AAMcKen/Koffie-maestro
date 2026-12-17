@@ -75,11 +75,49 @@ export function setActive(device) {
 export function setActiveBean(id) {
   if (state.actief.bonen && state.actief.bonen !== id) state.tellers.wissels++;
   state.actief.bonen = id;
-  // Bewaard recept voor deze machine + bonen? Dan die instellingen terugzetten.
+  // Bewaard recept voor deze machine + bonen (of dezelfde bonen eerder gekocht)? Dan die instellingen terugzetten.
   const m = activeMachine();
-  const rec = m && state.recepten[`${m.id}|${id}`];
-  if (rec) { m.waarden = { ...m.waarden, ...rec.waarden }; return true; }
-  return false;
+  const rec = recipeFor(m, getBean(id));
+  if (rec) { applyRecipe(m, rec); return rec; }
+  return null;
+}
+
+// Dezelfde bonen herkennen: via "Opnieuw gekocht" of via dezelfde brander + naam.
+const beanKey = b => { const n = (b?.naam || '').toLowerCase().trim(); return n ? `${(b.brander || '').toLowerCase().trim()}|${n}` : ''; };
+// Meest recente Perfetto-instelling voor deze machine en deze bonen, ook van een eerdere zak van dezelfde bonen.
+export function recipeFor(m, b) {
+  if (!m || !b) return null;
+  const ids = new Set([b.id]);
+  for (let x = b, n = 0; x?.herkocht_van && n < 50; x = getBean(x.herkocht_van), n++) ids.add(x.herkocht_van);
+  const k = beanKey(b);
+  if (k) for (const x of state.bonen) if (beanKey(x) === k) ids.add(x.id);
+  for (const x of state.bonen) if (x.herkocht_van && ids.has(x.herkocht_van)) ids.add(x.id);
+  let best = null;
+  for (const bid of ids) {
+    const r = state.recepten[`${m.id}|${bid}`];
+    if (r && (!best || (r.datum || '') > (best.datum || ''))) best = { ...r, vanZak: bid, eigen: bid === b.id };
+  }
+  return best;
+}
+// Zet de waarden terug op de machine, en de maalgraad op de losse molen als die daarvoor zorgt.
+export function applyRecipe(m, rec) {
+  const g = activeGrinder();
+  for (const [k, v] of Object.entries(rec.waarden || {})) {
+    if (!m.params?.[k] && g?.params?.[k]) g.waarden = { ...g.waarden, [k]: v };
+    else m.waarden = { ...m.waarden, [k]: v };
+  }
+}
+// Laat duidelijk zien welke Perfetto-instelling klaarstaat, zodat je je machine meteen goed zet.
+export function showRecipe(m, rec, b) {
+  if (!m || !rec) return;
+  const P = effectiveParams(m, activeGrinder(), b);
+  const rows = Object.entries(rec.waarden).filter(([k]) => P[k]).map(([k, v]) => `<div class="param"><span style="width:26px;flex:none">${icon(PARAMS[k]?.icon || 'info')}</span><span class="lbl"><b>${esc(paramLabel(k, P[k]))}</b></span><span style="white-space:nowrap">${esc(P[k].soort === 'bereik' ? fmtN(v) + (P[k].eenheid ? ' ' + P[k].eenheid : '') : String(v))}</span></div>`).join('');
+  if (!rows) return;
+  const d = rec.datum ? new Date(rec.datum).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) : '';
+  sheet(`<p class="eyebrow center">${icon('star')} Perfetto</p><h2 class="title center" style="margin-top:0">Zet je machine zo</h2>
+    <p class="center muted small">Je perfecte instelling voor ${esc(b?.naam || 'deze bonen')} op ${esc(label(m))}${d || rec.eigen === false ? ` (${[rec.eigen === false ? 'vorige zak' : '', d].filter(Boolean).join(', ')})` : ''}.</p>
+    <div class="card">${rows}</div>
+    <button class="btn block primary" data-ok>${icon('check')} Ingesteld</button>`, { onMount: (el, close) => { el.querySelector('[data-ok]').onclick = close; } });
 }
 export function newDevice(base) {
   const type = base.type;

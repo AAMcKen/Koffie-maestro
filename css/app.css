@@ -279,3 +279,26 @@ h1.hello.line{font-size:36px;line-height:1.15;margin:12px 0 6px}
 .seg.seg4{flex-wrap:nowrap;gap:6px}.seg.seg4 button{flex:1;padding:6px 4px;min-height:38px;font-size:13px}
 .row .rebuy{flex:none;width:36px;height:36px;border:1.5px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-left:6px;cursor:pointer}
 .landscape{transition:opacity .4s,filter .4s}.landscape.zacht{opacity:.32;filter:saturate(.6) blur(.6px)}
+/* Versie 1.12: meer koffies, melkschuim */
+.chips.drinks.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chips.drinks.four .chip svg{width:40px;height:40px}
+.chips.drinks.four .chip b{font-size:13.5px}
+.chips.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chips.three .chip{min-height:0;padding:12px 6px}.chips.three .chip b{font-size:17px;line-height:1.2}
+.tiles2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.tile2{border:1.5px solid var(--line);border-radius:18px;background:var(--card);padding:16px 10px;text-align:center;position:relative;cursor:pointer;color:var(--ink);font:inherit}
+.tile2>svg{width:70px;height:70px}
+.tile2 b{display:block;font-family:var(--serif);font-size:22px;font-weight:500}
+.tile2 small{color:var(--muted);font-size:12px}
+.tile2 .pf{position:absolute;top:8px;right:10px;font-size:11px;color:var(--green)}
+.ill{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)}
+.ill:last-child{border:0}.ill svg{width:86px;height:72px}.ill b{font-weight:600}.ill p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.ill .n{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;text-align:center;line-height:20px;margin-right:6px}
+/* Latte art */
+.la{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.lt{border:1.5px solid var(--line);border-radius:18px;background:var(--card);padding:14px 8px 12px;text-align:center;position:relative;text-decoration:none;color:var(--ink)}
+.lt>svg{width:84px;height:84px}.lt b{display:block;font-family:var(--serif);font-size:21px;font-weight:500}.lt small{color:var(--muted);font-size:12px;letter-spacing:.06em}
+.lt .ok{position:absolute;top:8px;right:10px;font-size:11px;color:var(--green)}
+.st{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)}.st:last-child{border:0}
+.st svg{width:78px;height:78px}.st b{font-weight:600}.st p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.st .n{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;text-align:center;line-height:20px;margin-right:6px}

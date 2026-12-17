@@ -183,3 +183,29 @@ Een tester plakte een antwoord van Claude in gewone tekst ("Dit is een Jura Impr
 ## Versie 1.10: één lijndikte voor icoontjes
 
 Arno: de icoontjes in het plusmenu hadden verschillende lijndiktes (dikke zak en ster, dunne machine en opschuimer). Oorzaak: een tekening van 200 eenheden breed werd klein getoond (dunne lijnen), een icoon van 24 eenheden groot (dikke lijnen). Oplossing: alle icoontjes en kleine tekeningen (lijstjes, tegels) krijgen een vaste lijndikte van 1,5 pixel op het scherm (`vector-effect: non-scaling-stroke`), ongeacht de schaal. In het plusmenu zijn de machine en de opschuimer bovendien strak bijgesneden en zonder grondlijn, zodat ze even groot ogen als de andere icoontjes. De grote tekeningen op de toonbank blijven zoals ze waren.
+
+## Versie 1.11: Perfetto-instelling per zak onthouden
+
+Arno: onthoud per zak bonen de laatste perfecte instelling uit Perfeziona, en zet die meteen klaar als je naar die zak wisselt of dezelfde bonen opnieuw koopt, en laat dat zien.
+
+- Een Perfetto-instelling hoort bij machine + bonen. "Dezelfde bonen" zijn nu ook: een zak via "Opnieuw gekocht" (hele keten) en een zak met dezelfde brander en naam. De meest recente perfecte instelling wint.
+- Bij wisselen naar die bonen zet de app de waarden terug en toont een venster "Zet je machine zo" met de knoppen en standen. De app bestuurt je machine niet; jij zet de knoppen.
+- Maalgraad van een losse molen gaat nu terug naar de molen (voorheen per ongeluk naar de machine).
+- Op de bonenpagina staat de Perfetto-instelling nu bovenaan, met leesbare namen ("Maalgraad 2" in plaats van "maling 2") en de knop "Zet je machine zo".
+- Na "Opnieuw gekocht": melding "Je Perfetto-instelling staat klaar." Perfeziona begint dan met die instelling.
+- Per machine: een instelling voor een andere machine wordt niet gebruikt, omdat standen per model verschillen.
+
+## Versie 1.12: melkschuim, ristretto en cortado
+
+Arno: melkschuim onder Perfeziona bij melkdranken, alleen bij een stoompijp (niet bij een automatisch systeem), met melksoort, instellingen, instructies met plaatjes en feedback. Plus ristretto en cortado, achievements en Vestiti met het verdiende bovenaan. Impressie: mockups/v12-melkschuim-impressie.png.
+
+- **Wanneer:** cappuccino, latte of cortado, en de actieve machine heeft `melksysteem: stoompijp`. Heb je ook een losse elektrische opschuimer, dan slaan we het over (Arno: automatisch hoeft niet ingesteld). Dan kies je eerst "De koffie" of "Het schuim".
+- **Melksoort** (onthouden): volle, halfvolle, magere, haver barista, soja, amandel. Per soort één tip.
+- **Bewijs:** koemelk geeft meestal het hoogste en stabielste schuim; eiwit is de belangrijkste stabilisator. Van plantaardig schuimt haver het best, soja wisselend, amandel sterk per merk (Gupta e.a. 2025, *Beverages* 11(1):24, review; Hassan e.a. 2024, *Soft Matter* 20:8215, labstudie met 8 melksoorten). Vet maakt schuimen lastiger; mager schuimt makkelijk maar droog (review in *Int. J. Dairy Technology* 63(4), 2010). De doeltemperatuur (rond 60 °C, plantaardig 55 tot 60 °C) is barista-ervaring, geen gemeten optimum. Tips over schiften van plantaardige melk zijn indicatief.
+- **Stappen:** lucht erin (cappuccino 4 tot 6 tellen, latte 2 tot 3, cortado 1 tot 2), laten draaien, stoppen bij de doeltemperatuur, tikken en walsen. Drie eigen lijntekeningen (js/melk.js).
+- **Feedback:** grote bellen, te weinig, te veel, te heet, zakt snel in, (plantaardig) schift. Eén advies tegelijk, "Geef een andere tip" loopt de lijst door.
+- **Ristretto:** startadvies opbrengst ongeveer 1:1,3 of 20 ml. Een Perfetto-instelling geldt alleen voor dezelfde soort koffie; espresso, cappuccino, latte, cortado en americano delen dezelfde shot.
+- **Traguardi** (tests in Perfeziona, geen kopjes bijhouden): Il Vaporista (eerste perfecte schuim, melkkan), Cappuccino Perfetto (koffie én schuim, cappuccino met hartje), Il Menù (5 soorten gekozen, krijtbordje), Poliedrico (4 soorten Perfetto, lijst van messing).
+- **Vestiti:** per groep eerst wat je hebt, daarna wat op slot zit.
+- **Latte art** (Arno, na de impressie): na een perfect schuim een kaart "Word latte artist" naar #/latteart, daarna ook onder Il Barista. Vier figuurtjes (Cuore, Tulipano, Rosetta, Cigno; moeilijkheid 1 tot 4) met elk drie stappen met plaatjes van bovenaf en één knop "Gelukt!", geen feedbackronde. Uitleg volgt de gangbare barista-aanpak; er is nauwelijks onderzoek naar latte art, dus dit is vakmanschap. Traguardi: Latte Artista (basco), Il Fiorista (achtergrond Tulipani), Maestro della Rosetta (lijst Felce), Il Cigno (achtergrond Il lago dei cigni), La Galleria (alle vier, palet in de hand).
+- Het feedbackscherm voor schuim heeft geen losse "Perfect"-keuze naast de Perfetto-knop (Arno: dubbel).

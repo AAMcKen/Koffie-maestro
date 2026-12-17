@@ -145,15 +145,18 @@ export function startAdvice(params, bean, type, drank) {
       else to = clamp(def, r < 0 ? 95 : r > 0 ? 90 : 93);
       why = r < 0 ? 'Lichte branding: heter water haalt meer zoetheid eruit.' : r > 0 ? 'Donkere branding: iets koeler water voorkomt bitterheid.' : 'Gemiddelde temperatuur voor een middelmatige branding.';
     } else if (k === 'sterkte' && def.soort === 'keuze') {
-      const n = def.opties.length; to = pick(def, ['espresso', 'cappuccino', 'latte'].includes(drank) ? n - 1 - (r > 0 ? 1 : 0) : Math.floor(n / 2));
-      why = ['cappuccino', 'latte'].includes(drank) ? 'Met melk mag de koffie krachtiger.' : 'Een goed startpunt voor deze drank.';
+      const n = def.opties.length; to = pick(def, ['espresso', 'ristretto', 'cortado', 'cappuccino', 'latte'].includes(drank) ? n - 1 - (r > 0 ? 1 : 0) : Math.floor(n / 2));
+      why = ['cappuccino', 'latte', 'cortado'].includes(drank) ? 'Met melk mag de koffie krachtiger.' : 'Een goed startpunt voor deze drank.';
     } else if (k === 'volume' && def.soort === 'bereik' && ESPRESSO_TYPES.includes(type)) {
-      to = clamp(def, drank === 'lungo' ? 110 : 40); why = drank === 'lungo' ? 'Een lungo is ongeveer 110 ml.' : 'Een espresso is ongeveer 25 tot 40 ml.';
+      to = clamp(def, drank === 'lungo' ? 110 : drank === 'ristretto' ? 20 : 40); why = drank === 'lungo' ? 'Een lungo is ongeveer 110 ml.' : drank === 'ristretto' ? 'Een ristretto is kort: ongeveer 15 tot 25 ml.' : 'Een espresso is ongeveer 25 tot 40 ml.';
     } else if (k === 'dosis' && def.soort === 'bereik' && type === 'piston') {
       to = clamp(def, 18); why = 'Een dubbele espresso: ongeveer 18 gram.';
     } else if (k === 'opbrengst' && def.soort === 'bereik') {
-      to = clamp(def, 18 * (r < 0 ? 2.3 : r > 0 ? 1.6 : 2));
-      why = `Verhouding ongeveer 1:${r < 0 ? '2,3' : r > 0 ? '1,6' : '2'} voor een ${roastWord} branding.`;
+      if (drank === 'ristretto') { to = clamp(def, 18 * 1.3); why = 'Een ristretto loopt kort door: verhouding ongeveer 1:1 tot 1:1,5.'; }
+      else {
+        to = clamp(def, 18 * (r < 0 ? 2.3 : r > 0 ? 1.6 : 2));
+        why = `Verhouding ongeveer 1:${r < 0 ? '2,3' : r > 0 ? '1,6' : '2'} voor een ${roastWord} branding.`;
+      }
     } else if (k === 'preinfusie' && def.soort === 'keuze') {
       to = pick(def, r < 0 ? def.opties.length - 1 : 1); why = 'Voorbevochtigen helpt een gelijkmatige extractie.';
     } else if (k === 'zettijd' && def.soort === 'bereik') {
