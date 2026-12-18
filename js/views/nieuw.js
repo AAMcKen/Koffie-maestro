@@ -2,8 +2,9 @@
 import { sheet, sheetOpen, esc } from '../ui.js';
 import { state, save } from '../store.js';
 
-export const APP_VERSION = '1.13';
+export const APP_VERSION = '1.14';
 const NIEUW = {
+  '1.14': ['Ideale bonen: kies welke koffie je zet, het advies past zich erop aan.', 'Traguardi en groene tips staan nu per onderwerp.', 'Tip bij cupjes en pads: een machine met bonen is nog beter.'],
   '1.13': ['Nieuw kapsel voor je barista: een knot.', 'Latte art staat onder Il Barista nu onder Keurmerken.'],
   '1.12': ['Melkschuim in Perfeziona: kies je melk, volg drie stappen met de stoompijp en krijg advies over je schuim.', 'Ristretto en cortado erbij.', 'Word latte artist: vier figuurtjes, van hartje tot zwaan, met korte uitleg.', 'Negen nieuwe traguardi, met onder meer een schildersbaret, een tulpenveld en een zwanenmeer.', 'Vestiti: wat je hebt staat bovenaan.'],
   '1.11': ['De app onthoudt per zak bonen je laatste Perfetto-instelling. Wissel je naar die bonen of koop je ze opnieuw, dan zie je meteen hoe je je machine zet.'],
