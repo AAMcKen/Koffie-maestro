@@ -55,7 +55,7 @@ export const ACHIEVEMENTS = [
   { id: 'pulito', naam: 'Il Pulito', nl: 'Schoon is fijn', hoe: '3 keer onderhoud afgevinkt.', item: 'bolle', goal: 3, val: s => s.tellers.onderhoud },
   { id: 'perfezionista', naam: 'Perfezionista', nl: 'Perfectionist', hoe: '5 Perfeziona-tests met dezelfde machine en bonen.', item: 'trofeo', goal: 5, val: s => Math.max(0, ...Object.values(s.tests || {})) },
   // groen
-  { id: 'cialda', naam: 'Cialda Libera', nl: 'Vrij cupje', hoe: 'Groene tip: herbruikbare cupjes.', item: 'cupje', goal: 1, val: s => tipDone(s, 'cialda'), groen: true },
+  { id: 'cialda', naam: 'Cialda Libera', nl: 'Vrij cupje', hoe: 'Groene tip: herbruikbare cupjes of pads.', item: 'cupje', goal: 1, val: s => tipDone(s, 'cialda'), groen: true },
   { id: 'lattev', naam: 'Latte Verde', nl: 'Groene melk', hoe: 'Groene tip: plantaardige melk.', item: 'plantmelk', goal: 1, val: s => tipDone(s, 'lattev'), groen: true },
   { id: 'spegni', naam: 'Spegni!', nl: 'Zet hem uit!', hoe: 'Groene tip: machine uitzetten na gebruik.', item: 'slaapmuts', goal: 1, val: s => tipDone(s, 'spegni'), groen: true },
   { id: 'fungo', naam: 'Fungo', nl: 'Paddenstoel', hoe: 'Groene tip: iets nuttigs met koffiedik.', item: 'fungo', goal: 1, val: s => tipDone(s, 'fungo'), groen: true },
@@ -103,6 +103,23 @@ export const ACHIEVEMENTS = [
   { id: 'maestro', naam: 'Il Maestro', nl: 'De meester', hoe: 'Alle andere traguardi behaald.', item: 'cornice', goal: 1, val: s => ACHIEVEMENTS.filter(a => !a.hidden && a.id !== 'maestro' && s.behaald[a.id]).length },
   { id: 'base', naam: 'Benvenuto', nl: 'Welkom', hoe: 'Gewoon de app openen.', item: 'foglie', goal: 1, val: () => 1, hidden: true },
 ];
+
+// Logische volgorde: per onderwerp, en binnen een onderwerp van makkelijk naar moeilijk.
+// De traguardi-pagina toont deze groepen als kopjes; de groene volgorde volgt de groene tips.
+export const GROEPEN = [
+  { naam: 'Je opstelling', ids: ['apprendista', 'veneziano', 'collezionista', 'oneclick', 'cowboy', 'moka', 'poligamo', 'pulito', 'tuttoincasa', 'splendente'] },
+  { naam: 'Je bonen', ids: ['romano', 'criceto', 'casanova', 'purista', 'viaggiatore', 'nonno', 'fedele', 'infedele', 'dispensiere', 'mosaico', 'collezionista50'] },
+  { naam: 'Perfeziona', ids: ['primo', 'costiera', 'perfezionista', 'menu', 'giro', 'sommelier', 'manoferma', 'poliedrico', 'scultore'] },
+  { naam: 'Melk en latte art', ids: ['vaporista', 'cappuperfetto', 'latteartista', 'fiorista', 'rosetta', 'cigno', 'galleria'] },
+  { naam: 'Voor de grap', ids: ['sacrilegio', 'mammamia', 'robusta', 'eresia', 'solubile', 'archeologo', 'lidlfan', 'carbonaro'] },
+  { naam: 'Groen', groen: true, ids: ['commercio', 'commercio2', 'commercio3', 'biologico', 'biologico2', 'biologico3', 'certificato', 'certificato2', 'certificato3', 'uccelli', 'eroelocale', 'senzausa', 'cialda', 'riciclo', 'spegni', 'eco', 'lattev', 'quanto', 'fungo', 'filtro', 'eroeverde', 'laureato'] },
+  { naam: '', ids: ['maestro'] },
+];
+{
+  const order = GROEPEN.flatMap(g => g.ids);
+  const pos = id => { const i = order.indexOf(id); return i < 0 ? 1e6 : i; };
+  ACHIEVEMENTS.sort((a, b) => pos(a.id) - pos(b.id));
+}
 
 // Il Maestro: het doel is het aantal andere (zichtbare) traguardi.
 ACHIEVEMENTS.find(a => a.id === 'maestro').goal = ACHIEVEMENTS.filter(a => !a.hidden && a.id !== 'maestro').length;

@@ -22,7 +22,7 @@ const DRINK_ICON = {
   filter: fl('M16 33h14v5H16z', KOF) + ln('M12 12h22l-7 11h-8z') + ln('M23 23v4', 1.4) + ln('M15 28h16v10a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2z') + ln('M8 42h30'),
 };
 export const drinkIcon = k => `<svg viewBox="5 6 36 37" aria-hidden="true">${DRINK_ICON[k] || ''}</svg>`;
-const DRINKS = { espresso: 'Espresso', ristretto: 'Ristretto', lungo: 'Lungo', cortado: 'Cortado', cappuccino: 'Cappuccino', latte: 'Latte', americano: 'Americano', filter: 'Filter' };
+export const DRINKS = { espresso: 'Espresso', ristretto: 'Ristretto', lungo: 'Lungo', cortado: 'Cortado', cappuccino: 'Cappuccino', latte: 'Latte', americano: 'Americano', filter: 'Filter' };
 // Meest gekozen soort in Perfeziona (de app houdt geen kopjes bij), anders de standaard voor de machine.
 export function favoriteDrink(m) { const t = state.tellers.dranken || {}; const best = Object.keys(t).sort((a, b) => t[b] - t[a])[0]; return best || DEFAULT_DRINK[m?.type] || 'espresso'; }
 const DEFAULT_DRINK = { volautomaat: 'espresso', piston: 'espresso', capsule: 'espresso', pad: 'lungo', filter: 'filter', moka: 'espresso', frenchpress: 'filter', pourover: 'filter', coldbrew: 'filter', cezve: 'espresso', aeropress: 'lungo' };

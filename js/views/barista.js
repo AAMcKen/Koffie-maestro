@@ -2,7 +2,7 @@ import { state, save, exportBlob, parseBackup, replaceState, EMPTY } from '../st
 import { esc, toast, sheet, download, confirmDialog, fmtDate, isoDay } from '../ui.js';
 import { icon } from '../drawings.js';
 import { drawAvatar, drawItem, ITEMS, FACE_OPTIONS, DEFAULT_FACE, SCENE_NAMES } from '../avatar.js';
-import { ACHIEVEMENTS, progress, unlockedItems, achievementForItem } from '../achievements.js';
+import { ACHIEVEMENTS, GROEPEN, progress, unlockedItems, achievementForItem } from '../achievements.js';
 import { TIPS, tipState } from '../tips.js';
 import { go, back, commit } from '../core.js';
 import { cup as laCup, FIGS as LA_FIGS } from './latteart.js';
@@ -56,8 +56,8 @@ export function barista() {
       <p class="center"><a class="linkbtn" href="#/successi">Alle ${visible.length} traguardi (${done.length} behaald)</a></p>
       <div class="card" style="padding:4px 14px;margin-top:18px">
         <a class="row" href="#/verdi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('leaf')}</span><span class="grow"><span class="t">Groene tips</span><span class="s">${greenDone} van ${TIPS.length} groene tips</span></span>${icon('chev', 'chev')}</a>
-        ${state.tellers.schuim ? `<a class="row" href="#/latteart" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${laThumb()}</span><span class="grow"><span class="t">Latte art</span><span class="s">${Object.keys(state.tellers.latteart || {}).length} van 4 figuurtjes</span></span>${icon('chev', 'chev')}</a>` : ''}
         <a class="row" href="#/marchi" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px;color:var(--green)">${icon('check')}</span><span class="grow"><span class="t">Keurmerken</span><span class="s">Welke keurmerken het betrouwbaarst zijn</span></span>${icon('chev', 'chev')}</a>
+        ${state.tellers.schuim ? `<a class="row" href="#/latteart" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${laThumb()}</span><span class="grow"><span class="t">Latte art</span><span class="s">${Object.keys(state.tellers.latteart || {}).length} van 4 figuurtjes</span></span>${icon('chev', 'chev')}</a>` : ''}
         <a class="row" href="#/impostazioni" style="text-decoration:none;color:inherit"><span class="thumb" style="width:36px;height:36px">${icon('gear')}</span><span class="grow"><span class="t">Instellingen</span><span class="s">Back-up</span></span>${icon('chev', 'chev')}</a>
       </div>`,
   };
@@ -141,8 +141,7 @@ export function successi() {
   return {
     landscape: 'none',
     html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><p class="eyebrow">Mijlpalen</p><h1 class="title">I Traguardi</h1>
-      ${row && vis.filter(a => !a.groen).map(row).join('')}
-      <h2 style="color:var(--green)">Groen</h2>${vis.filter(a => a.groen).map(row).join('')}`,
+      ${GROEPEN.map(g => { const r = vis.filter(a => g.ids.includes(a.id)).map(row).join(''); return r ? `${g.naam ? `<h2${g.groen ? ' style="color:var(--green)"' : ''}>${esc(g.naam)}</h2>` : '<div style="height:18px"></div>'}${r}` : ''; }).join('')}`,
     mount(root) { root.onclick = e => { if (e.target.closest('[data-act="back"]')) go('/barista'); }; },
   };
 }
@@ -152,7 +151,7 @@ export function verdi() {
     landscape: 'none',
     html: `<button class="back" data-act="back">${icon('back')} Il Barista</button><h1 class="title">Groene tips</h1>
       <a class="row" href="#/marchi" style="text-decoration:none;color:inherit"><span class="grow"><span class="t">Keurmerken</span><br><span class="s">Welke keurmerken het betrouwbaarst zijn</span></span>${icon('chev', 'chev')}</a>
-      ${TIPS.map(t => { const st = state.tips[t.id] || {}; return `<a class="row" href="#/verdi/${t.id}" style="text-decoration:none;color:inherit"><span class="medal2 ${st.gedaan ? '' : 'locked'}" style="margin-right:4px">${medal(ACHIEVEMENTS.find(a => a.id === t.id))}</span><span class="grow"><span class="t">${esc(t.naam)}</span><br><span class="s">${esc(t.vraag)}</span></span>${st.gedaan ? '<span class="pill green">fatto</span>' : ''}${icon('chev', 'chev')}</a>`; }).join('')}`,
+      ${TIPS.map((t, i) => { const st = state.tips[t.id] || {}; return `${t.groep !== TIPS[i - 1]?.groep ? `<p class="eyebrow" style="margin:18px 0 2px">${esc(t.groep)}</p>` : ''}<a class="row" href="#/verdi/${t.id}" style="text-decoration:none;color:inherit"><span class="medal2 ${st.gedaan ? '' : 'locked'}" style="margin-right:4px">${medal(ACHIEVEMENTS.find(a => a.id === t.id))}</span><span class="grow"><span class="t">${esc(t.naam)}</span><br><span class="s">${esc(t.vraag)}</span></span>${st.gedaan ? '<span class="pill green">fatto</span>' : ''}${icon('chev', 'chev')}</a>`; }).join('')}`,
     mount(root) { root.onclick = e => { if (e.target.closest('[data-act="back"]')) go('/barista'); }; },
   };
 }
@@ -193,7 +192,7 @@ export function impostazioni() {
       <p class="small"><b>Bibliotheek:</b> instellingen per model zijn een indicatie.</p>
       <h2>Opnieuw beginnen</h2>
       <button class="btn ghost" data-act="reset" style="color:var(--red);border-color:var(--red)">${icon('trash')} Alle gegevens wissen</button>
-      <p class="tiny muted" style="margin-top:20px">Versie 1.12 · ${isoDay()}</p>`,
+      <p class="tiny muted" style="margin-top:20px">Versie 1.14 · ${isoDay()}</p>`,
     mount(root) {
       root.onclick = async e => {
         const b = e.target.closest('[data-act]'); if (!b) return;

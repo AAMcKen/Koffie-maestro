@@ -209,3 +209,14 @@ Arno: melkschuim onder Perfeziona bij melkdranken, alleen bij een stoompijp (nie
 - **Vestiti:** per groep eerst wat je hebt, daarna wat op slot zit.
 - **Latte art** (Arno, na de impressie): na een perfect schuim een kaart "Word latte artist" naar #/latteart, daarna ook onder Il Barista. Vier figuurtjes (Cuore, Tulipano, Rosetta, Cigno; moeilijkheid 1 tot 4) met elk drie stappen met plaatjes van bovenaf en één knop "Gelukt!", geen feedbackronde. Uitleg volgt de gangbare barista-aanpak; er is nauwelijks onderzoek naar latte art, dus dit is vakmanschap. Traguardi: Latte Artista (basco), Il Fiorista (achtergrond Tulipani), Maestro della Rosetta (lijst Felce), Il Cigno (achtergrond Il lago dei cigni), La Galleria (alle vier, palet in de hand).
 - Het feedbackscherm voor schuim heeft geen losse "Perfect"-keuze naast de Perfetto-knop (Arno: dubbel).
+
+## Versie 1.13: knot en volgorde Il Barista
+
+- Nieuw kapsel "Knot" bij Personalizza: haar kort langs de haarlijn met een rond knotje boven op het hoofd (Arno). Met een pet steekt het knotje er net bovenuit; onder de cowboyhoed valt het weg.
+- Onder Il Barista staat Latte art nu onder Keurmerken: Groene tips, Keurmerken, Latte art, Instellingen.
+
+## Versie 1.14
+
+- **Ideale bonen per soort koffie.** In plaats van "Met melk?" kies je nu dezelfde soorten koffie als in Perfeziona, met de icoontjes. Voorkeuze: wat je vroeger koos (melk = cappuccino, zwart = espresso), anders je meest gekozen koffie. De branding werkt als schaal: je smaak bepaalt het startpunt, de soort koffie schuift één stap (lungo, americano en filter lichter; cortado, cappuccino en latte donkerder, minimaal medium tot medium-donker). Volautomaten en filtermethodes gaan nooit verder dan medium-donker (olieachtige bonen). Robusta wordt ook genoemd bij melk met een chocoladesmaak. Vuistregels uit barista-consensus, geen onderzoek per drank.
+- **Logische volgorde.** Traguardi staan per onderwerp (opstelling, bonen, Perfeziona, melk en latte art, voor de grap, groen, Il Maestro), binnen een onderwerp van makkelijk naar moeilijk. Groene tips staan per onderwerp (bonen kopen, cupjes en pads, stroom, melk, na het zetten), en de groene traguardi volgen dezelfde volgorde. Commercio Equo en Biologico staan nu bij Groen. Test: tests/volgorde.mjs.
+- **Cialda Libera geldt nu ook voor pads** en zegt dat een machine met bonen of gemalen koffie nog beter is: geen verpakking per kopje. Eerlijk erbij: de koffie zelf weegt het zwaarst (Humbert et al. 2009; Marinello et al. 2021, Packaging Technology and Science), dus alleen beter als je niet meer koffie of water gebruikt dan nodig. Riciclo noemt het ook.
