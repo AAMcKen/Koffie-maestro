@@ -226,3 +226,4 @@ Arno: melkschuim onder Perfeziona bij melkdranken, alleen bij een stoompijp (nie
 - **Geen tussenkopjes meer** bij traguardi en groene tips (Arno: te veel). Ook het oude kopje "Groen" is weg.
 - **Traguardi op soort beloning**, in de volgorde van Vestiti: hoofd en gezicht, in de hand, achtergrond, lijst. Binnen elke soort van makkelijk naar moeilijk (mijn inschatting: eenmalige actie of tip eerst, dan aantallen, dan Perfeziona- en latte-art-prestaties). Brons, zilver en goud blijven één regel. Il Maestro staat als laatste. Vastgelegd in VOLGORDE in js/achievements.js.
 - **Groene tips** houden de volgorde bonen kopen, cupjes en pads, stroom, melk, na het zetten, zonder kopjes.
+- **Groene tips-pagina** heeft geen eigen link naar Keurmerken meer: die staat al in Il Barista (Arno).
