@@ -1,9 +1,10 @@
 // Consigli verdi: groene tips. Elke tip verschijnt hooguit 1x als pop-up; "Nee bedankt" zet hem uit.
 import { GROUNDS_TYPES } from './data/machines.js';
 
+// Volgorde: bonen kopen, cupjes en pads, stroom, melk, na het zetten.
 export const TIPS = [
   {
-    id: 'certificato', groep: 'Bonen kopen', naam: 'Certificato', vraag: 'Een keurmerk op je zak!', kort: 'Niet elk keurmerk is even streng. Wat zeggen ze eigenlijk?',
+    id: 'certificato', naam: 'Certificato', vraag: 'Een keurmerk op je zak!', kort: 'Niet elk keurmerk is even streng. Wat zeggen ze eigenlijk?',
     trigger: s => s.bonen.some(b => b.keurmerk || b.fairtrade || b.biologisch),
     auto: true,
     info: [
@@ -14,7 +15,7 @@ export const TIPS = [
     bron: 'Oya, Schaefer & Skalidou (2018), World Development 112:282-312 (systematische review, 43 studies). Meemken (2020), Global Food Security 26:100373 (systematische review en meta-analyse). Tuck et al. (2014), Journal of Applied Ecology 51:746-755 (meta-analyse biodiversiteit biologische landbouw). Philpott et al. (2007), Conservation Biology 21:975-985 (veldstudie certificering koffie, Mexico). ISEAL-lidmaatschap: isealalliance.org. Milieu Centraal, Keurmerkenwijzer (september 2025). Zekerheid: middel; de puntentoekenning is een eigen inschatting.',
   },
   {
-    id: 'eroelocale', groep: 'Bonen kopen', naam: 'Eroe Locale', vraag: 'Een Nederlandse brander!', kort: 'Bonen van een lokale brander zijn vaak verser en je steunt een ambachtelijk bedrijf.',
+    id: 'eroelocale', naam: 'Eroe Locale', vraag: 'Een Nederlandse brander!', kort: 'Bonen van een lokale brander zijn vaak verser en je steunt een ambachtelijk bedrijf.',
     trigger: s => s.bonen.some(b => /nederland|netherlands|holland/i.test(b.brander_land || '')),
     auto: true,
     info: [
@@ -24,7 +25,7 @@ export const TIPS = [
     bron: 'Levenscyclusanalyses van koffie (o.a. Humbert et al., 2009) tonen dat teelt en het zetten zelf de grootste posten zijn. Zekerheid: middel.',
   },
   {
-    id: 'cialda', groep: 'Cupjes en pads', naam: 'Cialda Libera', vraag: 'Herbruikbare cupjes of pads?', kort: 'Een navulbaar cupje of pad scheelt een berg afval. Een machine met bonen of gemalen koffie is nog beter.',
+    id: 'cialda', naam: 'Cialda Libera', vraag: 'Herbruikbare cupjes of pads?', kort: 'Een navulbaar cupje of pad scheelt een berg afval. Een machine met bonen of gemalen koffie is nog beter.',
     trigger: s => s.apparaten.some(a => (a.type === 'capsule' && !/vertuo|tassimo/i.test(a.model || '')) || a.type === 'pad'),
     
     info: [
@@ -39,7 +40,7 @@ export const TIPS = [
     bron: 'Levenscyclusstudies laten zien dat de impact vooral van de koffie zelf komt (teelt), en dat verpakking een kleiner maar reëel deel is (Humbert et al., 2009, Journal of Cleaner Production; literatuuroverzicht Marinello et al., 2021, Packaging Technology and Science). Capsules doseren precies; wie bij filter of bonen te veel koffie of water gebruikt, kan daardoor alsnog hoger uitkomen. Zekerheid: hoog dat er minder verpakkingsafval is, middel voor de totale klimaatwinst.',
   },
   {
-    id: 'riciclo', groep: 'Cupjes en pads', naam: 'Riciclo', vraag: 'Aluminium cupjes?', kort: 'Aluminium kun je bijna eindeloos recyclen, als het cupje maar bij de recycling terechtkomt.',
+    id: 'riciclo', naam: 'Riciclo', vraag: 'Aluminium cupjes?', kort: 'Aluminium kun je bijna eindeloos recyclen, als het cupje maar bij de recycling terechtkomt.',
     trigger: s => s.apparaten.some(a => a.type === 'capsule' && (a.capsule_materiaal === 'aluminium' || (!a.capsule_materiaal && /nespresso/i.test(a.merk || '')))),
     
     info: [
@@ -50,7 +51,7 @@ export const TIPS = [
     bron: 'International Aluminium Institute: recycling van aluminium vraagt ongeveer 5% van de energie van primaire productie. Hoeveel cupjes werkelijk gerecycled worden is niet onafhankelijk goed bekend. Zekerheid: hoog voor de energiebesparing per kilo, laag voor de werkelijke inzamelgraad.',
   },
   {
-    id: 'spegni', groep: 'Stroom', naam: 'Spegni!', vraag: 'Zet je de machine uit na gebruik?', kort: 'Een machine die warm blijft staan, verbruikt onnodig stroom.',
+    id: 'spegni', naam: 'Spegni!', vraag: 'Zet je de machine uit na gebruik?', kort: 'Een machine die warm blijft staan, verbruikt onnodig stroom.',
     trigger: s => s.apparaten.some(a => a.categorie === 'machine' && a.automatisch_uit === false),
     maxGetoond: 3,
     info: [
@@ -61,7 +62,7 @@ export const TIPS = [
     bron: 'Verordening (EU) nr. 801/2013 (ecologisch ontwerp, stand-by). Het verbruik per jaar verschilt sterk per machine; zekerheid: middel.',
   },
   {
-    id: 'eco', groep: 'Stroom', naam: 'Modalità Eco', vraag: 'Je machine heeft een eco-stand', kort: 'Met de eco-stand gaat je machine sneller in slaap en houdt hij minder water warm.',
+    id: 'eco', naam: 'Modalità Eco', vraag: 'Je machine heeft een eco-stand', kort: 'Met de eco-stand gaat je machine sneller in slaap en houdt hij minder water warm.',
     trigger: s => s.apparaten.some(a => a.categorie === 'machine' && a.eco_modus === true),
     
     info: [
@@ -71,7 +72,7 @@ export const TIPS = [
     bron: 'Verordening (EU) nr. 801/2013 (stand-by en automatisch uitschakelen). Hoeveel de eco-stand bespaart verschilt per machine en wordt zelden onafhankelijk gemeten. Zekerheid: laag voor het precieze bedrag, hoog dat het niet méér verbruikt.',
   },
   {
-    id: 'lattev', groep: 'Melk', naam: 'Latte Verde', vraag: 'Plantaardige melk proberen?', kort: 'Haver- of sojamelk heeft een veel kleinere klimaatvoetafdruk dan koemelk.',
+    id: 'lattev', naam: 'Latte Verde', vraag: 'Plantaardige melk proberen?', kort: 'Haver- of sojamelk heeft een veel kleinere klimaatvoetafdruk dan koemelk.',
     trigger: s => s.apparaten.some(a => a.type === 'opschuimer' || ['stoompijp', 'karaf', 'automatisch'].includes(a.melksysteem)),
     
     info: [
@@ -82,7 +83,7 @@ export const TIPS = [
     bron: 'Poore J. & Nemecek T. (2018). Reducing food\'s environmental impacts through producers and consumers. Science 360:987-992. Grote meta-analyse van ~38.700 bedrijven; sterk bewijs voor de vergelijking per liter.',
   },
   {
-    id: 'quanto', groep: 'Melk', naam: 'Quanto Basta', vraag: 'Schuim je precies genoeg melk?', kort: 'Melk die overblijft na het opschuimen gaat vaak door de gootsteen.',
+    id: 'quanto', naam: 'Quanto Basta', vraag: 'Schuim je precies genoeg melk?', kort: 'Melk die overblijft na het opschuimen gaat vaak door de gootsteen.',
     trigger: s => s.apparaten.some(a => a.type === 'opschuimer' || ['stoompijp', 'karaf', 'automatisch'].includes(a.melksysteem)),
     
     info: [
@@ -92,7 +93,7 @@ export const TIPS = [
     bron: 'Poore J. & Nemecek T. (2018), Science 360:987-992: grote meta-analyse van ruim 38.000 boerenbedrijven; zuivel heeft een hoge uitstoot per liter. Zekerheid: hoog voor de vergelijking per liter; hoeveel melk je weggiet verschilt per persoon.',
   },
   {
-    id: 'fungo', groep: 'Na het zetten', naam: 'Fungo', vraag: 'Wat doe je met je koffiedik?', kort: 'Koffiedik is prima voedsel voor oesterzwammen of de compostbak.',
+    id: 'fungo', naam: 'Fungo', vraag: 'Wat doe je met je koffiedik?', kort: 'Koffiedik is prima voedsel voor oesterzwammen of de compostbak.',
     trigger: s => s.apparaten.some(a => GROUNDS_TYPES.includes(a.type)),
     
     info: [
@@ -103,7 +104,7 @@ export const TIPS = [
     bron: 'Hardgrove S.J. & Livesley S.J. (2016). Applying spent coffee grounds directly to urban agriculture soils greatly reduces plant growth. Urban Forestry & Urban Greening 18:1-8 (gecontroleerd kasexperiment). Over kweek op koffiedik: o.a. review van Murthy & Naidu (2012), Resources, Conservation and Recycling.',
   },
   {
-    id: 'filtro', groep: 'Na het zetten', naam: 'Filtro Giusto', vraag: 'Wat doe je met je papieren filter?', kort: 'Een papieren filter met koffiedik mag gewoon samen op de composthoop of bij het groenafval.',
+    id: 'filtro', naam: 'Filtro Giusto', vraag: 'Wat doe je met je papieren filter?', kort: 'Een papieren filter met koffiedik mag gewoon samen op de composthoop of bij het groenafval.',
     trigger: s => s.apparaten.some(a => ['filter', 'pourover'].includes(a.type)),
     
     info: [

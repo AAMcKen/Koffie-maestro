@@ -104,20 +104,20 @@ export const ACHIEVEMENTS = [
   { id: 'base', naam: 'Benvenuto', nl: 'Welkom', hoe: 'Gewoon de app openen.', item: 'foglie', goal: 1, val: () => 1, hidden: true },
 ];
 
-// Logische volgorde: per onderwerp, en binnen een onderwerp van makkelijk naar moeilijk.
-// De traguardi-pagina toont deze groepen als kopjes; de groene volgorde volgt de groene tips.
-export const GROEPEN = [
-  { naam: 'Je opstelling', ids: ['apprendista', 'veneziano', 'collezionista', 'oneclick', 'cowboy', 'moka', 'poligamo', 'pulito', 'tuttoincasa', 'splendente'] },
-  { naam: 'Je bonen', ids: ['romano', 'criceto', 'casanova', 'purista', 'viaggiatore', 'nonno', 'fedele', 'infedele', 'dispensiere', 'mosaico', 'collezionista50'] },
-  { naam: 'Perfeziona', ids: ['primo', 'costiera', 'perfezionista', 'menu', 'giro', 'sommelier', 'manoferma', 'poliedrico', 'scultore'] },
-  { naam: 'Melk en latte art', ids: ['vaporista', 'cappuperfetto', 'latteartista', 'fiorista', 'rosetta', 'cigno', 'galleria'] },
-  { naam: 'Voor de grap', ids: ['sacrilegio', 'mammamia', 'robusta', 'eresia', 'solubile', 'archeologo', 'lidlfan', 'carbonaro'] },
-  { naam: 'Groen', groen: true, ids: ['commercio', 'commercio2', 'commercio3', 'biologico', 'biologico2', 'biologico3', 'certificato', 'certificato2', 'certificato3', 'uccelli', 'eroelocale', 'senzausa', 'cialda', 'riciclo', 'spegni', 'eco', 'lattev', 'quanto', 'fungo', 'filtro', 'eroeverde', 'laureato'] },
-  { naam: '', ids: ['maestro'] },
+// Volgorde: eerst per soort beloning (zoals in Vestiti: hoofd en gezicht, in de hand, achtergrond,
+// lijst), en binnen een soort van makkelijk naar moeilijk. Geen tussenkopjes (Arno).
+export const VOLGORDE = [
+  // hoofd en gezicht
+  'apprendista', 'oneclick', 'cowboy', 'spegni', 'robusta', 'carbonaro', 'solubile', 'sacrilegio', 'biologico', 'biologico2', 'biologico3', 'uccelli', 'purista', 'infedele', 'latteartista', 'manoferma', 'giro', 'nonno',
+  // in de hand
+  'moka', 'cialda', 'riciclo', 'eco', 'lattev', 'quanto', 'fungo', 'filtro', 'senzausa', 'mammamia', 'lidlfan', 'eresia', 'archeologo', 'commercio', 'commercio2', 'commercio3', 'poligamo', 'criceto', 'casanova', 'vaporista', 'cappuperfetto', 'sommelier', 'perfezionista', 'menu', 'galleria',
+  // achtergrond
+  'eroelocale', 'veneziano', 'primo', 'romano', 'fedele', 'collezionista', 'pulito', 'costiera', 'certificato', 'certificato2', 'certificato3', 'eroeverde', 'viaggiatore', 'fiorista', 'cigno', 'collezionista50',
+  // lijst
+  'tuttoincasa', 'laureato', 'rosetta', 'poliedrico', 'mosaico', 'scultore', 'splendente', 'dispensiere', 'maestro',
 ];
 {
-  const order = GROEPEN.flatMap(g => g.ids);
-  const pos = id => { const i = order.indexOf(id); return i < 0 ? 1e6 : i; };
+  const pos = id => { const i = VOLGORDE.indexOf(id); return i < 0 ? 1e6 : i; };
   ACHIEVEMENTS.sort((a, b) => pos(a.id) - pos(b.id));
 }
 
