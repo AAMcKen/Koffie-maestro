@@ -2,8 +2,9 @@
 import { sheet, sheetOpen, esc } from '../ui.js';
 import { state, save } from '../store.js';
 
-export const APP_VERSION = '1.15';
+export const APP_VERSION = '1.16';
 const NIEUW = {
+  '1.16': ['Scannen: Claude vragen en het antwoord plakken staan nu op één pagina.', 'Sluit je de app terwijl je op Claude wacht? Bij het openen sta je meteen weer op die pagina, klaar om te plakken.'],
   '1.15': ['Traguardi staan nu op volgorde van wat je krijgt (hoofd, hand, achtergrond, lijst), van makkelijk naar moeilijk.', 'Groene tips zonder dubbele link naar Keurmerken.'],
   '1.14': ['Ideale bonen: kies welke koffie je zet, het advies past zich erop aan.', 'Traguardi en groene tips staan nu per onderwerp.', 'Tip bij cupjes en pads: een machine met bonen is nog beter.'],
   '1.13': ['Nieuw kapsel voor je barista: een knot.', 'Latte art staat onder Il Barista nu onder Keurmerken.'],

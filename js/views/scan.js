@@ -11,6 +11,17 @@ export function scanDraft(kind) {
 }
 export function clearScan() { state.scanDraft = null; save(); }
 
+// Na het openen van de app: staat er nog een scan open waarop je Claude om een antwoord vroeg?
+// Dan meteen terug naar die pagina (plakken), of naar het controleren als het antwoord al ingelezen is.
+// Na 3 dagen gaat de app ervan uit dat je de scan bent vergeten en opent hij gewoon de beginpagina.
+const OPEN_DAGEN = 3;
+export function pendingScanRoute(now = Date.now()) {
+  const d = state.scanDraft;
+  if (!d || !d.gevraagd || now - d.gevraagd > OPEN_DAGEN * 864e5) return null;
+  const kind = d.kind === 'bonen' ? 'bonen' : 'apparaat';
+  return d.parsed ? `/scan/${kind}?stap=3` : `/scan/${kind}?stap=2&terug=1`;
+}
+
 const SLOTS = { apparaat: ['Voorkant', 'Typeplaatje'], bonen: ['Voorkant zak', 'Achterkant zak'] };
 const SLOT_HELP = { apparaat: ['Het hele apparaat, recht van voren.', 'Het plaatje met typenummer, meestal onderop of achter het waterreservoir.'], bonen: ['Met naam en brander goed leesbaar.', 'Met herkomst, smaak en branddatum.'] };
 
@@ -19,7 +30,7 @@ export function scan(kind, params) {
   const stap = Number(params.get('stap') || 1);
   const voor = params.get('voor');
   if (voor) d.voor = voor;
-  const steps = `<div class="steps" aria-label="Stap ${stap} van 4">${[1, 2, 3, 4].map(i => `<i class="${i <= stap ? 'on' : ''}"></i>`).join('')}</div>`;
+  const steps = `<div class="steps" aria-label="Stap ${stap} van 3">${[1, 2, 3].map(i => `<i class="${i <= stap ? 'on' : ''}"></i>`).join('')}</div>`;
   const title = kind === 'apparaat' ? 'Apparaat scannen' : 'Bonen scannen';
   const prompt = () => (kind === 'apparaat' ? machinePrompt(d.hint) : beanPrompt(d.hint));
   let body = '';
@@ -33,24 +44,25 @@ export function scan(kind, params) {
       <p class="small muted center" style="margin:22px 0 8px">Of zonder Claude</p>
       <div class="btnrow">${kind === 'apparaat' ? `<a class="btn ghost block" href="#/bibliotheek${d.fotos.some(Boolean) ? '?scan=1' : ''}">${icon('postazione')} Uit de bibliotheek</a><a class="btn ghost block" href="#/bibliotheek?zelf=1${d.fotos.some(Boolean) ? '&scan=1' : ''}">${icon('edit')} Zelf invullen</a>` : `<a class="btn ghost block" href="#/bonen-nieuw">${icon('edit')} Zelf invullen</a>`}</div>`;
   } else if (stap === 2) {
+    // Vragen en plakken op één pagina: wie de app sluit en later terugkomt, kan meteen plakken (Arno, v1.16).
     // Alleen delen (vraag + foto's samen) waar de telefoon bestanden kan delen: zo kan niemand de vraag zonder foto's versturen.
     // Kan dat niet (vaak op een computer), dan kopiëren en de foto's apart bewaren.
+    if (!d.gevraagd) { d.gevraagd = Date.now(); save(); }
     let canShare = false;
     try { canShare = !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { canShare = false; }
-    body = (canShare ? `<p>Vraag het aan <b>je eigen Claude</b>.</p>
-      <ol class="small" style="padding-left:18px"><li>Tik op <b>Deel met Claude</b> en kies Claude. De foto's gaan mee.</li><li>Kopieer het antwoord en kom terug.</li></ol>
-      <div class="btnrow"><button class="btn primary block" data-act="share">${icon('share')} Deel met Claude</button></div>`
-    : `<p>Vraag het aan <b>je eigen Claude</b>.</p>
-      <ol class="small" style="padding-left:18px"><li>Tik op <b>Bewaar foto's</b> en <b>Kopieer vraag</b>.</li><li>Plak de vraag in Claude en voeg <b>beide foto's</b> toe.</li><li>Kopieer het antwoord en kom terug.</li></ol>
-      <div class="btnrow"><button class="btn ghost block" data-act="savephotos">${icon('download')} Bewaar foto's</button><button class="btn primary block" data-act="copy">${icon('copy')} Kopieer vraag</button></div>
-`) + `
-      <div class="btnrow" style="margin-top:20px"><button class="btn primary block" data-act="next">Ik heb het antwoord</button></div>`;
-  } else if (stap === 3) {
-    body = `<p>Plak hier het <b>hele</b> antwoord van Claude.</p>
+    const thumbs = d.fotos.some(Boolean) ? `<div class="thumbs">${d.fotos.filter(Boolean).map((f, i) => `<img src="${f}" alt="Foto ${i + 1}">`).join('')}</div>` : '';
+    body = `      <section class="scanstap"><h3><span class="nr">1</span> Vraag het aan je eigen Claude</h3>${thumbs}
+      ${canShare ? `<p class="small muted">Tik op <b>Deel met Claude</b> en kies Claude. De foto's gaan mee.</p>
+      <div class="btnrow"><button class="btn ${d.antwoord ? 'ghost' : 'primary'} block" data-act="share">${icon('share')} Deel met Claude</button></div>`
+    : `<p class="small muted">Bewaar de foto's en kopieer de vraag. Plak de vraag in Claude en voeg <b>beide foto's</b> toe.</p>
+      <div class="btnrow"><button class="btn ghost block" data-act="savephotos">${icon('download')} Bewaar foto's</button><button class="btn ${d.antwoord ? 'ghost' : 'primary'} block" data-act="copy">${icon('copy')} Kopieer vraag</button></div>`}</section>
+      ${params.get('terug') ? `<div class="banner" data-plak><span>${icon('info')}</span><div class="grow small"><b>Welkom terug.</b> Je scan staat nog klaar: plak hieronder het antwoord van Claude.</div></div>` : ''}
+      <section class="scanstap" data-plak><h3><span class="nr">2</span> Plak het antwoord</h3>
+      <p class="small muted">Kopieer het <b>hele</b> antwoord van Claude en plak het hier.</p>
       <textarea data-answer placeholder="Plak hier het antwoord…" aria-label="Antwoord van Claude">${esc(d.antwoord)}</textarea>
       <div class="btnrow">${navigator.clipboard?.readText ? `<button class="btn ghost" data-act="paste">${icon('copy')} Plakken</button>` : ''}<button class="btn primary" data-act="parse">Lees in</button></div>
-      <p class="tiny muted">Lukt het niet? Je kunt altijd ${kind === 'apparaat' ? '<a href="#/bibliotheek?scan=1">kiezen uit de bibliotheek</a>' : '<a href="#/bonen-nieuw">zelf invullen</a>'}.</p>
-      <div data-err></div>`;
+      <div data-err></div></section>
+      <p class="tiny muted center">Lukt het niet? Je kunt altijd ${kind === 'apparaat' ? '<a href="#/bibliotheek?scan=1">kiezen uit de bibliotheek</a>' : '<a href="#/bonen-nieuw">zelf invullen</a>'}, of <button class="linkbtn" data-act="discard" style="font-size:inherit;padding:0">stoppen met deze scan</button>.</p>`;
   } else {
     body = kind === 'apparaat' ? reviewMachine(d) : reviewBean(d);
   }
@@ -59,6 +71,8 @@ export function scan(kind, params) {
       <h1 class="title">${title}</h1>${steps}${body}`,
     mount(root) {
       const to = (n) => go(`/scan/${kind}?stap=${n}`);
+      // Terug in de app: het plakvak in beeld.
+      if (stap === 2 && params.get('terug')) setTimeout(() => root.querySelector('[data-plak]')?.scrollIntoView({ block: 'start' }), 60);
       root.onchange = async e => {
         const t = e.target;
         if (t.dataset.slot !== undefined && t.files?.[0]) {
@@ -102,7 +116,7 @@ export function scan(kind, params) {
             if (kind === 'apparaat' && j.soort === 'bonen') throw new Error('Dit antwoord gaat over bonen, niet over een apparaat.');
             if (kind === 'bonen' && j.soort === 'apparaat') throw new Error('Dit antwoord gaat over een apparaat, niet over bonen.');
             if (kind === 'bonen') await makeZakje({ ...d.parsed, fotos: d.fotos.filter(Boolean) }).then(z => { d.parsed.zakje = z; });
-            save(); to(4);
+            save(); to(3);
           } catch (err) {
             let extra = '';
             if (err.code === 'nojson') {
@@ -142,7 +156,7 @@ export function scan(kind, params) {
           if (a === 'use-bean' || !state.actief.bonen) setActiveBean(bean.id);
           clearScan(); commit({ rerender: false }); go('/bonen/' + bean.id); toast('Opgeslagen in je voorraad');
         }
-        if (a === 'discard') { clearScan(); go('/'); toast('Niet bewaard'); }
+        if (a === 'discard') { clearScan(); go('/'); toast(stap === 2 ? 'Scan gestopt' : 'Niet bewaard'); }
       };
     },
   };
