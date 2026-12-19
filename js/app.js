@@ -4,7 +4,7 @@ import { setRender, bumpNav, commit, maybeTip, makeZakje } from './core.js';
 import { unlockedItems } from './achievements.js';
 import { home } from './views/home.js';
 import { library, devicePage } from './views/devices.js';
-import { scan } from './views/scan.js';
+import { scan, pendingScanRoute } from './views/scan.js';
 import { extrasSheet } from './views/menus.js';
 import { idealeBonen } from './views/ideaal.js';
 import { onderhoudFlow, handleidingPage } from './views/onderhoud.js';
@@ -97,6 +97,9 @@ async function boot() {
     <a href="#/barista" data-tab="barista">${icon('barista')}<span>Il Barista</span></a></div>`;
   document.getElementById('plus').onclick = plusSheet;
   await load();
+  // App opnieuw geopend terwijl je nog op het antwoord van Claude wacht: meteen naar plakken.
+  const open = (location.hash.slice(1) || '/') === '/' && pendingScanRoute();
+  if (open) history.replaceState(null, '', '#' + open);
   window.addEventListener('hashchange', () => { bumpNav(); render(); });
   bumpNav();
   render();

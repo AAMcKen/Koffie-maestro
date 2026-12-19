@@ -227,3 +227,8 @@ Arno: melkschuim onder Perfeziona bij melkdranken, alleen bij een stoompijp (nie
 - **Traguardi op soort beloning**, in de volgorde van Vestiti: hoofd en gezicht, in de hand, achtergrond, lijst. Binnen elke soort van makkelijk naar moeilijk (mijn inschatting: eenmalige actie of tip eerst, dan aantallen, dan Perfeziona- en latte-art-prestaties). Brons, zilver en goud blijven één regel. Il Maestro staat als laatste. Vastgelegd in VOLGORDE in js/achievements.js.
 - **Groene tips** houden de volgorde bonen kopen, cupjes en pads, stroom, melk, na het zetten, zonder kopjes.
 - **Groene tips-pagina** heeft geen eigen link naar Keurmerken meer: die staat al in Il Barista (Arno).
+
+## Versie 1.16
+
+- **Vragen en plakken op één pagina** (Arno). Scannen heeft nu drie stappen: foto's, vraag aan Claude en antwoord plakken, controleren. De vraagknop is de hoofdknop tot er iets geplakt is; daarna is Lees in de hoofdknop.
+- **De app onthoudt je scan.** Zodra je op de vraagpagina komt, telt de scan als "wacht op Claude". Open je de app daarna opnieuw op de beginpagina, dan gaat hij meteen naar plakken (met een korte "Welkom terug"), of naar controleren als het antwoord al ingelezen was. Na 3 dagen gaat de app ervan uit dat je de scan vergeten bent en opent hij gewoon de beginpagina (mijn keuze). Met "stoppen met deze scan" gooi je hem weg. Een link of snelkoppeling naar een andere pagina wint altijd.

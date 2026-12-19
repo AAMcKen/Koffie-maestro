@@ -302,3 +302,9 @@ h1.hello.line{font-size:36px;line-height:1.15;margin:12px 0 6px}
 .st{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)}.st:last-child{border:0}
 .st svg{width:78px;height:78px}.st b{font-weight:600}.st p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .st .n{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;text-align:center;line-height:20px;margin-right:6px}
+/* Scan: vragen en plakken op één pagina */
+.scanstap{margin:18px 0 26px}
+.scanstap h3{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.scanstap .nr{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--ink);border-radius:50%;font-family:var(--sans);font-size:12px;font-weight:500;line-height:1;flex:none}
+.scanstap .thumbs{display:flex;gap:8px;margin:8px 0}
+.scanstap .thumbs img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--hair)}
