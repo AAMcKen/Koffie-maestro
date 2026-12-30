@@ -177,21 +177,37 @@ export function maintenanceDue(d) {
 export const paramLabel = (k, def) => def?.label || PARAMS[k]?.label || k;
 
 // Zakje-icoon maken: kleuren uit de foto (op het toestel), vorm van Claude of geschat uit de foto.
-import { extractPalette, guessShape, pastelHex } from './colors.js';
+import { extractPalette, guessShape, pastelHex, bagColors, uniekeKleuren } from './colors.js';
+const ZAKJE_V = 2;
 export async function makeZakje(bean, { force = false } = {}) {
   if (bean.zakje?.vormBron === 'zelf' && !force) return bean.zakje;
   const foto = (bean.fotos || [])[0];
-  const z = { vorm: 'stazak', vormBron: 'standaard', kleuren: null, palet: [] };
+  const z = { v: ZAKJE_V, vorm: 'stazak', vormBron: 'standaard', kleuren: null, palet: [] };
+  // Kleuren: Claude ziet wat zak, etiket en achtergrond is; de foto is de terugval (en vult het palet aan).
+  const claude = bean.zak_kleuren || [];
   if (bean.verpakking) { z.vorm = bean.verpakking; z.vormBron = 'claude'; }
   if (foto) {
     try {
       const p = await extractPalette(foto);
-      z.kleuren = p.kleuren; z.fotoKleuren = p.kleuren;
-      z.palet = [...new Set([...p.kleuren, ...p.sterk.map(pastelHex), ...p.sterk])];
+      z.kleuren = bagColors(p.sterk);
+      z.palet = p.sterk.map(pastelHex);
       if (!bean.verpakking) { const g = await guessShape(foto); if (g) { z.vorm = g; z.vormBron = 'foto'; } }
     } catch {}
   }
+  if (claude.length) { z.kleuren = bagColors(claude); z.palet = [...claude.map(pastelHex), ...z.palet]; }
+  z.fotoKleuren = z.kleuren;
+  z.palet = uniekeKleuren([...(z.kleuren ? [z.kleuren[0]] : []), ...z.palet]);
   bean.zakje = z;
+  return z;
+}
+// Zakjes van voor versie 1.17 krijgen de betere kleuren. Zelf gekozen vorm of kleur blijft zoals hij was.
+export const zakjeVerouderd = b => !b.zakje || (b.zakje.v !== ZAKJE_V && !!b.fotos?.length);
+export async function vernieuwZakje(b) {
+  const oud = b.zakje;
+  if (!oud) return makeZakje(b);
+  if (JSON.stringify(oud.kleuren) !== JSON.stringify(oud.fotoKleuren || null)) { oud.v = ZAKJE_V; return oud; }
+  const z = await makeZakje(b, { force: true });
+  if (oud.vormBron === 'zelf') { z.vorm = oud.vorm; z.vormBron = 'zelf'; }
   return z;
 }
 
