@@ -142,7 +142,7 @@ export function drawMachine(type, look = {}, opts = {}) {
 }
 
 // Koffiezak-icoon in 2-3 pastelkleuren (uit de foto), in de vorm van de verpakking.
-export const BAG_SHAPES = { stazak: 'Stazakje', blokbodem: 'Blokbodemzak', papier: 'Papieren zak met ventiel', blik: 'Blik', capsuledoos: 'Capsuledoos' };
+export const BAG_SHAPES = { stazak: 'Stazakje', zijvouw: 'Zijvouwzak', blokbodem: 'Blokbodemzak', papier: 'Papieren zak met ventiel', blik: 'Blik', capsuledoos: 'Capsuledoos' };
 const DEFAULT_BAG = ['#D8CDB8', '#F4EDE1', '#8A7F6E'];
 function hashStr(str = '') { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); }
 export function bagShape(bean = {}) {
@@ -156,6 +156,7 @@ export function drawBag(bean = {}, opts = {}) {
   const mark = (x, y) => `<g transform="translate(${x} ${y})"><ellipse rx="5" ry="7" transform="rotate(25)" fill="${d}"/><path d="M-2 -5 q4 5 0 10" transform="rotate(25)" stroke="#F7F3EA" stroke-width="1.2" fill="none"/></g>`;
   let s = `<ellipse cx="50" cy="114" rx="34" ry="4" fill="#2B2622" opacity="0.08"/>`;
   if (shape === 'blokbodem') s += `<path d="M26 30 H74 V112 H26Z" fill="${m}"/><path d="M26 30 L30 12 H70 L74 30Z" fill="${l}"/><path d="M22 22 H78 V26 H22Z" fill="${d}"/><path d="M26 62 H74 V88 H26Z" fill="${l}"/>${mark(50, 75)}`;
+  else if (shape === 'zijvouw') s += `<path d="M31 8 H69 V17 L75 28 V106 Q75 112 69 112 H31 Q25 112 25 106 V28 L31 17Z" fill="${m}"/><path d="M31 8 H69 V17 H31Z" fill="${d}" opacity="0.55"/><path d="M31 17 L25 28 V106 Q25 112 31 112 L33 104 V30Z M69 17 L75 28 V106 Q75 112 69 112 L67 104 V30Z" fill="${d}" opacity="0.16"/><path d="M33 48 H67 V84 H33Z" fill="${l}"/>${mark(50, 66)}`;
   else if (shape === 'papier') s += `<path d="M26 22 H74 L76 112 H24Z" fill="${m}"/><path d="M26 22 L30 8 H70 L74 22Z" fill="${l}"/><path d="M30 22 L50 30 L70 22" fill="none" stroke="${d}" stroke-width="1.6"/><circle cx="50" cy="44" r="6" fill="${l}"/><circle cx="50" cy="44" r="2.4" fill="${d}"/><path d="M24 70 H76 V96 H24Z" fill="${l}"/>${mark(50, 83)}`;
   else if (shape === 'blik') s += `<path d="M26 24 V104 a24 8 0 0 0 48 0 V24Z" fill="${m}"/><ellipse cx="50" cy="24" rx="24" ry="8" fill="${l}"/><path d="M26 56 H74 V82 H26Z" fill="${l}"/><ellipse cx="50" cy="24" rx="16" ry="4.5" fill="${d}" opacity="0.5"/>${mark(50, 69)}`;
   else if (shape === 'capsuledoos') s += `<path d="M18 46 L50 34 L82 46 V96 L50 110 L18 96Z" fill="${m}"/><path d="M18 46 L50 34 L82 46 L50 58Z" fill="${l}"/><path d="M50 58 V110 L82 96 V46Z" fill="${d}" opacity="0.35"/><circle cx="34" cy="70" r="5" fill="${l}"/><circle cx="34" cy="86" r="5" fill="${l}"/>${mark(66, 80)}`;

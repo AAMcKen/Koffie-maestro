@@ -1,6 +1,6 @@
 import { load, state } from './store.js';
 import { icon, landscape, drawMachine } from './drawings.js';
-import { setRender, bumpNav, commit, maybeTip, makeZakje } from './core.js';
+import { setRender, bumpNav, commit, maybeTip, zakjeVerouderd, vernieuwZakje } from './core.js';
 import { unlockedItems } from './achievements.js';
 import { home } from './views/home.js';
 import { library, devicePage } from './views/devices.js';
@@ -105,9 +105,9 @@ async function boot() {
   render();
   showWhatsNew(); // eerst, zodat tips en traguardi erachter wachten
   commit({ rerender: false });
-  // Oudere bonen zonder zakje-icoon alsnog een icoon geven
-  const todo = state.bonen.filter(b => !b.zakje);
-  if (todo.length) { for (const b of todo) await makeZakje(b); commit(); }
+  // Bonen zonder zakje-icoon, of met de oude kleurherkenning, een (nieuw) icoon geven
+  const todo = state.bonen.filter(zakjeVerouderd);
+  if (todo.length) { for (const b of todo) await vernieuwZakje(b); commit(); }
   // Achtergrond die (nog) niet verdiend is, terugzetten naar de standaard.
   const ak = state.avatar.aangekleed; const un = unlockedItems(state);
   if (ak.achtergrond && !un.has(ak.achtergrond)) { ak.achtergrond = 'toscana'; commit(); }

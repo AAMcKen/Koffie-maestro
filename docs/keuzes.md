@@ -232,3 +232,15 @@ Arno: melkschuim onder Perfeziona bij melkdranken, alleen bij een stoompijp (nie
 
 - **Vragen en plakken op één pagina** (Arno). Scannen heeft nu drie stappen: foto's, vraag aan Claude en antwoord plakken, controleren. De vraagknop is de hoofdknop tot er iets geplakt is; daarna is Lees in de hoofdknop.
 - **De app onthoudt je scan.** Zodra je op de vraagpagina komt, telt de scan als "wacht op Claude". Open je de app daarna opnieuw op de beginpagina, dan gaat hij meteen naar plakken (met een korte "Welkom terug"), of naar controleren als het antwoord al ingelezen was. Na 3 dagen gaat de app ervan uit dat je de scan vergeten bent en opent hij gewoon de beginpagina (mijn keuze). Met "stoppen met deze scan" gooi je hem weg. Een link of snelkoppeling naar een andere pagina wint altijd.
+
+## Versie 1.17: zakicoontje en rustiger bonenscan
+
+Arno: kleur en vorm van de zak werden slecht herkend, en de bonenscan gaf te veel meldingen over info die niet gevonden kon worden.
+
+- **Oorzaak kleur:** de app nam de meest voorkomende kleur in de foto (vaak glans, een etiket of het aanrecht) en mengde die 45% met crème. Een rood-blauwe zak werd zo beige met grijsblauw.
+- **Kleuren via Claude:** Claude bekijkt de foto's toch al en geeft nu ook drie kleuren terug: zak, etiket, accent (`zak_kleuren`). Geen extra zoekwerk. Ontbreken ze, dan rekent de app zelf, met achtergrond uit de zijranden, zakkleur langs de rand van de zak en minder gewicht voor grijs, wit en glans.
+- **Pastel in OKLCH:** de tint blijft gelijk, alleen helderheid en felheid worden aangepast. Zwart wordt warmgrijs, wit blijft wit.
+- **Vorm:** Claude kiest met een duidelijkere omschrijving. Nieuw: zijvouwzak (het gewone supermarktpak). Zonder Claude gokt de app niet meer op het silhouet, behalve bij een brede doos.
+- **Bestaande zakken** krijgen eenmalig nieuwe kleuren uit de bewaarde foto; zelf gekozen vorm of kleur blijft staan.
+- **Oorzaak meldingen:** de vraag droeg Claude op om alles wat niet op de zak staat in `onzeker_over` te zetten, en de app toonde dat als waarschuwing. Nu alleen echte twijfel over iets wat wel is ingevuld (hooguit 2 gevraagd, 3 getoond). De app filtert "niet vermeld" ook uit antwoorden op de oude vraag.
+- **Lege velden** staan samen achter één regel onderaan ("Niet gevonden: ..."). De rode melding over de branddatum is een grijze regel onder het veld; het veld blijft altijd zichtbaar, want de branddatum telt voor versheid.

@@ -1,3 +1,4 @@
+import { isHex } from './colors.js';
 // Vragen voor de eigen Claude van de gebruiker, en het inlezen van het antwoord.
 const PARAM_LIJST = `maling (maalgraad), sterkte (aroma/bonenhoeveelheid), dosis (gram koffie), opbrengst (gram espresso), volume (ml water per kop), temp (watertemperatuur), preinfusie (voorbevochtiging), druk (bar), zettijd, bloei, capsuletype, vuur (mokapot), startwater (mokapot)`;
 
@@ -46,13 +47,15 @@ export function beanPrompt(hint = '') {
 Doe dit, zo zuinig mogelijk:
 1. Lees eerst alles wat op de zak staat: naam, brander, herkomst (land, regio, boerderij), variëteit, verwerking, branding, smaaknotities, keurmerken, gewicht en vooral de BRANDDATUM.
 2. Zoek alleen online wat niet op de zak staat en nog niet bekend is. Begin bij de website van de brander; een onafhankelijke bron alleen als dat nodig is. Hooguit 3 bronnen; noem ze bij "bronnen". Staat alles al op de zak, zoek dan niets op.
-3. "verpakking": stazak (staat rechtop, onderaan breder), blokbodem (rechthoekig, platte bodem), papier (papieren zak met ventiel en omgevouwen bovenkant), blik of capsuledoos.
+3. "verpakking" en "zak_kleuren" zijn voor het icoontje in de app; kijk hiervoor alleen naar de foto.
+   Verpakking: stazak (plat zakje met dichtgelaste randen, vaak met hersluitstrip), zijvouw (hoog, bol pak met vouwen opzij en een platgeknepen bovenkant, zoals de meeste pakken uit de supermarkt), blokbodem (strak en hoekig als een doosje, met platte bodem en rechte zijkanten), papier (papieren zak met omgevouwen bovenkant), blik of capsuledoos.
+   Zak_kleuren: precies 3 hex-kleuren in deze volgorde: 1) de zak zelf, 2) het etiket of het grootste vlak in een andere kleur, 3) een opvallend accent. Geef de echte drukkleur, zonder schaduw, glans of achtergrond, en maak hem niet zelf lichter of pastel. Heeft de zak meer kleuren, kies dan de kleuren waaraan je hem in de winkel herkent.
 4. "huismerk_van": alleen invullen als dit een huismerk van een supermarkt is (bijvoorbeeld Bellarom = Lidl); anders weglaten. "weetje": één korte, leuke zin over de herkomst of de boon. "prijs_eur" en "prijs_gewicht_g": de prijs van deze zak (staat hij niet op de zak, kijk dan alleen op de site van de brander of een grote winkel). Vind je alleen een prijsrange of een vergelijkbaar product, neem dan het gemiddelde en zet "prijs_bron": "schatting"; anders "gevonden". Niets gevonden: laat de prijsvelden weg.
-5. Niet zeker of staat het niet op de zak? Laat het veld weg of zet null, en zet het in "onzeker_over". Verzin niets.
+5. Staat iets niet op de zak en vind je het niet? Laat het veld gewoon weg en meld het nergens: dat is normaal. "onzeker_over" is alleen voor iets wat je WEL hebt ingevuld maar waar je echt aan twijfelt (bijvoorbeeld een half leesbare datum): hooguit 2 korte punten, meestal een lege lijst. "zekerheid" gaat over welke koffie dit is (naam en brander), niet over hoeveel velden je kon vullen. Verzin niets.
 6. "brand_datum" is ALLEEN een datum die expliciet de branddatum is ("gebrand op", "roasted on", "tostado el", "torrefatto il"). Een houdbaarheidsdatum ("THT", "ten minste houdbaar tot", "best before", "vence", "consumir antes de", "da consumarsi entro") hoort bij "tht_datum". Een lotnummer ("lot", "lote", "L:") is nooit een datum.
 7. "gemalen" is true bij gemalen koffie ("gemalen", "ground", "molido", "macinato"). "keurmerk" is true bij elk keurmerk; zet daarnaast "rainforest" (Rainforest Alliance of UTZ), "bird_friendly" (Smithsonian Bird Friendly), "demeter", "fair_for_life", "fairtrade_usa" (Fair Trade Certified) en "vierc" (4C) op true als dat keurmerk op de zak staat. "gearomatiseerd" bij toegevoegd aroma, "oploskoffie" bij instant.
 
-Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Zet het blok gewoon in je chatbericht, niet in een apart document, bestand of artifact. Ook als een foto ontbreekt of onduidelijk is: geef toch het JSON-blok, vul in wat je weet en zet de rest in "onzeker_over". Geen uitleg, inleiding of samenvatting; die laat de app zelf zien. Tekst in de velden in het Nederlands. Formaat:
+Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Koffie Maestro:" en daaronder één JSON-blok (\`\`\`json ... \`\`\`). Zet het blok gewoon in je chatbericht, niet in een apart document, bestand of artifact. Ook als een foto ontbreekt of onduidelijk is: geef toch het JSON-blok, vul in wat je weet en laat de rest weg. Geen uitleg, inleiding of samenvatting; die laat de app zelf zien. Tekst in de velden in het Nederlands. Formaat:
 
 \`\`\`json
 {
@@ -93,7 +96,8 @@ Je antwoord bestaat uit precies dit, verder niets: de regel "Kopieer dit naar Ko
   "prijs_eur": 12.5,
   "prijs_gewicht_g": 250,
   "prijs_bron": "gevonden | schatting",
-  "verpakking": "stazak | blokbodem | papier | blik | capsuledoos",
+  "verpakking": "stazak | zijvouw | blokbodem | papier | blik | capsuledoos",
+  "zak_kleuren": ["#rrggbb", "#rrggbb", "#rrggbb"],
   "zekerheid": "hoog | middel | laag",
   "onzeker_over": [],
   "bronnen": [{"titel": "", "url": "", "soort": "brander | onafhankelijk"}]
@@ -134,7 +138,7 @@ export function normalizeHandleiding(j) {
 }
 
 // Vervolgvraag voor als Claude in gewone tekst antwoordde: in hetzelfde gesprek plakken.
-export const FOLLOWUP_PROMPT = 'Zet je antwoord nu in het JSON-formaat uit mijn eerste bericht: alleen de regel "Kopieer dit naar Koffie Maestro:" en daaronder het JSON-blok (```json ... ```), gewoon in de chat en niet in een apart document. Wat je niet zeker weet laat je weg of zet je in "onzeker_over".';
+export const FOLLOWUP_PROMPT = 'Zet je antwoord nu in het JSON-formaat uit mijn eerste bericht: alleen de regel "Kopieer dit naar Koffie Maestro:" en daaronder het JSON-blok (```json ... ```), gewoon in de chat en niet in een apart document. Wat je niet weet laat je weg.';
 
 // Merk uit een tekstantwoord halen (voor de bibliotheek als terugvaloptie).
 export function guessBrand(text, brands) {
@@ -179,6 +183,12 @@ export function normalizeMachine(j) {
   };
 }
 
+// Claude noemt soms ook alles wat niet op de zak staat. Dat is geen twijfel: die velden staan leeg onder "Niet gevonden".
+// Een aanname over iets wat wel is ingevuld blijft wel staan.
+const ONTBREEKT = /\b(niet|geen|ontbre\w+|onbekend)\b/i;
+const AANNAME = /aangenomen|aanname|geschat|schatting|afgeleid|waarschijnlijk|vermoed|mogelijk|lijkt|half|deels|moeilijk|slecht leesbaar|zeker|onduidelijk|twijfel/i;
+export const echteTwijfel = lijst => lijst.filter(t => t.trim() && !(ONTBREEKT.test(t) && !AANNAME.test(t))).slice(0, 3);
+
 export function normalizeBean(j) {
   const bool = v => v === true || v === 'true' || v === 'ja';
   const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -189,15 +199,16 @@ export function normalizeBean(j) {
   return {
     winkel: j.huismerk_van ? String(j.huismerk_van) : '',
     naam: j.naam || '', brander: j.brander || '', brander_land: j.brander_land || '', land: j.land || '', regio: j.regio || '', boerderij: j.boerderij || '',
+    zak_kleuren: Array.isArray(j.zak_kleuren) ? j.zak_kleuren.filter(isHex).map(h => h.trim().toLowerCase()).slice(0, 3) : [],
     varieteit: j.varieteit || j['variëteit'] || '', proces: j.proces || '', branding: ['licht', 'medium', 'donker', 'zeer donker'].includes(j.branding) ? j.branding : '',
     brand_datum: date, tht_datum: tht, gemalen: bool(j.gemalen), gewicht_g: Number(j.gewicht_g) || null, smaaknotities: Array.isArray(j.smaaknotities) ? j.smaaknotities.map(String) : [],
     arabica_procent: isFinite(j.arabica_procent) && j.arabica_procent !== null ? Number(j.arabica_procent) : null,
     robusta: bool(j.robusta) || (isFinite(j.arabica_procent) && j.arabica_procent !== null && Number(j.arabica_procent) < 100),
     single_origin: bool(j.single_origin), fairtrade: bool(j.fairtrade), biologisch: bool(j.biologisch), cafeinevrij: bool(j.cafeinevrij), keurmerk: bool(j.keurmerk) || bool(j.fairtrade) || bool(j.biologisch) || bool(j.rainforest) || bool(j.bird_friendly) || bool(j.vierc) || bool(j.demeter) || bool(j.fair_for_life) || bool(j.fairtrade_usa), rainforest: bool(j.rainforest), birdfriendly: bool(j.bird_friendly), vierc: bool(j.vierc), demeter: bool(j.demeter), fairforlife: bool(j.fair_for_life), fairtradeusa: bool(j.fairtrade_usa), gearomatiseerd: bool(j.gearomatiseerd), oploskoffie: bool(j.oploskoffie),
     geschikt_voor: Array.isArray(j.geschikt_voor) ? j.geschikt_voor.map(String) : [], beschrijving: j.beschrijving || '', weetje: j.weetje || '',
-    verpakking: ({ zak: 'stazak', blok: 'blokbodem', rol: 'papier', doos: 'capsuledoos' })[j.verpakking] || (['stazak', 'blokbodem', 'papier', 'blik', 'capsuledoos'].includes(j.verpakking) ? j.verpakking : ''),
+    verpakking: ({ zak: 'stazak', blok: 'blokbodem', rol: 'papier', doos: 'capsuledoos' })[j.verpakking] || (['stazak', 'zijvouw', 'blokbodem', 'papier', 'blik', 'capsuledoos'].includes(j.verpakking) ? j.verpakking : ''),
     ...(() => { const pr = parseFloat(String(j.prijs_eur ?? '').replace(',', '.')); const ok = isFinite(pr) && pr > 0; return { prijs: ok ? Math.round(pr * 100) / 100 : null, prijs_gewicht_g: ok ? Number(j.prijs_gewicht_g) || Number(j.gewicht_g) || null : null, prijs_bron: ok ? (j.prijs_bron === 'schatting' ? 'schatting' : 'gevonden') : '' }; })(),
-    zekerheid: j.zekerheid || '', onzeker_over: Array.isArray(j.onzeker_over) ? j.onzeker_over.map(String) : [],
+    zekerheid: j.zekerheid || '', onzeker_over: Array.isArray(j.onzeker_over) ? echteTwijfel(j.onzeker_over.map(String)) : [],
     bronnen: Array.isArray(j.bronnen) ? j.bronnen.filter(b => b && (b.url || b.titel)).map(b => ({ titel: String(b.titel || b.url), url: /^https?:\/\//.test(b.url || '') ? b.url : '', soort: b.soort || '' })) : [],
   };
 }

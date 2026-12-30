@@ -1,6 +1,6 @@
 import { state, save, shrinkPhoto, dataUrlToFile, uid } from '../store.js';
 import { esc, toast, copy, download, isoDay } from '../ui.js';
-import { icon, drawMachine, drawBag, MACHINE_TYPES, BAG_SHAPES } from '../drawings.js';
+import { icon, drawMachine, drawBag, MACHINE_TYPES } from '../drawings.js';
 import { machinePrompt, beanPrompt, parseClaudeAnswer, normalizeMachine, normalizeBean, FOLLOWUP_PROMPT, guessBrand } from '../prompts.js';
 import { go, back, commit, newDevice, addDevice, getDevice, setActiveBean, label, paramLabel, makeZakje } from '../core.js';
 import { PARAMS, TYPE_DEFAULTS, CATALOG } from '../data/machines.js';
@@ -186,16 +186,23 @@ function reviewBean(d) {
   const p = d.parsed;
   if (!p) return '<p>Er is nog geen antwoord ingelezen.</p>';
   const field = (k, l, type = 'text', extra = '') => `<label class="f"><span>${l}</span><input type="${type}" data-pf="${k}" value="${esc(p[k] ?? '')}" ${extra}></label>`;
-  return `<div class="drawing-box">${drawBag(p)}</div>${p.zakje?.vormBron && p.zakje.vormBron !== 'standaard' ? `<p class="center tiny muted">Kleuren uit je foto · vorm: ${esc(BAG_SHAPES[p.zakje.vorm].toLowerCase())} (${p.zakje.vormBron === 'claude' ? 'herkend door Claude' : 'geschat uit de foto'}). Aan te passen bij de bonen.</p>` : ''}${warn(p)}
-    ${!p.brand_datum ? `<div class="banner warn"><span>${icon('cal')}</span><div class="grow small"><b>Geen branddatum gevonden.</b>${p.tht_datum ? ' Wel een houdbaarheidsdatum (' + esc(p.tht_datum) + '); dat is iets anders.' : ''} Staat de branddatum op de zak (soms als stempel)? Vul hem in.</div></div>` : ''}
-    ${field('naam', 'Naam')}${field('brander', 'Brander')}${field('brander_land', 'Land van de brander')}
-    <div class="grid2">${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}${field('tht_datum', 'Houdbaar tot', 'date')}</div>
-    <div class="grid2">${field('land', 'Herkomst (land)')}${field('regio', 'Regio')}</div>
-    <div class="grid2">${field('proces', 'Verwerking')}${field('varieteit', 'Variëteit')}</div>
-    <div class="grid2">${field('prijs', 'Prijs (€)' + (p.prijs_bron === 'schatting' ? ', geschat' : ''), 'number', 'step="0.01" min="0" inputmode="decimal"')}${field('prijs_gewicht_g', 'Voor (gram)', 'number', 'min="1" inputmode="numeric"')}</div>
+  // Gevulde velden meteen in beeld, lege velden samen achter één regel: ontbrekende info is geen fout.
+  const velden = [['land', 'Herkomst (land)'], ['regio', 'Regio'], ['proces', 'Verwerking'], ['varieteit', 'Variëteit'], ['brander_land', 'Land van de brander'], ['tht_datum', 'Houdbaar tot', 'date'],
+    ['prijs', 'Prijs (€)' + (p.prijs_bron === 'schatting' ? ', geschat' : ''), 'number', 'step="0.01" min="0" inputmode="decimal"'], ['prijs_gewicht_g', 'Voor (gram)', 'number', 'min="1" inputmode="numeric"']];
+  const isLeeg = ([k]) => p[k] == null || p[k] === '';
+  // Prijs en gewicht horen bij elkaar.
+  const leeg = velden.filter(v => (v[0] === 'prijs_gewicht_g' ? p.prijs == null : isLeeg(v))), vol = velden.filter(v => !leeg.includes(v));
+  const raster = l => l.length ? `<div class="grid2">${l.map(v => field(...v)).join('')}</div>` : '';
+  const namen = leeg.filter(([k]) => k !== 'prijs_gewicht_g').map(([, l]) => l.replace(' (€)', '').replace(' (land)', '').toLowerCase());
+  return `<div class="drawing-box">${drawBag(p)}</div>${warn(p)}
+    ${field('naam', 'Naam')}${field('brander', 'Brander')}
+    ${field('brand_datum', 'Branddatum', 'date', `max="${isoDay()}"`)}
+    ${!p.brand_datum ? '<p class="tiny muted" style="margin:-6px 0 12px">Niet gevonden. Staat er een stempel met de branddatum op de zak? Vul hem dan in; anders kun je dit overslaan.</p>' : ''}
+    ${raster(vol)}
     <label class="f"><span>Branding</span><select data-pf="branding">${['', 'licht', 'medium', 'donker', 'zeer donker'].map(v => `<option value="${v}" ${p.branding === v ? 'selected' : ''}>${v || 'onbekend'}</option>`).join('')}</select></label>
     <p class="small"><b>Smaak:</b> ${esc(p.smaaknotities.join(', ') || '–')}</p>
     ${[['gemalen', 'Gemalen koffie (geen hele bonen)'], ['single_origin', 'Single origin'], ['fairtrade', 'Fairtrade'], ['biologisch', 'Biologisch'], ['robusta', 'Bevat robusta'], ['cafeinevrij', 'Cafeïnevrij']].map(([k, l]) => `<label class="check"><input type="checkbox" data-pf="${k}" ${p[k] ? 'checked' : ''}> ${l}</label>`).join('')}
+    ${leeg.length ? `<details class="leeg"><summary>Niet gevonden: ${esc(namen.join(', '))}. Aanvullen mag, hoeft niet.</summary>${raster(leeg)}</details>` : ''}
     <div class="btnrow"><button class="btn primary block" data-act="use-bean">${icon('cup')} Bewaar en gebruik nu</button><button class="btn ghost block" data-act="save-bean">Bewaar in voorraad</button></div>
     <p class="center"><button class="linkbtn" data-act="discard">Alleen bekeken, niet bewaren</button></p>`;
 }
